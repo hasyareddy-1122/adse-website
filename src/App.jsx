@@ -1,22 +1,23 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PageTransition } from "./components/MotionPrimitives";
 import { apiRequest, getStoredUser, isLoggedIn, logout } from "./lib/api.js";
 import Home from "./pages/Home";
-import AboutUs from "./pages/AboutUs";
-import ContactUs from "./pages/ContactUs";
-import Newsletter from "./pages/Newsletter";
-import Caads from "./pages/Caads";
-import FacultyDev from "./pages/FacultyDev";
-import IndustrialVisit from "./pages/IndustrialVisit";
-import ServiceLearning from "./pages/ServiceLearning";
-import FacultyDetail from "./pages/FacultyDetail";
-import Login from "./pages/Login";
-import AcceptInvite from "./pages/AcceptInvite";
-import Dashboard from "./pages/Dashboard";
-import DepartmentEvents from "./pages/DepartmentEvents";
-import EventDetail from "./pages/EventDetail";
+
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
+const Newsletter = lazy(() => import("./pages/Newsletter"));
+const Caads = lazy(() => import("./pages/Caads"));
+const FacultyDev = lazy(() => import("./pages/FacultyDev"));
+const IndustrialVisit = lazy(() => import("./pages/IndustrialVisit"));
+const ServiceLearning = lazy(() => import("./pages/ServiceLearning"));
+const FacultyDetail = lazy(() => import("./pages/FacultyDetail"));
+const Login = lazy(() => import("./pages/Login"));
+const AcceptInvite = lazy(() => import("./pages/AcceptInvite"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const DepartmentEvents = lazy(() => import("./pages/DepartmentEvents"));
+const EventDetail = lazy(() => import("./pages/EventDetail"));
 
 const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
@@ -83,135 +84,138 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ScrollToTop />
-      <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
-          <Route
-            path="/"
-            element={
-              <PageTransition>
-                <Home />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <PageTransition>
-                <AboutUs />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/contact"
-            element={
-              <PageTransition>
-                <ContactUs />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/newsletter"
-            element={
-              <PageTransition>
-                <Newsletter />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/caads"
-            element={
-              <PageTransition>
-                <Caads />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/faculty-dev"
-            element={
-              <PageTransition>
-                <FacultyDev />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/industrial-visit"
-            element={
-              <PageTransition>
-                <IndustrialVisit />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/service-learning"
-            element={
-              <PageTransition>
-                <ServiceLearning />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/faculty"
-            element={
-              <PageTransition>
-                <FacultyDetail />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/department-events"
-            element={
-              <PageTransition>
-                <DepartmentEvents />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/event/:id"
-            element={
-              <PageTransition>
-                <EventDetail />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/event:id"
-            element={
-              <PageTransition>
-                <EventDetail />
-              </PageTransition>
-            }
-          />
-
-          {/* Private Admin Auth + Protected Dashboard */}
-          <Route
-            path="/login"
-            element={
-              <PageTransition>
-                <Login />
-              </PageTransition>
-            }
-          />
-          <Route path="/register" element={<Navigate to="/" replace />} />
-          <Route
-            path="/accept-invite"
-            element={
-              <PageTransition>
-                <AcceptInvite />
-              </PageTransition>
-            }
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedAdminRoute>
+      <Suspense
+        fallback={<div style={{ minHeight: "100vh", background: "#000" }} />}>
+        <AnimatePresence mode="wait">
+          <Routes location={location} key={location.pathname}>
+            <Route
+              path="/"
+              element={
                 <PageTransition>
-                  <Dashboard />
+                  <Home />
                 </PageTransition>
-              </ProtectedAdminRoute>
-            }
-          />
-        </Routes>
-      </AnimatePresence>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <PageTransition>
+                  <AboutUs />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/contact"
+              element={
+                <PageTransition>
+                  <ContactUs />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/newsletter"
+              element={
+                <PageTransition>
+                  <Newsletter />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/caads"
+              element={
+                <PageTransition>
+                  <Caads />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/faculty-dev"
+              element={
+                <PageTransition>
+                  <FacultyDev />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/industrial-visit"
+              element={
+                <PageTransition>
+                  <IndustrialVisit />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/service-learning"
+              element={
+                <PageTransition>
+                  <ServiceLearning />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/faculty"
+              element={
+                <PageTransition>
+                  <FacultyDetail />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/department-events"
+              element={
+                <PageTransition>
+                  <DepartmentEvents />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/event/:id"
+              element={
+                <PageTransition>
+                  <EventDetail />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/event:id"
+              element={
+                <PageTransition>
+                  <EventDetail />
+                </PageTransition>
+              }
+            />
+
+            {/* Private Admin Auth + Protected Dashboard */}
+            <Route
+              path="/login"
+              element={
+                <PageTransition>
+                  <Login />
+                </PageTransition>
+              }
+            />
+            <Route path="/register" element={<Navigate to="/" replace />} />
+            <Route
+              path="/accept-invite"
+              element={
+                <PageTransition>
+                  <AcceptInvite />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedAdminRoute>
+                  <PageTransition>
+                    <Dashboard />
+                  </PageTransition>
+                </ProtectedAdminRoute>
+              }
+            />
+          </Routes>
+        </AnimatePresence>
+      </Suspense>
     </MotionConfig>
   );
 }

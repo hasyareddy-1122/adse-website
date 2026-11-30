@@ -194,7 +194,13 @@ export default function Newsletter() {
 
       {/* Hero video */}
       <section className="nl-hero">
-        <video className="hero-video" autoPlay muted loop playsInline>
+        <video
+          className="hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata">
           <source src="/assets/video.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
@@ -209,31 +215,32 @@ export default function Newsletter() {
       </section>
 
       {/* Filter */}
-      <section
-        className="nl-filter-section filter-bar"
-        style={{ marginLeft: "auto", marginRight: "auto" }}>
-        <div className="nl-filters">
-          <span className="filter-label">Filter&nbsp;by:</span>
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              className={`filter-btn${activeFilter === f ? " active" : ""}`}
-              onClick={() => setActiveFilter(f)}>
-              {f}
-            </button>
-          ))}
-        </div>
-        <div className="search-box nl-search-box">
-          <OptimizedImage src={SEARCH_ICON} alt="Search icon" />
-          <input
-            type="text"
-            placeholder="Search newsletters…"
-            aria-label="Search newsletters"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-      </section>
+      <div className="nl-filter-wrap">
+        <section className="nl-filter-section filter-bar">
+          <div className="nl-filters">
+            <span className="filter-label">Filter&nbsp;by:</span>
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={`filter-btn${activeFilter === f ? " active" : ""}`}
+                onClick={() => setActiveFilter(f)}>
+                {f}
+              </button>
+            ))}
+          </div>
+          <div className="search-box nl-search-box">
+            <OptimizedImage src={SEARCH_ICON} alt="Search icon" />
+            <input
+              type="text"
+              placeholder="Search newsletters…"
+              aria-label="Search newsletters"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </section>
+      </div>
 
       <main className="nl-container">
         <ScrollReveal>
@@ -260,7 +267,9 @@ export default function Newsletter() {
                       <span className="category">{card.category}</span>
                     </div>
                     <h3 className="card-title">{card.title}</h3>
-                    <h4 className="card-subtitle">{card.subtitle}</h4>
+                    {card.subtitle && (
+                      <h4 className="card-subtitle">{card.subtitle}</h4>
+                    )}
                     <p className="card-desc">{card.desc}</p>
                     <div className="card-footer">
                       {card.readMore ? (
