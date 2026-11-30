@@ -2184,15 +2184,16 @@ function NewsletterFeaturedSection({
             onChange={(e) => updateField("paragraphsText", e.target.value)}
           />
         </div>
-
-        <button
-          type="submit"
-          className="btn"
-          disabled={savingKey === contentKey}>
-          {savingKey === contentKey
-            ? "Publishing…"
-            : "Publish Featured Newsletter"}
-        </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn"
+            disabled={savingKey === contentKey}>
+            {savingKey === contentKey
+              ? "Publishing…"
+              : "Publish Featured Newsletter"}
+          </button>
+        </div>
       </form>
     </div>
   );
