@@ -5,10 +5,10 @@ import { PageTransition } from "./components/MotionPrimitives";
 import { apiRequest, getStoredUser, isLoggedIn, logout } from "./lib/api.js";
 import Home from "./pages/Home";
 
-const NewsletterDetail = lazy(() => import("./pages/NewsletterDetail"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
+const NewsletterDetail = lazy(() => import("./pages/NewsletterDetail"));
 const Caads = lazy(() => import("./pages/Caads"));
 const FacultyDev = lazy(() => import("./pages/FacultyDev"));
 const IndustrialVisit = lazy(() => import("./pages/IndustrialVisit"));
@@ -121,6 +121,14 @@ function App() {
               }
             />
             <Route
+              path="/newsletter/:slug"
+              element={
+                <PageTransition>
+                  <NewsletterDetail />
+                </PageTransition>
+              }
+            />
+            <Route
               path="/caads"
               element={
                 <PageTransition>
@@ -213,20 +221,17 @@ function App() {
                 </ProtectedAdminRoute>
               }
             />
+
+            {/* Fallback for unmatched paths */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+
+          <Route path="/newsletter" element={<Newsletter />} />
+          <Route path="/newsletter/:slug" element={<NewsletterCardDetail />} />
         </AnimatePresence>
       </Suspense>
     </MotionConfig>
   );
 }
-
-<Route
-  path="/newsletter/:slug"
-  element={
-    <PageTransition>
-      <NewsletterDetail />
-    </PageTransition>
-  }
-/>;
 
 export default App;
