@@ -23,9 +23,8 @@ const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 const SECTION_BOX_STYLE = {
   marginTop: 28,
   padding: 22,
-  border: "1px solid #dcdcdc",
+  border: "1px solid rgba(255, 255, 255, 0.14)",
   borderRadius: 10,
-  background: "#ffffff",
 };
 
 const EMPTY_FACULTY_PROFILE = {
