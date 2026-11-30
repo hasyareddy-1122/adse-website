@@ -20,6 +20,14 @@ import "./Dashboard.css";
 
 const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
+const SECTION_BOX_STYLE = {
+  marginTop: 28,
+  padding: 22,
+  border: "1px solid #dcdcdc",
+  borderRadius: 10,
+  background: "#ffffff",
+};
+
 const EMPTY_FACULTY_PROFILE = {
   name: "",
   designation: "",
@@ -41,7 +49,7 @@ const EMPTY_EVENT_FORM = {
   startTime: "",
   endTime: "",
   venue: "",
-  status: "DRAFT",
+  status: "PUBLISHED",
   isFeatured: false,
 };
 
@@ -146,7 +154,7 @@ function cardToSlug(card, index = 0) {
   return String(card?.id ?? index);
 }
 
-/* ─── ADMIN: Invitations ──────────────────────────────────────────────────── */
+/* ─── 1. ADMIN: Create Admin Accounts (Invitations) ───────────────────────── */
 
 function InvitationsPanel({ user, onErr, flashFn }) {
   const [invites, setInvites] = useState(null);
@@ -177,7 +185,6 @@ function InvitationsPanel({ user, onErr, flashFn }) {
 
   async function handleInvite(e) {
     e.preventDefault();
-
     if (sendingInvite) return;
 
     setFormError("");
@@ -215,8 +222,8 @@ function InvitationsPanel({ user, onErr, flashFn }) {
   }
 
   return (
-    <section className="panel">
-      <h2>Administrator Invitations</h2>
+    <section className="panel" style={SECTION_BOX_STYLE}>
+      <h2>Create Admin Accounts (Invitations)</h2>
       {formError && <div className="alert error">{formError}</div>}
       {resultUrl && (
         <div className="alert ok">
@@ -272,7 +279,9 @@ function InvitationsPanel({ user, onErr, flashFn }) {
         </button>
       </form>
 
-      <h2 style={{ marginTop: 20, fontSize: ".9rem" }}>Pending invitations</h2>
+      <h3 style={{ marginTop: 22, fontSize: "0.95rem" }}>
+        Pending invitations
+      </h3>
       {loading ? (
         <p className="empty">Loading invitations…</p>
       ) : loadError ? (
@@ -320,7 +329,7 @@ function InvitationsPanel({ user, onErr, flashFn }) {
   );
 }
 
-/* ─── ADMIN: Users ────────────────────────────────────────────────────────── */
+/* ─── 2. ADMIN: Display Administrator Accounts ────────────────────────────── */
 
 function UsersPanel({ user, onErr, flashFn }) {
   const [users, setUsers] = useState(null);
@@ -382,16 +391,16 @@ function UsersPanel({ user, onErr, flashFn }) {
 
   if (loading)
     return (
-      <section className="panel">
-        <h2>Administrator accounts</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Administrator Accounts</h2>
         <p className="empty">Loading…</p>
       </section>
     );
 
   if (loadError)
     return (
-      <section className="panel">
-        <h2>Administrator accounts</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Administrator Accounts</h2>
         <div className="alert error">{loadError}</div>
         <button type="button" className="btn" onClick={refreshUsers}>
           Retry
@@ -400,8 +409,8 @@ function UsersPanel({ user, onErr, flashFn }) {
     );
 
   return (
-    <section className="panel">
-      <h2>Administrator accounts</h2>
+    <section className="panel" style={SECTION_BOX_STYLE}>
+      <h2>Administrator Accounts</h2>
       <table className="data">
         <thead>
           <tr>
@@ -450,7 +459,7 @@ function UsersPanel({ user, onErr, flashFn }) {
   );
 }
 
-/* ─── ADMIN: Faculty Directory ────────────────────────────────────────────── */
+/* ─── 3. ADMIN: Faculty Directory Add Fields + Directory Table ────────────── */
 
 function DirectoryPanel({ onErr, flashFn }) {
   const [faculties, setFaculties] = useState(null);
@@ -491,7 +500,7 @@ function DirectoryPanel({ onErr, flashFn }) {
         await onErr(
           apiRequest("/api/faculties", { method: "POST", body: form }),
         );
-        flashFn("Directory entry added.");
+        flashFn("Directory entry published.");
       }
       setForm(EMPTY_FACULTY_PROFILE);
       setEditingFaculty(null);
@@ -524,8 +533,8 @@ function DirectoryPanel({ onErr, flashFn }) {
 
   if (loading) {
     return (
-      <section className="panel">
-        <h2>Faculty directory (public page)</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Faculty Directory (Public Page)</h2>
         <p className="empty">Loading…</p>
       </section>
     );
@@ -533,8 +542,8 @@ function DirectoryPanel({ onErr, flashFn }) {
 
   if (loadError) {
     return (
-      <section className="panel">
-        <h2>Faculty directory (public page)</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Faculty Directory (Public Page)</h2>
         <div className="alert error">{loadError}</div>
         <button type="button" className="btn" onClick={refreshDirectory}>
           Retry
@@ -557,8 +566,8 @@ function DirectoryPanel({ onErr, flashFn }) {
   ];
 
   return (
-    <section className="panel">
-      <h2>Faculty directory (public page)</h2>
+    <section className="panel" style={SECTION_BOX_STYLE}>
+      <h2>Faculty Directory (Public Page)</h2>
       <h3>
         {editingFaculty
           ? `Edit ${editingFaculty.name}`
@@ -579,9 +588,9 @@ function DirectoryPanel({ onErr, flashFn }) {
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
           <button type="submit" className="btn">
-            {editingFaculty ? "Save changes" : "Add entry"}
+            {editingFaculty ? "Update Entry" : "Publish Entry"}
           </button>
           {editingFaculty && (
             <button
@@ -593,7 +602,11 @@ function DirectoryPanel({ onErr, flashFn }) {
           )}
         </div>
       </form>
-      <table className="data" style={{ marginTop: 20 }}>
+
+      <h3 style={{ marginTop: 24 }}>
+        All Faculty Members ({faculties.length})
+      </h3>
+      <table className="data" style={{ marginTop: 12 }}>
         <thead>
           <tr>
             <th>Name</th>
@@ -615,11 +628,8 @@ function DirectoryPanel({ onErr, flashFn }) {
                 )}
                 {f.name}
               </td>
-
               <td>{f.designation || "—"}</td>
-
               <td>{f.cabinLocation || "—"}</td>
-
               <td className="actions">
                 <button
                   className="btn btn-ghost btn-sm"
@@ -640,9 +650,9 @@ function DirectoryPanel({ onErr, flashFn }) {
   );
 }
 
-/* ─── SUPER ADMIN: Event Management ───────────────────────────────────────── */
+/* ─── Key Section: department.events (SUPER ADMIN) ────────────────────────── */
 
-function EventsManagementPanel({ onErr, flashFn }) {
+function DepartmentEventsKeySection({ onErr, flashFn }) {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -690,7 +700,7 @@ function EventsManagementPanel({ onErr, flashFn }) {
       startTime: ev.startTime ?? "",
       endTime: ev.endTime ?? "",
       venue: ev.venue ?? "",
-      status: ev.status ?? "DRAFT",
+      status: ev.status ?? "PUBLISHED",
       isFeatured: Boolean(ev.isFeatured),
     });
     if (fileInputRef.current) {
@@ -766,7 +776,7 @@ function EventsManagementPanel({ onErr, flashFn }) {
             body: payload,
           }),
         );
-        flashFn("Event updated successfully.");
+        flashFn("Event updated and published.");
       } else {
         await onErr(
           apiRequest("/api/events", {
@@ -776,7 +786,7 @@ function EventsManagementPanel({ onErr, flashFn }) {
         );
         flashFn(
           payload.status === "PUBLISHED"
-            ? "Event created and published."
+            ? "Event published."
             : "Event saved as draft.",
         );
       }
@@ -784,7 +794,7 @@ function EventsManagementPanel({ onErr, flashFn }) {
       resetForm();
       await refreshEvents();
     } catch (err) {
-      setFormError(err?.message || "Failed to save event.");
+      setFormError(err?.message || "Failed to publish event.");
     } finally {
       setSaving(false);
     }
@@ -844,303 +854,354 @@ function EventsManagementPanel({ onErr, flashFn }) {
     }
   }
 
+  async function clearAllEvents() {
+    if (
+      !confirm(
+        'Delete all entries under "department.events"? This permanently removes every event.',
+      )
+    )
+      return;
+    try {
+      for (const ev of events) {
+        await onErr(apiRequest(`/api/events/${ev.id}`, { method: "DELETE" }));
+      }
+      resetForm();
+      flashFn('Cleared "department.events".');
+      await refreshEvents();
+    } catch {
+      /* handled */
+    }
+  }
+
   return (
-    <section className="panel">
-      <h2>Department Event Management</h2>
-      <p className="muted">
-        Create, schedule, publish, feature, and manage all department events.
-        Only published events appear on the public website.
-      </p>
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">department.events</code>
+        <span>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={saving}
+            onClick={refreshEvents}>
+            Save
+          </button>{" "}
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            disabled={saving || events.length === 0}
+            onClick={clearAllEvents}>
+            Delete
+          </button>
+        </span>
+      </header>
 
-      {formError && (
-        <div className="alert error" role="alert">
-          {formError}
-        </div>
-      )}
+      <div className="structured-manager">
+        <p className="muted">
+          Create, schedule, publish, feature, and manage all department events.
+          Only published events appear on the public website.
+        </p>
 
-      <form onSubmit={handleSubmit} className="inline">
-        <h3>{editingId ? "Edit Event" : "Create New Event"}</h3>
-        <div className="grid-2">
-          <div className="field">
-            <label htmlFor="ev-title">Event Title *</label>
-            <input
-              id="ev-title"
-              type="text"
-              required
-              disabled={saving}
-              placeholder="National Conference on Generative AI"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-venue">Venue *</label>
-            <input
-              id="ev-venue"
-              type="text"
-              required
-              disabled={saving}
-              placeholder="Main Auditorium, Block II, Kengeri Campus"
-              value={form.venue}
-              onChange={(e) => setForm({ ...form, venue: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-date">Event Date *</label>
-            <input
-              id="ev-date"
-              type="date"
-              required
-              disabled={saving}
-              value={form.eventDate}
-              onChange={(e) => setForm({ ...form, eventDate: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-status">Publication Status</label>
-            <select
-              id="ev-status"
-              disabled={saving}
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}>
-              <option value="DRAFT">Draft (Hidden from public)</option>
-              <option value="PUBLISHED">Published (Visible on site)</option>
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-start-time">Start Time</label>
-            <input
-              id="ev-start-time"
-              type="text"
-              disabled={saving}
-              placeholder="09:30 AM"
-              value={form.startTime}
-              onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-end-time">End Time</label>
-            <input
-              id="ev-end-time"
-              type="text"
-              disabled={saving}
-              placeholder="04:30 PM"
-              value={form.endTime}
-              onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-image-file">
-              Upload Event Banner (PNG, JPEG, WEBP · max 10 MB)
-            </label>
-            <input
-              ref={fileInputRef}
-              id="ev-image-file"
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              disabled={saving || uploadingImage}
-              onChange={handleImageFileChange}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor="ev-image-url">Or Event Image URL</label>
-            <input
-              id="ev-image-url"
-              type="text"
-              disabled={saving || uploadingImage}
-              placeholder="/images/events/... or https://..."
-              value={form.imageUrl}
-              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            />
-          </div>
-        </div>
-
-        {form.imageUrl && (
-          <div style={{ margin: "10px 0" }}>
-            <OptimizedImage
-              src={resolvePreviewUrl(form.imageUrl)}
-              alt="Event banner preview"
-              style={{
-                maxWidth: 260,
-                maxHeight: 150,
-                objectFit: "contain",
-                borderRadius: 6,
-                border: "1px solid #d4d4d4",
-              }}
-            />
+        {formError && (
+          <div className="alert error" role="alert">
+            {formError}
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor="ev-description">Event Description *</label>
-          <textarea
-            id="ev-description"
-            rows={4}
-            required
-            disabled={saving}
-            placeholder="Describe the event objectives, speakers, target audience, and schedule."
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="inline">
+          <h3>{editingId ? "Edit Event" : "Create New Event"}</h3>
+          <div className="grid-2">
+            <div className="field">
+              <label htmlFor="ev-title">Event Title *</label>
+              <input
+                id="ev-title"
+                type="text"
+                required
+                disabled={saving}
+                placeholder="National Conference on Generative AI"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </div>
 
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            alignItems: "center",
-            marginBottom: 12,
-          }}>
-          <input
-            id="ev-featured"
-            type="checkbox"
-            checked={form.isFeatured}
-            disabled={saving}
-            onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-          />
-          <label htmlFor="ev-featured">
-            Feature this event on the Home page
-          </label>
-        </div>
+            <div className="field">
+              <label htmlFor="ev-venue">Venue *</label>
+              <input
+                id="ev-venue"
+                type="text"
+                required
+                disabled={saving}
+                placeholder="Main Auditorium, Block II, Kengeri Campus"
+                value={form.venue}
+                onChange={(e) => setForm({ ...form, venue: e.target.value })}
+              />
+            </div>
 
-        <div style={{ display: "flex", gap: 8 }}>
-          <button
-            type="submit"
-            className="btn"
-            disabled={saving || uploadingImage}>
-            {uploadingImage
-              ? "Uploading image…"
-              : saving
-                ? "Saving…"
-                : editingId
-                  ? "Update Event"
-                  : "Save Event"}
-          </button>
-          {editingId && (
+            <div className="field">
+              <label htmlFor="ev-date">Event Date *</label>
+              <input
+                id="ev-date"
+                type="date"
+                required
+                disabled={saving}
+                value={form.eventDate}
+                onChange={(e) =>
+                  setForm({ ...form, eventDate: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="ev-status">Publication Status</label>
+              <select
+                id="ev-status"
+                disabled={saving}
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                <option value="PUBLISHED">Published (Visible on site)</option>
+                <option value="DRAFT">Draft (Hidden from public)</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="ev-start-time">Start Time</label>
+              <input
+                id="ev-start-time"
+                type="text"
+                disabled={saving}
+                placeholder="09:30 AM"
+                value={form.startTime}
+                onChange={(e) =>
+                  setForm({ ...form, startTime: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="ev-end-time">End Time</label>
+              <input
+                id="ev-end-time"
+                type="text"
+                disabled={saving}
+                placeholder="04:30 PM"
+                value={form.endTime}
+                onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="ev-image-file">
+                Upload Event Banner (PNG, JPEG, WEBP · max 10 MB)
+              </label>
+              <input
+                ref={fileInputRef}
+                id="ev-image-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                disabled={saving || uploadingImage}
+                onChange={handleImageFileChange}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="ev-image-url">Or Event Image URL</label>
+              <input
+                id="ev-image-url"
+                type="text"
+                disabled={saving || uploadingImage}
+                placeholder="/images/events/... or https://..."
+                value={form.imageUrl}
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              />
+            </div>
+          </div>
+
+          {form.imageUrl && (
+            <div style={{ margin: "10px 0" }}>
+              <OptimizedImage
+                src={resolvePreviewUrl(form.imageUrl)}
+                alt="Event banner preview"
+                style={{
+                  maxWidth: 260,
+                  maxHeight: 150,
+                  objectFit: "contain",
+                  borderRadius: 6,
+                  border: "1px solid #d4d4d4",
+                }}
+              />
+            </div>
+          )}
+
+          <div className="field">
+            <label htmlFor="ev-description">Event Description *</label>
+            <textarea
+              id="ev-description"
+              rows={4}
+              required
+              disabled={saving}
+              placeholder="Describe the event objectives, speakers, target audience, and schedule."
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+            />
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              alignItems: "center",
+              marginBottom: 12,
+            }}>
+            <input
+              id="ev-featured"
+              type="checkbox"
+              checked={form.isFeatured}
+              disabled={saving}
+              onChange={(e) =>
+                setForm({ ...form, isFeatured: e.target.checked })
+              }
+            />
+            <label htmlFor="ev-featured">
+              Feature this event on the Home page
+            </label>
+          </div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="submit"
+              className="btn"
+              disabled={saving || uploadingImage}>
+              {uploadingImage
+                ? "Uploading image…"
+                : saving
+                  ? "Publishing…"
+                  : editingId
+                    ? "Update & Publish Event"
+                    : "Publish Event"}
+            </button>
+            {editingId && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={saving}
+                onClick={resetForm}>
+                Cancel Edit
+              </button>
+            )}
+          </div>
+        </form>
+
+        <h3 style={{ marginTop: 24 }}>All Events ({events.length})</h3>
+        {loading ? (
+          <p className="empty">Loading events…</p>
+        ) : loadError ? (
+          <div>
+            <div className="alert error" role="alert">
+              {loadError}
+            </div>
             <button
               type="button"
-              className="btn btn-ghost"
-              disabled={saving}
-              onClick={resetForm}>
-              Cancel Edit
+              className="btn btn-sm"
+              onClick={refreshEvents}>
+              Retry
             </button>
-          )}
-        </div>
-      </form>
-
-      <h3 style={{ marginTop: 24 }}>All Events ({events.length})</h3>
-      {loading ? (
-        <p className="empty">Loading events…</p>
-      ) : loadError ? (
-        <div>
-          <div className="alert error" role="alert">
-            {loadError}
           </div>
-          <button type="button" className="btn btn-sm" onClick={refreshEvents}>
-            Retry
-          </button>
-        </div>
-      ) : events.length === 0 ? (
-        <p className="empty">No events created yet.</p>
-      ) : (
-        <table className="data">
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Date &amp; Time</th>
-              <th>Venue</th>
-              <th>Status</th>
-              <th>Featured</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {events.map((ev) => {
-              const timeStr =
-                ev.startTime && ev.endTime
-                  ? `${ev.startTime} – ${ev.endTime}`
-                  : ev.startTime || "—";
+        ) : events.length === 0 ? (
+          <p className="empty">No events created yet.</p>
+        ) : (
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date &amp; Time</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Featured</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((ev) => {
+                const timeStr =
+                  ev.startTime && ev.endTime
+                    ? `${ev.startTime} – ${ev.endTime}`
+                    : ev.startTime || "—";
 
-              return (
-                <tr key={ev.id}>
-                  <td>
-                    {ev.imageUrl && (
-                      <OptimizedImage
-                        className="thumb"
-                        src={resolvePreviewUrl(ev.imageUrl)}
-                        alt=""
-                      />
-                    )}
-                    <strong>{ev.title}</strong>
-                    <br />
-                    <span className="muted">
-                      {ev.description.length > 80
-                        ? `${ev.description.slice(0, 80)}…`
-                        : ev.description}
-                    </span>
-                  </td>
-                  <td>
-                    {fmtDate(ev.eventDate)}
-                    <br />
-                    <span className="muted">{timeStr}</span>
-                  </td>
-                  <td>{ev.venue}</td>
-                  <td>
-                    <span
-                      className={`pill ${
-                        ev.status === "PUBLISHED"
-                          ? "pill-APPROVED"
-                          : "pill-PENDING"
-                      }`}>
-                      {ev.status}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => toggleFeatured(ev)}>
-                      {ev.isFeatured ? "★ Featured" : "☆ Standard"}
-                    </button>
-                  </td>
-                  <td className="actions">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => togglePublish(ev)}>
-                      {ev.status === "PUBLISHED" ? "Unpublish" : "Publish"}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => startEdit(ev)}>
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      onClick={() => deleteEvent(ev)}>
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </section>
+                return (
+                  <tr key={ev.id}>
+                    <td>
+                      {ev.imageUrl && (
+                        <OptimizedImage
+                          className="thumb"
+                          src={resolvePreviewUrl(ev.imageUrl)}
+                          alt=""
+                        />
+                      )}
+                      <strong>{ev.title}</strong>
+                      <br />
+                      <span className="muted">
+                        {ev.description.length > 80
+                          ? `${ev.description.slice(0, 80)}…`
+                          : ev.description}
+                      </span>
+                    </td>
+                    <td>
+                      {fmtDate(ev.eventDate)}
+                      <br />
+                      <span className="muted">{timeStr}</span>
+                    </td>
+                    <td>{ev.venue}</td>
+                    <td>
+                      <span
+                        className={`pill ${
+                          ev.status === "PUBLISHED"
+                            ? "pill-APPROVED"
+                            : "pill-PENDING"
+                        }`}>
+                        {ev.status}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => toggleFeatured(ev)}>
+                        {ev.isFeatured ? "★ Featured" : "☆ Standard"}
+                      </button>
+                    </td>
+                    <td className="actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => togglePublish(ev)}>
+                        {ev.status === "PUBLISHED" ? "Unpublish" : "Publish"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => startEdit(ev)}>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => deleteEvent(ev)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
   );
 }
 
-/* ─── ADMIN / SUPER ADMIN: Content Editor ─────────────────────────────────── */
+/* ─── Key Section: department.activities ──────────────────────────────────── */
 
 function DepartmentActivitiesSection({
   value,
@@ -1294,10 +1355,10 @@ function DepartmentActivitiesSection({
             className="btn"
             disabled={savingKey === "department.activities"}>
             {savingKey === "department.activities"
-              ? "Saving…"
+              ? "Publishing…"
               : editingIndex !== null
-                ? "Update Activity"
-                : "Save Activity"}
+                ? "Update & Publish Activity"
+                : "Publish Activity"}
           </button>
           {editingIndex !== null && (
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -1350,6 +1411,8 @@ function DepartmentActivitiesSection({
     </div>
   );
 }
+
+/* ─── Key Section: service-learning.projects ──────────────────────────────── */
 
 function ServiceLearningProjectsSection({
   value,
@@ -1526,10 +1589,10 @@ function ServiceLearningProjectsSection({
             className="btn"
             disabled={savingKey === "service-learning.projects"}>
             {savingKey === "service-learning.projects"
-              ? "Saving…"
+              ? "Publishing…"
               : editingIndex !== null
-                ? "Update Project"
-                : "Save Project"}
+                ? "Update & Publish Project"
+                : "Publish Project"}
           </button>
           {editingIndex !== null && (
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -1592,7 +1655,7 @@ function ServiceLearningProjectsSection({
   );
 }
 
-/* ─── Newsletter Section Bullet-Point Entries Manager ─────────────────────── */
+/* ─── Key Section: newsletter.entries (Card Bullet-Point Entries) ────────── */
 
 function NewsletterSectionEntriesManager({
   entriesRaw,
@@ -1835,9 +1898,9 @@ function NewsletterSectionEntriesManager({
             className="btn"
             disabled={savingKey === "newsletter.entries"}>
             {savingKey === "newsletter.entries"
-              ? "Saving…"
+              ? "Publishing…"
               : editingIndex !== null
-                ? "Update Entry"
+                ? "Update & Publish Entry"
                 : "Publish Entry"}
           </button>
           {editingIndex !== null && (
@@ -1960,7 +2023,7 @@ function NewsletterSectionEntriesManager({
   );
 }
 
-/* ─── Featured Newsletter Structured Form ─────────────────────────────────── */
+/* ─── Key Section: newsletter.featured / newsletters.featured ─────────────── */
 
 function NewsletterFeaturedSection({
   contentKey = "newsletter.featured",
@@ -2127,12 +2190,16 @@ function NewsletterFeaturedSection({
           type="submit"
           className="btn"
           disabled={savingKey === contentKey}>
-          {savingKey === contentKey ? "Saving…" : "Save Featured Newsletter"}
+          {savingKey === contentKey
+            ? "Publishing…"
+            : "Publish Featured Newsletter"}
         </button>
       </form>
     </div>
   );
 }
+
+/* ─── Key Section: newsletter.cards / newsletter.sidebar ──────────────────── */
 
 function NewsletterCollectionSection({
   contentKey,
@@ -2459,12 +2526,12 @@ function NewsletterCollectionSection({
               savingKey === contentKey || savingKey === "newsletter.entries"
             }>
             {savingKey === contentKey || savingKey === "newsletter.entries"
-              ? "Saving…"
+              ? "Publishing…"
               : editingIndex !== null
-                ? `Update ${itemLabel}`
+                ? `Update & Publish ${itemLabel}`
                 : isMainCards
-                  ? "Add to Section Card"
-                  : `Save ${itemLabel}`}
+                  ? "Publish to Section Card"
+                  : `Publish ${itemLabel}`}
           </button>
           {editingIndex !== null && (
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -2535,6 +2602,8 @@ function NewsletterCollectionSection({
     </div>
   );
 }
+
+/* ─── 4. Site Content Keys + "Create a New Key" at the Very End ───────────── */
 
 function ContentEditor({ onErr, flashFn, userRole }) {
   const [content, setContent] = useState(null);
@@ -2656,7 +2725,7 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           method: "DELETE",
         }),
       );
-      flashFn("Key deleted.");
+      flashFn(`Deleted "${key}".`);
       await refreshContent();
     } catch {
       /* handled */
@@ -2689,7 +2758,9 @@ function ContentEditor({ onErr, flashFn, userRole }) {
         ? []
         : key === "newsletter.entries"
           ? {}
-          : key === "newsletter.featured" || key === "newsletter.features"
+          : key === "newsletter.featured" ||
+              key === "newsletters.featured" ||
+              key === "newsletter.features"
             ? { title: "", paragraphs: [], img: "", alt: "" }
             : "";
 
@@ -2711,16 +2782,16 @@ function ContentEditor({ onErr, flashFn, userRole }) {
 
   if (loading)
     return (
-      <section className="panel">
-        <h2>Site content (controls text/data shown on public pages)</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Site Content Keys</h2>
         <p className="empty">Loading…</p>
       </section>
     );
 
   if (loadError)
     return (
-      <section className="panel">
-        <h2>Site content (controls text/data shown on public pages)</h2>
+      <section className="panel" style={SECTION_BOX_STYLE}>
+        <h2>Site Content Keys</h2>
         <div className="alert error">{loadError}</div>
         <button type="button" className="btn" onClick={refreshContent}>
           Retry
@@ -2739,88 +2810,46 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       : allKeys.filter(
           (key) =>
             key.startsWith("newsletter.") ||
+            key.startsWith("newsletters.") ||
             key.startsWith("service-learning.") ||
             key.startsWith("department.activities"),
         );
 
   return (
-    <section className="panel">
-      <h2>Site content (controls text/data shown on public pages)</h2>
+    <>
       {jsonError && (
-        <div className="alert error" role="alert">
+        <div className="alert error" role="alert" style={{ marginTop: 24 }}>
           {jsonError}
         </div>
       )}
 
-      {/* Always-visible Newsletter Card Bullet-Point Manager */}
-      <div className="content-key">
-        <header>
-          <code className="keyname">
-            newsletter.entries (Card Bullet-Point Entries)
-          </code>
-          <span>
-            <button
-              className="btn btn-sm"
-              disabled={savingKey === "newsletter.entries"}
-              onClick={() =>
-                persistKeyValue(
-                  "newsletter.entries",
-                  drafts["newsletter.entries"] ?? "{}",
-                )
-              }>
-              {savingKey === "newsletter.entries" ? "Saving…" : "Save"}
-            </button>
-          </span>
-        </header>
-        <NewsletterSectionEntriesManager
-          entriesRaw={drafts["newsletter.entries"] ?? "{}"}
-          cardsRaw={drafts["newsletter.cards"] ?? "[]"}
-          savingKey={savingKey}
-          onSaveSection={persistKeyValue}
-          onChangeEntries={(nextValue) =>
-            setDrafts((prev) => ({ ...prev, "newsletter.entries": nextValue }))
-          }
-        />
-      </div>
-
+      {/* 1. department.events key block (SUPER_ADMIN) */}
       {userRole === "SUPER_ADMIN" && (
-        <form onSubmit={addKey} className="inline cols">
-          <div className="field">
-            <label htmlFor="new-content-key">New key</label>
-            <input
-              id="new-content-key"
-              type="text"
-              placeholder="home.hero.title"
-              value={newKey}
-              onChange={(e) => setNewKey(e.target.value)}
-            />
-          </div>
-          <button type="submit" className="btn">
-            Add key
-          </button>
-        </form>
+        <DepartmentEventsKeySection onErr={onErr} flashFn={flashFn} />
       )}
-      {!keys.length && (
-        <p className="empty">No additional content keys defined.</p>
-      )}
+
+      {/* 2. All database content keys in consistent, separated blocks */}
       {keys.map((k) => (
-        <div className="content-key" key={k}>
+        <div className="content-key" key={k} style={SECTION_BOX_STYLE}>
           <header>
             <code className="keyname">{k}</code>
             <span>
               <button
+                type="button"
                 className="btn btn-sm"
                 disabled={savingKey === k}
                 onClick={() => saveKey(k)}>
                 {savingKey === k ? "Saving…" : "Save"}
               </button>{" "}
               <button
+                type="button"
                 className="btn btn-danger btn-sm"
                 onClick={() => deleteKey(k)}>
                 Delete
               </button>
             </span>
           </header>
+
           {k === "newsletter.cards" || k === "newsletter.sidebar" ? (
             <NewsletterCollectionSection
               contentKey={k}
@@ -2841,10 +2870,14 @@ function ContentEditor({ onErr, flashFn, userRole }) {
                 }))
               }
             />
-          ) : k === "newsletter.featured" || k === "newsletter.features" ? (
+          ) : k === "newsletter.featured" ||
+            k === "newsletters.featured" ||
+            k === "newsletter.features" ? (
             <NewsletterFeaturedSection
               contentKey={k}
-              value={drafts[k] ?? "{}"}
+              value={
+                drafts[k] && drafts[k].trim().startsWith("{") ? drafts[k] : "{}"
+              }
               savingKey={savingKey}
               onSaveSection={persistKeyValue}
               onChange={(nextValue) =>
@@ -2908,7 +2941,69 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           )}
         </div>
       ))}
-    </section>
+
+      {/* 3. newsletter.entries key block */}
+      <div className="content-key" style={SECTION_BOX_STYLE}>
+        <header>
+          <code className="keyname">newsletter.entries</code>
+          <span>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={savingKey === "newsletter.entries"}
+              onClick={() =>
+                persistKeyValue(
+                  "newsletter.entries",
+                  drafts["newsletter.entries"] ?? "{}",
+                )
+              }>
+              {savingKey === "newsletter.entries" ? "Saving…" : "Save"}
+            </button>{" "}
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={() => deleteKey("newsletter.entries")}>
+              Delete
+            </button>
+          </span>
+        </header>
+        <NewsletterSectionEntriesManager
+          entriesRaw={drafts["newsletter.entries"] ?? "{}"}
+          cardsRaw={drafts["newsletter.cards"] ?? "[]"}
+          savingKey={savingKey}
+          onSaveSection={persistKeyValue}
+          onChangeEntries={(nextValue) =>
+            setDrafts((prev) => ({ ...prev, "newsletter.entries": nextValue }))
+          }
+        />
+      </div>
+
+      {/* 4. Create a New Key — placed at the very end after all key sections */}
+      {userRole === "SUPER_ADMIN" && (
+        <section className="panel" style={SECTION_BOX_STYLE}>
+          <h2>Create a New Key</h2>
+          <p className="muted">
+            Add a new site content key to configure additional public page
+            sections.
+          </p>
+          <form onSubmit={addKey} className="inline cols">
+            <div className="field">
+              <label htmlFor="new-content-key">New key</label>
+              <input
+                id="new-content-key"
+                type="text"
+                placeholder="home.hero.title"
+                value={newKey}
+                onChange={(e) => setNewKey(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn">
+              Add key
+            </button>
+          </form>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -2994,16 +3089,18 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* 1. Create admin accounts */}
         {isAdmin && (
           <InvitationsPanel user={user} onErr={onErr} flashFn={flashFn} />
         )}
+
+        {/* 2. Display administrator accounts */}
         {isAdmin && <UsersPanel user={user} onErr={onErr} flashFn={flashFn} />}
+
+        {/* 3. Faculty directory add fields + faculty directory table */}
         {isAdmin && <DirectoryPanel onErr={onErr} flashFn={flashFn} />}
 
-        {user.role === "SUPER_ADMIN" && (
-          <EventsManagementPanel onErr={onErr} flashFn={flashFn} />
-        )}
-
+        {/* 4. All created keys (department.events, department.activities, newsletter.*, service-learning.projects) + Create a New Key at the very end */}
         {isAdmin && (
           <ContentEditor onErr={onErr} flashFn={flashFn} userRole={user.role} />
         )}

@@ -275,6 +275,23 @@
 .dash-shell .empty {
   color: #a0a7b0;
 }
+.dash-shell .content-key {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid #dcdcdc;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.dash-shell .content-key>header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ececec;
+}
 
 @media (max-width: 640px) {
   .dash-shell main.wrap {
