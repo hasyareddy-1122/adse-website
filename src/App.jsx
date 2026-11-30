@@ -225,10 +225,13 @@ function App() {
 
             {/* Fallback for unmatched paths */}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
 
-          <Route path="/newsletter" element={<Newsletter />} />
-          <Route path="/newsletter/:slug" element={<NewsletterCardDetail />} />
+            <Route path="/newsletter" element={<Newsletter />} />
+            <Route
+              path="/newsletter/:slug"
+              element={<NewsletterCardDetail />}
+            />
+          </Routes>
         </AnimatePresence>
       </Suspense>
     </MotionConfig>
