@@ -5,6 +5,7 @@ import { PageTransition } from "./components/MotionPrimitives";
 import { apiRequest, getStoredUser, isLoggedIn, logout } from "./lib/api.js";
 import Home from "./pages/Home";
 
+const NewsletterDetail = lazy(() => import("./pages/NewsletterDetail"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
 const Newsletter = lazy(() => import("./pages/Newsletter"));
@@ -18,7 +19,6 @@ const AcceptInvite = lazy(() => import("./pages/AcceptInvite"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const DepartmentEvents = lazy(() => import("./pages/DepartmentEvents"));
 const EventDetail = lazy(() => import("./pages/EventDetail"));
-
 const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
 function ScrollToTop() {
@@ -219,5 +219,14 @@ function App() {
     </MotionConfig>
   );
 }
+
+<Route
+  path="/newsletter/:slug"
+  element={
+    <PageTransition>
+      <NewsletterDetail />
+    </PageTransition>
+  }
+/>;
 
 export default App;

@@ -1,5 +1,6 @@
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getApiUrl } from "../lib/api";
 import Navbar from "../components/Navbar";
@@ -13,66 +14,72 @@ import "./Newsletter.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-const CARDS = [
+export const DEFAULT_NEWSLETTER_CARDS = [
   {
     id: 1,
+    slug: "ai-research-breakthroughs",
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/8d6239f675ff88f6a04a34d363fbfa1a06f737b8?placeholderIfAbsent=true",
     alt: "AI Research Breakthroughs",
-    date: "September 2023",
-    title: "AI Research Breakthroughs –",
-    subtitle: "Q3 2023",
-    desc: "Highlights of the latest AI research from our department, including advancements in natural language…",
+    date: "Academic Year 2026",
+    title: "AI Research Breakthroughs",
+    subtitle: "Explainable AI & Generative Models",
+    desc: "Highlights of the latest AI research from our department, including advancements in natural language processing, computer vision, and ethical AI.",
   },
   {
     id: 2,
+    slug: "student-achievements",
     category: "Student",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/365f470526f20a4af61accb8c07af8e5387edccc?placeholderIfAbsent=true",
     alt: "Student Achievements",
-    date: "August 2023",
-    title: "Student Achievements –",
-    subtitle: "Summer 2023",
-    desc: "Celebrating our students' achievements in hackathons, competitions, and internships.",
+    date: "Academic Year 2026",
+    title: "Student Achievements",
+    subtitle: "Hackathons, Competitions & Placements",
+    desc: "Celebrating our students' achievements in national hackathons, coding competitions, internships, and campus placements.",
   },
   {
     id: 3,
+    slug: "faculty-publications",
     category: "Faculty",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/b3c70e0150c3e5e77394135366e552797054c054?placeholderIfAbsent=true",
     alt: "Faculty Publications",
-    date: "July 2023",
+    date: "Academic Year 2026",
     title: "Faculty Publications",
-    subtitle: "Round‑up",
-    desc: "Recent publications by our faculty members in prestigious journals and conferences around the world.",
+    subtitle: "Scopus & International Journals",
+    desc: "Recent publications, patents, and commendations by our faculty members in prestigious journals and conferences around the world.",
   },
   {
     id: 4,
+    slug: "industry-collaboration",
     category: "Industry",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/4f1d0054e0177d1078c1494346c8b523128dc66c?placeholderIfAbsent=true",
     alt: "Industry Collaboration",
-    date: "June 2023",
+    date: "Academic Year 2026",
     title: "Industry Collaboration",
-    subtitle: "Update",
-    desc: "Updates on our ongoing collaborations with industry partners and new partnerships.",
+    subtitle: "MoUs & Global Certifications",
+    desc: "Updates on our ongoing collaborations with CISCO, Red Hat, MongoDB, Festo, Oracle Academy, and industry partners.",
   },
   {
     id: 5,
+    slug: "department-newsletter",
     category: "General",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/9beb73f0f9a970a7fd444113caa465cead0d9e15?placeholderIfAbsent=true",
     alt: "Department Newsletter",
-    date: "May 2023",
-    title: "Department Newsletter –",
-    subtitle: "Spring 2023",
-    desc: "General updates from the department including curriculum changes, new faculty members, and more.",
+    date: "Academic Year 2026",
+    title: "Department Newsletter",
+    subtitle: "Announcements & Campus Updates",
+    desc: "General updates from the Department of AI and Data Science Engineering including curriculum updates, new initiatives, and notices.",
   },
   {
     id: 6,
+    slug: "research-seminar-series",
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/74b003c47069f3e425c0bd122f403590cdcfb5a6?placeholderIfAbsent=true",
     alt: "Research Seminar Series",
-    date: "April 2023",
+    date: "Academic Year 2026",
     title: "Research Seminar Series",
-    subtitle: "Recap",
-    desc: "Summary of the spring research seminar series featuring guest speakers from academia.",
+    subtitle: "Guest Talks & Workshops",
+    desc: "Summary of research seminar series, entrepreneurship talks, and hands-on workshops featuring speakers from academia and industry.",
   },
 ];
 
@@ -82,18 +89,18 @@ const SIDEBAR_FALLBACK = [
     category: "Student",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/1d4a5a72744a5ddccc7293644026b1dc051fd928?placeholderIfAbsent=true",
     alt: "Graduation Experiences",
-    date: "August 2025",
-    title: "Graduation Experiences",
-    desc: "Students reflect on graduation, job markets, and future paths.",
+    date: "Batch of 2025–2026",
+    title: "Graduation & Placement Experiences",
+    desc: "Students reflect on graduation, Siemens Healthineers & tech placements, and future research paths.",
   },
   {
     id: 8,
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/df0266deb3c86c44a7a76e0385a1df201f576798?placeholderIfAbsent=true",
-    alt: "Neurofluence 2024",
-    date: "April 2023",
-    title: "Neurofluence 2024 VOLUME 7 ISSUE 1",
-    desc: "Overview of talks given in the latest Neurofluence seminar series.",
+    alt: "Neurofluence Seminar",
+    date: "Department Series",
+    title: "Neurofluence & AI Colloquium",
+    desc: "Overview of talks and demonstrations given in the latest department seminar series.",
   },
 ];
 
@@ -105,12 +112,22 @@ const FILTERS = [
   "Industry",
   "General",
 ];
+
 const DATE_ICON =
   "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/0a98619b487a17d682c1f56e2821a305d27bc50c?placeholderIfAbsent=true";
-const PDF_ICON =
-  "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/703a1e6643cb90f767671c99b2020d1477e39c5b?placeholderIfAbsent=true";
 const SEARCH_ICON =
   "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/2cef4ee11033eecb4a19ef2637573b4246bf4c9b?placeholderIfAbsent=true";
+
+function toSlug(card, index) {
+  if (card.slug) return card.slug;
+  if (card.title) {
+    return card.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  }
+  return String(card.id ?? index);
+}
 
 export default function Newsletter() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -118,13 +135,16 @@ export default function Newsletter() {
   const [savedCards, setSavedCards] = useState(null);
   const [savedSidebar, setSavedSidebar] = useState(null);
   const [savedFeatured, setSavedFeatured] = useState(null);
+  const [entriesMap, setEntriesMap] = useState({});
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadNewsletterContent() {
       try {
-        const response = await fetch(getApiUrl("/api/content"));
+        const response = await fetch(getApiUrl("/api/content"), {
+          cache: "no-store",
+        });
         if (!response.ok) {
           throw new Error(
             `Newsletter content request failed (${response.status}).`,
@@ -136,7 +156,10 @@ export default function Newsletter() {
 
         if (cancelled) return;
 
-        if (Array.isArray(content["newsletter.cards"])) {
+        if (
+          Array.isArray(content["newsletter.cards"]) &&
+          content["newsletter.cards"].length > 0
+        ) {
           setSavedCards(content["newsletter.cards"]);
         }
 
@@ -151,6 +174,14 @@ export default function Newsletter() {
         ) {
           setSavedFeatured(content["newsletter.featured"]);
         }
+
+        if (
+          content["newsletter.entries"] &&
+          typeof content["newsletter.entries"] === "object" &&
+          !Array.isArray(content["newsletter.entries"])
+        ) {
+          setEntriesMap(content["newsletter.entries"]);
+        }
       } catch (error) {
         console.error("Failed to load newsletter content:", error);
       }
@@ -163,17 +194,17 @@ export default function Newsletter() {
     };
   }, []);
 
-  const displayCards = savedCards ?? CARDS;
+  const displayCards = savedCards ?? DEFAULT_NEWSLETTER_CARDS;
   const displaySidebar = savedSidebar ?? SIDEBAR_FALLBACK;
   const featured = savedFeatured ?? {
     title: "Empowering Youth through NCC and Academic Stewardship",
     paragraphs: [
       "In this photograph, we proudly see a distinguished group representing the National Cadet Corps (NCC) of CHRIST (Deemed to be University), Bangalore Kengeri Campus, captured during a formal occasion reflecting excellence and discipline.",
-      "Notably, standing at the far right is Professor Dr. Micheal Moses T, the Head of the Department of Computer Science and Engineering (CSE). His presence alongside the cadets underscores his active involvement in both academic and co-curricular leadership, and his continued support for student development initiatives such as NCC.",
+      "Notably, standing at the far right is Professor Dr. Michael Moses T, the Head of the Department of AI and Data Science Engineering. His presence alongside the cadets underscores his active involvement in both academic and co-curricular leadership, and his continued support for student development initiatives such as NCC.",
       "His guidance and encouragement have played a vital role in nurturing a culture of integrity, discipline, and holistic growth within the department.",
     ],
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/3ef6e3b9be263448b4ceadbbcd0811abc01335cc?placeholderIfAbsent=true",
-    alt: "NCC Group with Professor Dr. Micheal Moses T",
+    alt: "NCC Group with Professor Dr. Michael Moses T",
   };
 
   const query = searchQuery.trim().toLowerCase();
@@ -252,61 +283,65 @@ export default function Newsletter() {
             key={`${activeFilter}-${query}`}
             className="newsletter-grid"
             stagger={0.05}>
-            {filteredCards.map((card) => (
-              <StaggerItem key={card.id}>
-                <article
-                  className="newsletter-card"
-                  data-category={card.category}>
-                  <OptimizedImage src={card.img} alt={card.alt} />
-                  <div className="card-body">
-                    <div className="card-meta">
-                      <span className="date">
-                        <OptimizedImage src={DATE_ICON} alt="" />
-                        {card.date}
-                      </span>
-                      <span className="category">{card.category}</span>
-                    </div>
-                    <h3 className="card-title">{card.title}</h3>
-                    {card.subtitle && (
-                      <h4 className="card-subtitle">{card.subtitle}</h4>
-                    )}
-                    <p className="card-desc">{card.desc}</p>
-                    <div className="card-footer">
-                      {card.readMore ? (
-                        <a
-                          href={card.readMore}
-                          className="nl-read-more"
-                          target="_blank"
-                          rel="noopener noreferrer">
-                          Read More
-                        </a>
-                      ) : (
-                        <span className="nl-read-more" aria-disabled="true">
-                          Read More
-                        </span>
-                      )}
+            {filteredCards.map((card, index) => {
+              const cardSlug = toSlug(card, index);
+              const entryList = Array.isArray(entriesMap?.[cardSlug])
+                ? entriesMap[cardSlug]
+                : Array.isArray(card.items)
+                  ? card.items
+                  : [];
 
-                      {card.downloadPdf ? (
-                        <a
-                          href={card.downloadPdf}
-                          className="pdf"
-                          target="_blank"
-                          rel="noopener noreferrer">
-                          <OptimizedImage src={PDF_ICON} alt="" />
-                          PDF
-                        </a>
-                      ) : (
-                        <span className="pdf" aria-disabled="true">
-                          <OptimizedImage src={PDF_ICON} alt="" />
-                          PDF
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              </StaggerItem>
-            ))}
+              return (
+                <StaggerItem key={card.id ?? cardSlug}>
+                  <Link
+                    to={`/newsletter/${cardSlug}`}
+                    style={{
+                      display: "block",
+                      height: "100%",
+                      color: "inherit",
+                    }}>
+                    <article
+                      className="newsletter-card"
+                      data-category={card.category}>
+                      <OptimizedImage
+                        src={card.img}
+                        alt={card.alt || card.title}
+                      />
+                      <div className="card-body">
+                        <div className="card-meta">
+                          <span className="date">
+                            <OptimizedImage src={DATE_ICON} alt="" />
+                            {card.date}
+                          </span>
+                          <span className="category">{card.category}</span>
+                        </div>
+                        <h3 className="card-title">{card.title}</h3>
+                        {card.subtitle && (
+                          <h4 className="card-subtitle">{card.subtitle}</h4>
+                        )}
+                        <p className="card-desc">{card.desc}</p>
+                        <div className="card-footer">
+                          <span className="nl-read-more">View Updates →</span>
+                          <span
+                            style={{
+                              fontSize: "0.75rem",
+                              fontWeight: 600,
+                              color:
+                                entryList.length > 0 ? "#15803d" : "#64748b",
+                            }}>
+                            {entryList.length > 0
+                              ? `${entryList.length} ${entryList.length === 1 ? "Entry" : "Entries"}`
+                              : "Open Section"}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  </Link>
+                </StaggerItem>
+              );
+            })}
           </StaggerGrid>
+
           <StaggerGrid className="newsletter-sidebar" stagger={0.08}>
             {displaySidebar.map((card, index) => (
               <StaggerItem

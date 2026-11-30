@@ -15,6 +15,7 @@ import {
   getApiUrl,
 } from "../lib/api.js";
 import Navbar from "../components/Navbar.jsx";
+import { DEFAULT_NEWSLETTER_CARDS } from "./Newsletter.jsx";
 import "./Dashboard.css";
 
 const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
@@ -61,6 +62,7 @@ const EMPTY_SERVICE_PROJECT = {
 
 const EMPTY_NEWSLETTER_ITEM = {
   id: null,
+  sectionSlug: "department-newsletter",
   category: "General",
   img: "",
   alt: "",
@@ -70,6 +72,15 @@ const EMPTY_NEWSLETTER_ITEM = {
   desc: "",
   readMore: "",
   downloadPdf: "",
+};
+
+const EMPTY_NEWSLETTER_ENTRY = {
+  id: null,
+  sectionSlug: "department-newsletter",
+  title: "",
+  date: "",
+  pointsText: "",
+  link: "",
 };
 
 function toDateInputValue(rawDate) {
@@ -108,6 +119,31 @@ function parseJsonArraySafe(raw) {
   } catch {
     return { items: [], invalidJson: true };
   }
+}
+
+function parseJsonObjectSafe(raw) {
+  try {
+    const parsed = JSON.parse(raw || "{}");
+    const isPlainObj =
+      parsed && typeof parsed === "object" && !Array.isArray(parsed);
+    return {
+      data: isPlainObj ? parsed : {},
+      invalidJson: false,
+    };
+  } catch {
+    return { data: {}, invalidJson: true };
+  }
+}
+
+function cardToSlug(card, index = 0) {
+  if (card?.slug) return card.slug;
+  if (card?.title) {
+    return card.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  }
+  return String(card?.id ?? index);
 }
 
 /* ─── ADMIN: Invitations ──────────────────────────────────────────────────── */
@@ -1556,15 +1592,386 @@ function ServiceLearningProjectsSection({
   );
 }
 
+/* ─── NEW: Newsletter Section Bullet-Point Entries Manager ────────────────── */
+
+function NewsletterSectionEntriesManager({
+  entriesRaw,
+  cardsRaw,
+  onChangeEntries,
+  onSaveSection,
+  savingKey,
+}) {
+  const { data: entriesMap, invalidJson } = parseJsonObjectSafe(entriesRaw);
+  const { items: savedCards } = parseJsonArraySafe(cardsRaw);
+
+  const sectionCards =
+    savedCards.length > 0 ? savedCards : DEFAULT_NEWSLETTER_CARDS;
+  const sectionOptions = sectionCards.map((c, idx) => ({
+    slug: cardToSlug(c, idx),
+    title: c.title || `Section ${idx + 1}`,
+    category: c.category || "General",
+  }));
+
+  const [selectedSlug, setSelectedSlug] = useState("department-newsletter");
+  const [form, setForm] = useState(EMPTY_NEWSLETTER_ENTRY);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [localError, setLocalError] = useState("");
+
+  if (invalidJson) {
+    return (
+      <p className="alert error" role="alert">
+        The saved newsletter entries data is invalid JSON.
+      </p>
+    );
+  }
+
+  const activeList = Array.isArray(entriesMap[selectedSlug])
+    ? entriesMap[selectedSlug]
+    : [];
+
+  function resetForm(nextSlug = selectedSlug) {
+    setEditingIndex(null);
+    setLocalError("");
+    setForm({
+      ...EMPTY_NEWSLETTER_ENTRY,
+      sectionSlug: nextSlug,
+    });
+  }
+
+  function startEdit(index) {
+    const target = activeList[index];
+    const isStr = typeof target === "string";
+    const pts = isStr
+      ? [target]
+      : Array.isArray(target?.points)
+        ? target.points
+        : target?.description
+          ? [target.description]
+          : [];
+
+    setEditingIndex(index);
+    setLocalError("");
+    setForm({
+      id: isStr ? Date.now() + index : (target?.id ?? Date.now() + index),
+      sectionSlug: selectedSlug,
+      title: isStr ? "" : (target?.title ?? ""),
+      date: isStr ? "" : (target?.date ?? ""),
+      pointsText: pts.join("\n"),
+      link: isStr ? "" : (target?.link ?? target?.url ?? ""),
+    });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLocalError("");
+
+    const points = form.pointsText
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+      .filter(Boolean);
+
+    if (!form.title.trim() && points.length === 0) {
+      setLocalError("Please enter a headline or at least one bullet point.");
+      return;
+    }
+
+    const targetSlug = form.sectionSlug || selectedSlug;
+    const targetList = Array.isArray(entriesMap[targetSlug])
+      ? entriesMap[targetSlug]
+      : [];
+
+    const nextEntry = {
+      id: form.id ?? Date.now(),
+      title: form.title.trim(),
+      date: form.date.trim(),
+      points,
+      link: form.link.trim(),
+    };
+
+    const updatedSectionList =
+      editingIndex !== null && targetSlug === selectedSlug
+        ? targetList.map((item, idx) =>
+            idx === editingIndex ? nextEntry : item,
+          )
+        : [...targetList, nextEntry];
+
+    const nextMap = {
+      ...entriesMap,
+      [targetSlug]: updatedSectionList,
+    };
+
+    const serialized = JSON.stringify(nextMap, null, 2);
+    onChangeEntries(serialized);
+    setSelectedSlug(targetSlug);
+    resetForm(targetSlug);
+
+    if (onSaveSection) {
+      await onSaveSection("newsletter.entries", serialized);
+    }
+  }
+
+  async function handleDelete(index) {
+    const target = activeList[index];
+    const label =
+      (typeof target === "string" ? target : target?.title) ||
+      `Entry #${index + 1}`;
+    if (!confirm(`Delete "${label}"?`)) return;
+
+    const updatedSectionList = activeList.filter((_, idx) => idx !== index);
+    if (editingIndex === index) {
+      resetForm();
+    } else if (editingIndex !== null && index < editingIndex) {
+      setEditingIndex(editingIndex - 1);
+    }
+
+    const nextMap = {
+      ...entriesMap,
+      [selectedSlug]: updatedSectionList,
+    };
+
+    const serialized = JSON.stringify(nextMap, null, 2);
+    onChangeEntries(serialized);
+    if (onSaveSection) {
+      await onSaveSection("newsletter.entries", serialized);
+    }
+  }
+
+  const activeSectionMeta = sectionOptions.find((s) => s.slug === selectedSlug);
+
+  return (
+    <div className="structured-manager">
+      <p className="muted">
+        Add bullet-point updates inside any of the 6 Newsletter cards. Clicking
+        that card on the public Newsletter page opens its full list of entries.
+      </p>
+
+      {localError && (
+        <div className="alert error" role="alert">
+          {localError}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="inline">
+        <h3>
+          {editingIndex !== null
+            ? `Edit Entry #${editingIndex + 1} in ${activeSectionMeta?.title || selectedSlug}`
+            : "Add Bullet-Point Entry to Newsletter Card"}
+        </h3>
+
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="nl-entry-section">Target Newsletter Card *</label>
+            <select
+              id="nl-entry-section"
+              value={form.sectionSlug}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSelectedSlug(next);
+                setEditingIndex(null);
+                setForm((prev) => ({ ...prev, sectionSlug: next }));
+              }}>
+              {sectionOptions.map((opt) => (
+                <option key={opt.slug} value={opt.slug}>
+                  {opt.title} ({opt.category})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="nl-entry-date">Date / Month &amp; Year</label>
+            <input
+              id="nl-entry-date"
+              type="text"
+              placeholder="e.g. November 2026"
+              value={form.date}
+              onChange={(e) => setForm({ ...form, date: e.target.value })}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="nl-entry-title">Headline / Sub-topic *</label>
+            <input
+              id="nl-entry-title"
+              type="text"
+              required
+              placeholder="e.g. National Hackathon Winners & Research Grants"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="nl-entry-link">Optional Reference URL</label>
+            <input
+              id="nl-entry-link"
+              type="text"
+              placeholder="https://... (leave blank if none)"
+              value={form.link}
+              onChange={(e) => setForm({ ...form, link: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="nl-entry-points">
+            Bullet Points (enter one point per line) *
+          </label>
+          <textarea
+            id="nl-entry-points"
+            rows={5}
+            required
+            placeholder={
+              "First highlight point...\nSecond highlight point...\nThird highlight point..."
+            }
+            value={form.pointsText}
+            onChange={(e) => setForm({ ...form, pointsText: e.target.value })}
+          />
+        </div>
+
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn"
+            disabled={savingKey === "newsletter.entries"}>
+            {savingKey === "newsletter.entries"
+              ? "Saving…"
+              : editingIndex !== null
+                ? "Update Entry"
+                : "Publish Entry"}
+          </button>
+          {editingIndex !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => resetForm()}>
+              Cancel Edit
+            </button>
+          )}
+        </div>
+      </form>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 10,
+          marginTop: 24,
+        }}>
+        <h3 style={{ margin: 0 }}>
+          Entries in &ldquo;{activeSectionMeta?.title || selectedSlug}&rdquo; (
+          {activeList.length})
+        </h3>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <label
+            htmlFor="nl-filter-section-view"
+            style={{ fontSize: "0.85rem", fontWeight: 600 }}>
+            View card:
+          </label>
+          <select
+            id="nl-filter-section-view"
+            value={selectedSlug}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSelectedSlug(next);
+              resetForm(next);
+            }}>
+            {sectionOptions.map((opt) => (
+              <option key={opt.slug} value={opt.slug}>
+                {opt.title} (
+                {Array.isArray(entriesMap[opt.slug])
+                  ? entriesMap[opt.slug].length
+                  : 0}
+                )
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {activeList.length === 0 ? (
+        <p className="empty">
+          No bullet-point entries in this card yet. Use the form above to add
+          one.
+        </p>
+      ) : (
+        <table className="data" style={{ marginTop: 12 }}>
+          <thead>
+            <tr>
+              <th>Headline &amp; Date</th>
+              <th>Bullet Points</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {activeList.map((entry, idx) => {
+              const isStr = typeof entry === "string";
+              const title = isStr ? "Update" : entry.title || "Untitled";
+              const date = isStr ? "" : entry.date;
+              const pts = isStr
+                ? [entry]
+                : Array.isArray(entry.points)
+                  ? entry.points
+                  : entry.description
+                    ? [entry.description]
+                    : [];
+
+              return (
+                <tr key={entry?.id ?? idx}>
+                  <td>
+                    <strong>{title}</strong>
+                    {date && (
+                      <>
+                        <br />
+                        <span className="muted">{date}</span>
+                      </>
+                    )}
+                  </td>
+                  <td>
+                    <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+                      {pts.map((p, pIdx) => (
+                        <li key={pIdx}>{p}</li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => startEdit(idx)}>
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(idx)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 function NewsletterCollectionSection({
   contentKey,
   value,
+  entriesRaw,
   onChange,
+  onChangeEntries,
   onSaveSection,
   savingKey,
   itemLabel = "Newsletter Item",
 }) {
   const { items, invalidJson } = parseJsonArraySafe(value);
+  const { data: entriesMap } = parseJsonObjectSafe(entriesRaw || "{}");
   const [form, setForm] = useState(EMPTY_NEWSLETTER_ITEM);
   const [editingIndex, setEditingIndex] = useState(null);
   const [localError, setLocalError] = useState("");
@@ -1576,6 +1983,13 @@ function NewsletterCollectionSection({
       </p>
     );
   }
+
+  const isMainCards = contentKey === "newsletter.cards";
+  const sectionCards = items.length > 0 ? items : DEFAULT_NEWSLETTER_CARDS;
+  const sectionOptions = sectionCards.map((c, idx) => ({
+    slug: cardToSlug(c, idx),
+    title: c.title || `Section ${idx + 1}`,
+  }));
 
   function resetForm() {
     setEditingIndex(null);
@@ -1589,6 +2003,7 @@ function NewsletterCollectionSection({
     setLocalError("");
     setForm({
       id: target?.id ?? Date.now() + index,
+      sectionSlug: target?.slug ?? "department-newsletter",
       category: target?.category ?? "General",
       img: target?.img ?? "",
       alt: target?.alt ?? "",
@@ -1611,8 +2026,51 @@ function NewsletterCollectionSection({
       return;
     }
 
+    // When adding a new newsletter entry from this form (not editing one of the 6 category cards),
+    // automatically publish it as a structured entry inside the chosen card (defaults to Department Newsletter).
+    if (isMainCards && editingIndex === null) {
+      const targetSlug = form.sectionSlug || "department-newsletter";
+      const existingSectionEntries = Array.isArray(entriesMap[targetSlug])
+        ? entriesMap[targetSlug]
+        : [];
+
+      const points = form.desc
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
+        .filter(Boolean);
+
+      const newSectionEntry = {
+        id: Date.now(),
+        title: form.subtitle.trim()
+          ? `${trimmedTitle} — ${form.subtitle.trim()}`
+          : trimmedTitle,
+        date: form.date.trim(),
+        points: points.length > 0 ? points : [trimmedTitle],
+        link: form.readMore.trim() || form.downloadPdf.trim(),
+      };
+
+      const nextEntriesMap = {
+        ...entriesMap,
+        [targetSlug]: [...existingSectionEntries, newSectionEntry],
+      };
+
+      const serializedEntries = JSON.stringify(nextEntriesMap, null, 2);
+      if (onChangeEntries) {
+        onChangeEntries(serializedEntries);
+      }
+      resetForm();
+      if (onSaveSection) {
+        await onSaveSection("newsletter.entries", serializedEntries);
+      }
+      return;
+    }
+
     const nextItem = {
       id: form.id ?? Date.now(),
+      slug:
+        editingIndex !== null
+          ? items[editingIndex]?.slug || cardToSlug({ title: trimmedTitle })
+          : cardToSlug({ title: trimmedTitle }),
       category: (form.category || "General").trim(),
       img: form.img.trim(),
       alt: form.alt.trim() || trimmedTitle,
@@ -1659,7 +2117,9 @@ function NewsletterCollectionSection({
   return (
     <div className="structured-manager">
       <p className="muted">
-        Add, edit, and remove entries displayed on the Newsletter page.
+        {isMainCards
+          ? "Adding a new newsletter item publishes it straight into the selected section card (defaults to Department Newsletter). Click Edit on a card below to update its cover image or description."
+          : "Add, edit, and remove entries displayed on the Newsletter page."}
       </p>
 
       {localError && (
@@ -1672,9 +2132,31 @@ function NewsletterCollectionSection({
         <h3>
           {editingIndex !== null
             ? `Edit ${itemLabel} #${editingIndex + 1}`
-            : `Add New ${itemLabel}`}
+            : isMainCards
+              ? "Add Entry into Department Newsletter (or Chosen Card)"
+              : `Add New ${itemLabel}`}
         </h3>
         <div className="grid-2">
+          {isMainCards && editingIndex === null && (
+            <div className="field">
+              <label htmlFor={`${contentKey}-form-target-card`}>
+                Target Section Card *
+              </label>
+              <select
+                id={`${contentKey}-form-target-card`}
+                value={form.sectionSlug}
+                onChange={(e) =>
+                  setForm({ ...form, sectionSlug: e.target.value })
+                }>
+                {sectionOptions.map((opt) => (
+                  <option key={opt.slug} value={opt.slug}>
+                    {opt.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="field">
             <label htmlFor={`${contentKey}-form-title`}>Title *</label>
             <input
@@ -1698,16 +2180,18 @@ function NewsletterCollectionSection({
             />
           </div>
 
-          <div className="field">
-            <label htmlFor={`${contentKey}-form-category`}>Section</label>
-            <input
-              id={`${contentKey}-form-category`}
-              type="text"
-              placeholder="Research, Student, Faculty, Industry, General"
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-            />
-          </div>
+          {(!isMainCards || editingIndex !== null) && (
+            <div className="field">
+              <label htmlFor={`${contentKey}-form-category`}>Section</label>
+              <input
+                id={`${contentKey}-form-category`}
+                type="text"
+                placeholder="Research, Student, Faculty, Industry, General"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+              />
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor={`${contentKey}-form-subtitle`}>Subtitle</label>
@@ -1720,49 +2204,42 @@ function NewsletterCollectionSection({
             />
           </div>
 
-          <div className="field">
-            <label htmlFor={`${contentKey}-form-img`}>Image URL</label>
-            <input
-              id={`${contentKey}-form-img`}
-              type="text"
-              placeholder="https://... or /assets/..."
-              value={form.img}
-              onChange={(e) => setForm({ ...form, img: e.target.value })}
-            />
-          </div>
+          {(!isMainCards || editingIndex !== null) && (
+            <>
+              <div className="field">
+                <label htmlFor={`${contentKey}-form-img`}>Image URL</label>
+                <input
+                  id={`${contentKey}-form-img`}
+                  type="text"
+                  placeholder="https://... or /assets/..."
+                  value={form.img}
+                  onChange={(e) => setForm({ ...form, img: e.target.value })}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor={`${contentKey}-form-alt`}>Image alt text</label>
+                <input
+                  id={`${contentKey}-form-alt`}
+                  type="text"
+                  placeholder="Descriptive alt text"
+                  value={form.alt}
+                  onChange={(e) => setForm({ ...form, alt: e.target.value })}
+                />
+              </div>
+            </>
+          )}
 
           <div className="field">
-            <label htmlFor={`${contentKey}-form-alt`}>Image alt text</label>
-            <input
-              id={`${contentKey}-form-alt`}
-              type="text"
-              placeholder="Descriptive alt text"
-              value={form.alt}
-              onChange={(e) => setForm({ ...form, alt: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor={`${contentKey}-form-readmore`}>Read More URL</label>
+            <label htmlFor={`${contentKey}-form-readmore`}>
+              Optional Reference Link
+            </label>
             <input
               id={`${contentKey}-form-readmore`}
               type="text"
               placeholder="https://..."
               value={form.readMore}
               onChange={(e) => setForm({ ...form, readMore: e.target.value })}
-            />
-          </div>
-
-          <div className="field">
-            <label htmlFor={`${contentKey}-form-pdf`}>Download PDF URL</label>
-            <input
-              id={`${contentKey}-form-pdf`}
-              type="text"
-              placeholder="https://..."
-              value={form.downloadPdf}
-              onChange={(e) =>
-                setForm({ ...form, downloadPdf: e.target.value })
-              }
             />
           </div>
         </div>
@@ -1784,11 +2261,19 @@ function NewsletterCollectionSection({
         )}
 
         <div className="field">
-          <label htmlFor={`${contentKey}-form-desc`}>Description</label>
+          <label htmlFor={`${contentKey}-form-desc`}>
+            {isMainCards && editingIndex === null
+              ? "Points / Details (one point per line)"
+              : "Description"}
+          </label>
           <textarea
             id={`${contentKey}-form-desc`}
             rows={4}
-            placeholder="Summary of the newsletter item"
+            placeholder={
+              isMainCards && editingIndex === null
+                ? "Enter newsletter points (each line becomes a bullet point)..."
+                : "Summary of the newsletter item"
+            }
             value={form.desc}
             onChange={(e) => setForm({ ...form, desc: e.target.value })}
           />
@@ -1798,12 +2283,16 @@ function NewsletterCollectionSection({
           <button
             type="submit"
             className="btn"
-            disabled={savingKey === contentKey}>
-            {savingKey === contentKey
+            disabled={
+              savingKey === contentKey || savingKey === "newsletter.entries"
+            }>
+            {savingKey === contentKey || savingKey === "newsletter.entries"
               ? "Saving…"
               : editingIndex !== null
                 ? `Update ${itemLabel}`
-                : `Save ${itemLabel}`}
+                : isMainCards
+                  ? "Add to Section Card"
+                  : `Save ${itemLabel}`}
           </button>
           {editingIndex !== null && (
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -2026,9 +2515,11 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       key === "newsletter.cards" ||
       key === "newsletter.sidebar"
         ? []
-        : key === "newsletter.featured"
-          ? { title: "", paragraphs: [], img: "", alt: "" }
-          : "";
+        : key === "newsletter.entries"
+          ? {}
+          : key === "newsletter.featured"
+            ? { title: "", paragraphs: [], img: "", alt: "" }
+            : "";
 
     setJsonError("");
     try {
@@ -2066,7 +2557,8 @@ function ContentEditor({ onErr, flashFn, userRole }) {
     );
 
   const allKeys = Object.keys(content || {}).filter(
-    (key) => !key.startsWith("department.events"),
+    (key) =>
+      !key.startsWith("department.events") && key !== "newsletter.entries",
   );
 
   const keys =
@@ -2087,6 +2579,38 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           {jsonError}
         </div>
       )}
+
+      {/* Always-visible Newsletter Card Bullet-Point Manager */}
+      <div className="content-key">
+        <header>
+          <code className="keyname">
+            newsletter.entries (Card Bullet-Point Entries)
+          </code>
+          <span>
+            <button
+              className="btn btn-sm"
+              disabled={savingKey === "newsletter.entries"}
+              onClick={() =>
+                persistKeyValue(
+                  "newsletter.entries",
+                  drafts["newsletter.entries"] ?? "{}",
+                )
+              }>
+              {savingKey === "newsletter.entries" ? "Saving…" : "Save"}
+            </button>
+          </span>
+        </header>
+        <NewsletterSectionEntriesManager
+          entriesRaw={drafts["newsletter.entries"] ?? "{}"}
+          cardsRaw={drafts["newsletter.cards"] ?? "[]"}
+          savingKey={savingKey}
+          onSaveSection={persistKeyValue}
+          onChangeEntries={(nextValue) =>
+            setDrafts((prev) => ({ ...prev, "newsletter.entries": nextValue }))
+          }
+        />
+      </div>
+
       {userRole === "SUPER_ADMIN" && (
         <form onSubmit={addKey} className="inline cols">
           <div className="field">
@@ -2104,7 +2628,9 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           </button>
         </form>
       )}
-      {!keys.length && <p className="empty">No content keys defined.</p>}
+      {!keys.length && (
+        <p className="empty">No additional content keys defined.</p>
+      )}
       {keys.map((k) => (
         <div className="content-key" key={k}>
           <header>
@@ -2127,6 +2653,7 @@ function ContentEditor({ onErr, flashFn, userRole }) {
             <NewsletterCollectionSection
               contentKey={k}
               value={drafts[k] ?? "[]"}
+              entriesRaw={drafts["newsletter.entries"] ?? "{}"}
               itemLabel={
                 k === "newsletter.sidebar" ? "Sidebar Item" : "Newsletter Card"
               }
@@ -2134,6 +2661,12 @@ function ContentEditor({ onErr, flashFn, userRole }) {
               onSaveSection={persistKeyValue}
               onChange={(nextValue) =>
                 setDrafts((prev) => ({ ...prev, [k]: nextValue }))
+              }
+              onChangeEntries={(nextEntries) =>
+                setDrafts((prev) => ({
+                  ...prev,
+                  "newsletter.entries": nextEntries,
+                }))
               }
             />
           ) : k === "department.activities" ? (
