@@ -1592,7 +1592,7 @@ function ServiceLearningProjectsSection({
   );
 }
 
-/* ─── NEW: Newsletter Section Bullet-Point Entries Manager ────────────────── */
+/* ─── Newsletter Section Bullet-Point Entries Manager ─────────────────────── */
 
 function NewsletterSectionEntriesManager({
   entriesRaw,
@@ -1960,6 +1960,180 @@ function NewsletterSectionEntriesManager({
   );
 }
 
+/* ─── Featured Newsletter Structured Form ─────────────────────────────────── */
+
+function NewsletterFeaturedSection({
+  contentKey = "newsletter.featured",
+  value,
+  onChange,
+  onSaveSection,
+  savingKey,
+}) {
+  const { data: featuredObj, invalidJson } = parseJsonObjectSafe(value);
+  const [localError, setLocalError] = useState("");
+
+  if (invalidJson) {
+    return (
+      <p className="alert error" role="alert">
+        The saved featured newsletter data is invalid JSON.
+      </p>
+    );
+  }
+
+  const title = featuredObj.title ?? "";
+  const img = featuredObj.img ?? "";
+  const alt = featuredObj.alt ?? "";
+  const paragraphsText = Array.isArray(featuredObj.paragraphs)
+    ? featuredObj.paragraphs.join("\n\n")
+    : typeof featuredObj.paragraphs === "string"
+      ? featuredObj.paragraphs
+      : "";
+
+  function updateField(field, nextVal) {
+    const updated = {
+      title,
+      img,
+      alt,
+      paragraphs: Array.isArray(featuredObj.paragraphs)
+        ? featuredObj.paragraphs
+        : [],
+    };
+
+    if (field === "paragraphsText") {
+      updated.paragraphs = nextVal
+        .split(/\r?\n\s*\r?\n/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+    } else {
+      updated[field] = nextVal;
+    }
+
+    onChange(JSON.stringify(updated, null, 2));
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLocalError("");
+
+    if (!title.trim()) {
+      setLocalError("Featured section title is required.");
+      return;
+    }
+
+    const paragraphs = paragraphsText
+      .split(/\r?\n\s*\r?\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    const serialized = JSON.stringify(
+      {
+        title: title.trim(),
+        img: img.trim(),
+        alt: alt.trim() || title.trim(),
+        paragraphs,
+      },
+      null,
+      2,
+    );
+
+    onChange(serialized);
+    if (onSaveSection) {
+      await onSaveSection(contentKey, serialized);
+    }
+  }
+
+  return (
+    <div className="structured-manager">
+      <p className="muted">
+        Edit the Featured Newsletter spotlight shown at the bottom of the
+        Newsletter page. Separate multiple paragraphs with a blank line.
+      </p>
+
+      {localError && (
+        <div className="alert error" role="alert">
+          {localError}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor={`${contentKey}-title`}>Headline / Title *</label>
+            <input
+              id={`${contentKey}-title`}
+              type="text"
+              required
+              placeholder="e.g. Empowering Youth through NCC and Academic Stewardship"
+              value={title}
+              onChange={(e) => updateField("title", e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${contentKey}-img`}>Image URL</label>
+            <input
+              id={`${contentKey}-img`}
+              type="text"
+              placeholder="/assets/department.png or https://..."
+              value={img}
+              onChange={(e) => updateField("img", e.target.value)}
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${contentKey}-alt`}>Image Alt Text</label>
+            <input
+              id={`${contentKey}-alt`}
+              type="text"
+              placeholder="Descriptive caption for the featured photo"
+              value={alt}
+              onChange={(e) => updateField("alt", e.target.value)}
+            />
+          </div>
+        </div>
+
+        {img && (
+          <div style={{ margin: "10px 0" }}>
+            <OptimizedImage
+              src={resolvePreviewUrl(img)}
+              alt={alt || title || "Featured newsletter preview"}
+              style={{
+                maxWidth: 260,
+                maxHeight: 150,
+                objectFit: "cover",
+                borderRadius: 6,
+                border: "1px solid #d4d4d4",
+              }}
+            />
+          </div>
+        )}
+
+        <div className="field">
+          <label htmlFor={`${contentKey}-paragraphs`}>
+            Story Paragraphs (press Enter twice between paragraphs)
+          </label>
+          <textarea
+            id={`${contentKey}-paragraphs`}
+            rows={6}
+            placeholder={
+              "First paragraph...\n\nSecond paragraph...\n\nThird paragraph..."
+            }
+            value={paragraphsText}
+            onChange={(e) => updateField("paragraphsText", e.target.value)}
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="btn"
+          disabled={savingKey === contentKey}>
+          {savingKey === contentKey ? "Saving…" : "Save Featured Newsletter"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function NewsletterCollectionSection({
   contentKey,
   value,
@@ -2026,8 +2200,6 @@ function NewsletterCollectionSection({
       return;
     }
 
-    // When adding a new newsletter entry from this form (not editing one of the 6 category cards),
-    // automatically publish it as a structured entry inside the chosen card (defaults to Department Newsletter).
     if (isMainCards && editingIndex === null) {
       const targetSlug = form.sectionSlug || "department-newsletter";
       const existingSectionEntries = Array.isArray(entriesMap[targetSlug])
@@ -2517,7 +2689,7 @@ function ContentEditor({ onErr, flashFn, userRole }) {
         ? []
         : key === "newsletter.entries"
           ? {}
-          : key === "newsletter.featured"
+          : key === "newsletter.featured" || key === "newsletter.features"
             ? { title: "", paragraphs: [], img: "", alt: "" }
             : "";
 
@@ -2667,6 +2839,16 @@ function ContentEditor({ onErr, flashFn, userRole }) {
                   ...prev,
                   "newsletter.entries": nextEntries,
                 }))
+              }
+            />
+          ) : k === "newsletter.featured" || k === "newsletter.features" ? (
+            <NewsletterFeaturedSection
+              contentKey={k}
+              value={drafts[k] ?? "{}"}
+              savingKey={savingKey}
+              onSaveSection={persistKeyValue}
+              onChange={(nextValue) =>
+                setDrafts((prev) => ({ ...prev, [k]: nextValue }))
               }
             />
           ) : k === "department.activities" ? (
