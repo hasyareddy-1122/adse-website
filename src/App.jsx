@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig } from "framer-motion";
 import { PageTransition } from "./components/MotionPrimitives";
 import { apiRequest, getStoredUser, isLoggedIn, logout } from "./lib/api.js";
 import Home from "./pages/Home";
+import NewsletterCardDetail from "./pages/NewsletterCardDetail";
 
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
