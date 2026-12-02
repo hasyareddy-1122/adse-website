@@ -618,12 +618,6 @@ export default function Home() {
 
     loadDepartmentContent();
 
-    const testimonialsList =
-      Array.isArray(siteContent?.["department.testimonials"]) &&
-      siteContent["department.testimonials"].length > 0
-        ? siteContent["department.testimonials"]
-        : DEFAULT_ALUMNI_TESTIMONIALS;
-
     return () => {
       cancelled = true;
     };
@@ -741,7 +735,11 @@ export default function Home() {
   const visibleActivities = departmentActivities.filter(
     (a) => !/caads.*bootcamp/i.test(a?.title || ""),
   );
-
+  const testimonialsList =
+    Array.isArray(siteContent?.["department.testimonials"]) &&
+    siteContent["department.testimonials"].length > 0
+      ? siteContent["department.testimonials"]
+      : DEFAULT_ALUMNI_TESTIMONIALS;
   return (
     <>
       <Navbar />
