@@ -634,16 +634,21 @@
   transform: scale(1);
 }
 
-/* Soft left-to-right readability gradient — clear background photos */
+/* Whisper-light overlay so background photos remain crisp and vibrant */
 .hero-bg-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.82) 0%,
-      rgba(255, 255, 255, 0.52) 25%,
-      rgba(255, 255, 255, 0.08) 42%,
-      rgba(10, 18, 34, 0.12) 80%);
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0.16) 40%,
+      rgba(255, 255, 255, 0) 65%);
   z-index: 1;
+}
+
+.hero-text h1,
+.hero-text p,
+.hero-eyebrow {
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
 }
 
 .hero-inner {
