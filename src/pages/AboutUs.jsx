@@ -98,16 +98,22 @@ const FACULTY_ACHIEVEMENTS = [
       "Honoured with the Chief Minister's Commendation for leadership and contributions to engineering and AI education.",
   },
   {
-    name: "Dr. Mary Anita E. A.",
-    badge: "100 Scopus-Indexed Publications",
+    name: "Top Scopus Publishers (AY 2025–26)",
+    badge: "100+ Publications Milestone",
     detail:
-      "Achieved the milestone of 100 Scopus-indexed research publications in computing, AI, and data science.",
+      "Led by Dr. Sandeep Kumar (19), Dr. Vinodha D (14), Dr. Mary Anita E A (13; 100+ total Scopus milestone), Dr. Sujatha A K (11), and Dr. Kukatlapalli Pradeep Kumar (10).",
   },
   {
-    name: "Recognized Research Faculty",
-    badge: "Scholarly Excellence",
+    name: "Global Faculty Exchange & NVIDIA Ambassador",
+    badge: "France, Germany & Philippines",
     detail:
-      "Distinguished research contributions and recognitions by Dr. Neethu P. S., Dr. Shiju George, Prof. Chaitra P C, Dr. Bijeesh T V, and Dr. Santhrupth B C.",
+      "Dr. Bijeesh TV (NVIDIA University Ambassador; Junia College, France), Dr. Manikandakumar M (THWS, Germany), and Dr. Jeno Lovesum SP (De La Salle University, Philippines).",
+  },
+  {
+    name: "Sponsored Research & State Recognition",
+    badge: "IIT Guwahati Grant & KSCST",
+    detail:
+      "₹53,500 E&ICT Academy IIT Guwahati FDP grant (Mr. Vigneshwaran T & Dr. Janani V S) and KSCST 49th Series State Selection (Dr. Manjunatha Swamy C & team).",
   },
 ];
 

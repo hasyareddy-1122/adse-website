@@ -162,75 +162,306 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
   },
 ];
 
+export const DEFAULT_SCHOLARLY_RECORDS = {
+  "department.toppers": [
+    {
+      id: "top-1",
+      title: "Gudisa Vathsalya Reddy (Reg. No: 2262219)",
+      subtitle: "8BTCSDS · 90.71% · CGPA 9.01",
+      year: "AY 2025–2026",
+      description: "Rank 1 — B.Tech CSE (Data Science).",
+    },
+    {
+      id: "top-2",
+      title: "Meghna P (Reg. No: 2262236)",
+      subtitle: "8BTCSDS · 88.30% · CGPA 8.84",
+      year: "AY 2025–2026",
+      description: "Rank 2 — B.Tech CSE (Data Science).",
+    },
+    {
+      id: "top-3",
+      title: "Vineeth Simhadri (Reg. No: 2262264)",
+      subtitle: "8BTCSDS · 87.78% · CGPA 8.78",
+      year: "AY 2025–2026",
+      description: "Rank 3 — B.Tech CSE (Data Science).",
+    },
+    {
+      id: "top-4",
+      title: "Dhanushree D (Reg. No: 2263012)",
+      subtitle: "8BTAIML · 87.75% · CGPA 8.78",
+      year: "AY 2025–2026",
+      description: "Rank 1 — B.Tech AI & Machine Learning.",
+    },
+    {
+      id: "top-5",
+      title: "Suchak Pratik Bharat (Reg. No: 2262162)",
+      subtitle: "8BTCSAIML C · 86.27% · CGPA 8.63",
+      year: "AY 2025–2026",
+      description: "Rank 1 — B.Tech CSE (AI & Machine Learning).",
+    },
+    {
+      id: "top-6",
+      title: "Joel Alex John (Reg. No: 2263040)",
+      subtitle: "8BTAIML · 85.51% · CGPA 8.56",
+      year: "AY 2025–2026",
+      description: "Rank 2 — B.Tech AI & Machine Learning.",
+    },
+    {
+      id: "top-7",
+      title: "Ann Marry (Reg. No: 2262031)",
+      subtitle: "8BTCSAIML A · 84.87% · CGPA 8.49",
+      year: "AY 2025–2026",
+      description: "Rank 2 — B.Tech CSE (AI & Machine Learning).",
+    },
+    {
+      id: "top-8",
+      title: "Megha Rajesh Kandangath (Reg. No: 2263059)",
+      subtitle: "8BTAIML · 83.38% · CGPA 8.34",
+      year: "AY 2025–2026",
+      description: "Rank 3 — B.Tech AI & Machine Learning.",
+    },
+    {
+      id: "top-9",
+      title: "Rini Thomas (Reg. No: 2262137)",
+      subtitle: "8BTCSAIML C · 83.11% · CGPA 8.32",
+      year: "AY 2025–2026",
+      description: "Rank 3 — B.Tech CSE (AI & Machine Learning).",
+    },
+  ],
+  "department.research": [
+    {
+      id: "res-1",
+      title: "Samsung Innovation Campus (SIC) Lab",
+      subtitle: "AI, Data Science, IoT & Coding Certification Lab",
+      year: "2025–2026",
+      description:
+        "Modern lab equipped with high-performance workstations and AI/IoT tools offering free Samsung-certified courses in Coding & Programming and Artificial Intelligence (equivalent to a 1-credit summer internship).",
+    },
+    {
+      id: "res-2",
+      title: "High-Performance GPU Computing & Cloud Infrastructure",
+      subtitle: "NVIDIA GPU Workstations · AWS, Microsoft Azure & Google Cloud",
+      year: "2025–2026",
+      description:
+        "Dedicated GPU computing laboratories supporting deep learning, computer vision, NLP, and big data workflows using Python, TensorFlow, PyTorch, R, and Apache Spark.",
+    },
+    {
+      id: "res-3",
+      title: "Enterprise & Emerging Technology Labs",
+      subtitle:
+        "CISCO, Red Hat Academy, MongoDB, Festo, Oracle Academy, Intel Unnati & QNu Labs",
+      year: "2025–2026",
+      description:
+        "Specialized lab ecosystems supporting quantum-safe cybersecurity, cloud-native engineering, database architecture, and industrial automation.",
+    },
+  ],
+  "department.patents": [
+    {
+      id: "pub-1",
+      title: "Scopus-Indexed Faculty Research Output (AY 2025–2026)",
+      subtitle:
+        "Dr. Sandeep Kumar (19) · Dr. Vinodha D (14) · Dr. Mary Anita E A (13) · Dr. Sujatha A K (11) · Dr. Kukatlapalli Pradeep Kumar (10)",
+      year: "AY 2025–2026",
+      description:
+        "Sustained research excellence across AI, healthcare analytics, computer vision, and cybersecurity, highlighted by Dr. Mary Anita E A surpassing 100+ total Scopus-indexed publications.",
+    },
+    {
+      id: "pub-2",
+      title:
+        "KSCST 49th Series Student Project Programme (2025–26) State Selection",
+      subtitle:
+        "Dr. Manjunatha Swamy C & Student Team (Aldrin P. Thomas, Muhamed Nabhan, Nabha, Sanyu Reji Kuriakose)",
+      year: "2025–2026",
+      description:
+        "Selected at the State Level for the project 'Effective Explainable Model to Detect Multispectral Crop Stress Using ViT'.",
+    },
+    {
+      id: "pub-3",
+      title: "E&ICT Academy, IIT Guwahati Sponsored FDP Grant (₹53,500)",
+      subtitle: "Mr. Vigneshwaran T & Dr. Janani V S",
+      year: "2025–2026",
+      description:
+        "Secured ₹53,500 funding to conduct a 5-day joint Faculty Development Programme on 'Cyber Armouring Smart Defense: Protecting Combat AI Systems from Adversarial Threats'.",
+    },
+    {
+      id: "pub-4",
+      title: "Student Research Publication in JETIR",
+      subtitle: "Darren Samuel Dcruz (3BTCS DS)",
+      year: "AY 2025–2026",
+      description:
+        "Published peer-reviewed research in the Journal of Emerging Technologies and Innovative Research (JETIR).",
+    },
+  ],
+  "department.industry": [
+    {
+      id: "ind-1",
+      title: "Samsung R&D Institute India (Bangalore)",
+      subtitle: "Samsung PRISM, Samsung Innovation Campus (SIC) & CSR",
+      year: "2025–2026",
+      description:
+        "Active student R&D mentorship under Samsung PRISM alongside certified SIC training in AI and Coding & Programming.",
+    },
+    {
+      id: "ind-2",
+      title:
+        "Strategic Industry MoUs (HCLTech, Tech Mahindra, QNu Labs & BSNL Mysore)",
+      subtitle:
+        "Joint Research, Virtual Internships, Quantum Security & Optical Networks",
+      year: "July – August 2025",
+      description:
+        "Signed MoUs with HCLTech (joint research & co-authored papers), Tech Mahindra (virtual internships & live projects), QNu Labs Bangalore (quantum cybersecurity), and ZTTC BSNL Mysore (industrial training & FDPs).",
+    },
+    {
+      id: "ind-3",
+      title: "Global Certification & Recruiting Ecosystem",
+      subtitle:
+        "CISCO, Red Hat, MongoDB, Festo, Oracle Academy, AWS Cloud Club & IBM Design",
+      year: "2025–2026",
+      description:
+        "Industry-co-created certifications and recruitment pipelines with EY, Deloitte, KPMG, Accenture, Cognizant, Capgemini, LTIMindtree, IBM, SAP, Dell, Siemens Healthineers, Mu Sigma, Amagi Labs, and Anko.",
+    },
+  ],
+  "department.pedagogy": [
+    {
+      id: "ped-1",
+      title: "Layered Curriculum & From-Scratch Algorithm Implementation",
+      subtitle:
+        "Core Computer Science Foundations Before High-Level Frameworks",
+      year: "AY 2025–2026",
+      description:
+        "Students master data structures, algorithms, automata, OS, and mathematical foundations by implementing models from scratch prior to adopting high-level AI frameworks.",
+    },
+    {
+      id: "ped-2",
+      title: "RAG-Driven 'Un-Googlable' Assessments & Flipped Evaluation",
+      subtitle: "Research-Grounded Synthesis & Retrieval Evaluation",
+      year: "AY 2025–2026",
+      description:
+        "Assessments grounded in proprietary departmental research corpora replace rote memorization with analytical synthesis, retrieval evaluation, and real-world case defense.",
+    },
+    {
+      id: "ped-3",
+      title:
+        "Outcome-Based Education (OBE), 4C Framework & Industry Co-Creation",
+      subtitle: "Critical Thinking, Collaboration, Communication & Creativity",
+      year: "AY 2025–2026",
+      description:
+        "Integrates CO–PO mapping, OBS Studio digital micro-credential modules, IBM Design Thinking workshops, and 1-credit summer industry certifications.",
+    },
+  ],
+};
+
 const DEFAULT_SCHOLARLY_SECTIONS = [
   {
     id: "sch-toppers",
     slug: "toppers",
     title: "Department Toppers",
-    tag: "Academic Excellence",
+    tag: "Academic Excellence · AY 2025–26",
     summary:
-      "Merit list of top-performing students across BTech AIML, BTech CSE (Data Science), BTech CSE (AIML), and MTech Data Science.",
+      "Led by Gudisa Vathsalya Reddy (90.71%, CGPA 9.01), Dhanushree D (87.75%, CGPA 8.78), and Suchak Pratik Bharat (86.27%, CGPA 8.63) across BTech CSE (DS), BTech AIML, and BTech CSE (AIML).",
     contentKey: "department.toppers",
   },
   {
     id: "sch-research",
     slug: "research",
     title: "Research Facilities & Labs",
-    tag: "Infrastructure & GPU Labs",
+    tag: "Samsung SIC & GPU Labs",
     summary:
-      "High-performance GPU computing laboratories equipped with AWS, Azure, and Google Cloud access, Python, TensorFlow, PyTorch, R, and Spark, powering active research in Explainable AI, Generative Models, and Ethical AI.",
+      "Samsung Innovation Campus (SIC) Lab, NVIDIA GPU computing workstations, cloud platforms (AWS, Azure, Google Cloud), and CISCO, Red Hat, MongoDB, Oracle Academy, Intel Unnati & QNu Labs setups.",
     contentKey: "department.research",
   },
   {
     id: "sch-patents",
     slug: "patents",
-    title: "Patents & Publications",
-    tag: "Innovation",
+    title: "Publications & Funded Research",
+    tag: "Scopus & KSCST",
     summary:
-      "Scopus-indexed journal publications (including 100+ publications milestone) and intellectual property filed by ADSE researchers.",
+      "Top Scopus publishers led by Dr. Sandeep Kumar (19), Dr. Vinodha D (14), and Dr. Mary Anita E A (100+ milestone), ₹53,500 IIT Guwahati FDP grant, and KSCST 49th Series State Selection.",
     contentKey: "department.patents",
   },
   {
     id: "sch-industry",
     slug: "industry",
     title: "Industry Collaboration",
-    tag: "Global Certifications",
+    tag: "MoUs & Global Certifications",
     summary:
-      "Intense academia-industry interface and partnerships with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy offering specialized AIML & Data Science certifications.",
+      "Active MoUs with Samsung R&D (PRISM & SIC), HCLTech, Tech Mahindra, QNu Labs, and BSNL Mysore alongside CISCO, Red Hat, MongoDB, Festo, and Oracle Academy certifications.",
     contentKey: "department.industry",
   },
   {
     id: "sch-pedagogy",
     slug: "pedagogy",
     title: "Best Practices & Methods of Teaching",
-    tag: "Pedagogy",
+    tag: "OBE & 4C Pedagogy",
     summary:
-      "Project-based learning, hackathons, ethical AI case studies, and experiential learning methodologies.",
+      "Layered curriculum design, RAG-driven 'un-googlable' assessments, flipped evaluation, OBE & 4C teaching framework, and industry co-created electives.",
     contentKey: "department.pedagogy",
   },
 ];
 
-const ALUMNI_TESTIMONIALS = [
+export const DEFAULT_ALUMNI_TESTIMONIALS = [
+  {
+    name: "Anmol Singh",
+    programme: "B.Tech AIML · Batch 2022–2026",
+    placement: "AI Analyst, KPMG",
+    quote:
+      "Balancing rigorous academics with university choir, band, and stage leadership shaped my discipline and confidence. The department's mentorship and practical curriculum prepared me thoroughly for my role as an AI Analyst at KPMG.",
+  },
+  {
+    name: "Bill Sharon Savio",
+    programme: "B.Tech AIML · Batch 2022–2026",
+    placement: "Software Developer, Capgemini",
+    quote:
+      "Strong faculty mentorship, consistent grit, and hands-on engineering projects taught me how to balance technical rigor with personal growth and step into industry with integrity.",
+  },
+  {
+    name: "Jerusha B",
+    programme: "B.Tech AIML · Batch 2022–2026",
+    placement: "Cyber Security Analyst, KPMG",
+    quote:
+      "The disciplined academic environment and encouraging professors fostered resilience, consistency, and initiative—giving me the foundation to launch my career in cybersecurity at KPMG.",
+  },
+  {
+    name: "Aditya Arun Nambiar",
+    programme: "B.Tech AIML · Batch 2022–2026",
+    placement: "Graduate Engineer Trainee, LTIM",
+    quote:
+      "Learning alongside a supportive peer community and overcoming challenging coursework together helped me build a purposeful engineering mindset.",
+  },
+  {
+    name: "Joel D Joy",
+    programme: "B.Tech AIML · Batch 2021–2025",
+    placement: "Data Scientist, Indian Institute of Science (IISc)",
+    quote:
+      "Organizing department initiatives alongside a rigorous AI & ML curriculum honed my leadership, teamwork, and analytical problem-solving skills for research at IISc.",
+  },
+  {
+    name: "Lakshmy Balagopal",
+    programme: "B.Tech AIML · Batch 2021–2025",
+    placement: "Software Developer, Epsilon",
+    quote:
+      "The research-oriented environment and dedicated faculty at Kengeri Campus inspired me to apply AI purposefully and build scalable software solutions.",
+  },
+  {
+    name: "Vyshnav Karun Somasundaram",
+    programme: "B.Tech AIML · Batch 2021–2025",
+    placement: "Technical Trainee, Siemens Healthineers",
+    quote:
+      "Progressing from core machine learning mathematics to modern transformer architectures with constant faculty encouragement prepared me for healthcare technology innovation.",
+  },
+  {
+    name: "Saromika Pradeepan",
+    programme: "B.Tech AIML · Batch 2021–2025",
+    placement: "Associate Data Scientist, Anko",
+    quote:
+      "Supportive mentors helped bridge theoretical data science concepts with real-world business impact right from my undergraduate projects.",
+  },
   {
     name: "Mishbah Pinto Chandy",
     programme: "B.Tech CSE (Data Science) · Class of 2025",
-    placement: "Placed at Siemens Healthineers (Graduate Engineer Trainee)",
+    placement: "Graduate Engineer Trainee, Siemens Healthineers",
     quote:
-      "My journey at Christ University has been one of growth, ambition, and aspiration. The years spent here shaped not only my academic foundation but also my perspective on pursuing excellence. Securing an opportunity with Siemens Healthineers marks the beginning of a meaningful chapter contributing to global healthcare breakthroughs.",
-  },
-  {
-    name: "Aldona Rose Maria",
-    programme: "B.Tech CSE (Artificial Intelligence & Machine Learning)",
-    placement: "Department of AI and Data Science Engineering Alumni",
-    quote:
-      "Hands-on GPU labs, industry-aligned coursework, and continuous mentorship from faculty prepared me to tackle real-world AI and machine learning challenges with confidence.",
-  },
-  {
-    name: "Sania Elizabath Manoj",
-    programme: "B.Tech CSE (Data Science)",
-    placement: "Department of AI and Data Science Engineering Alumni",
-    quote:
-      "Project-based learning, hackathons, and research opportunities at Kengeri Campus provided a strong launchpad for my career in data science and analytics.",
+      "My journey at Christ University has been one of growth, ambition, and aspiration. Securing an opportunity with Siemens Healthineers marks a meaningful chapter contributing to global healthcare breakthroughs.",
   },
 ];
 
@@ -386,6 +617,12 @@ export default function Home() {
     }
 
     loadDepartmentContent();
+
+    const testimonialsList =
+      Array.isArray(siteContent?.["department.testimonials"]) &&
+      siteContent["department.testimonials"].length > 0
+        ? siteContent["department.testimonials"]
+        : DEFAULT_ALUMNI_TESTIMONIALS;
 
     return () => {
       cancelled = true;
@@ -1110,9 +1347,11 @@ export default function Home() {
 
           <StaggerGrid className="scholarly-grid" stagger={0.06}>
             {DEFAULT_SCHOLARLY_SECTIONS.map((sec) => {
-              const savedEntries = Array.isArray(siteContent?.[sec.contentKey])
-                ? siteContent[sec.contentKey]
-                : [];
+              const savedEntries =
+                Array.isArray(siteContent?.[sec.contentKey]) &&
+                siteContent[sec.contentKey].length > 0
+                  ? siteContent[sec.contentKey]
+                  : DEFAULT_SCHOLARLY_RECORDS[sec.contentKey] || [];
 
               return (
                 <StaggerItem key={sec.id} className="scholarly-card">
@@ -1280,8 +1519,10 @@ export default function Home() {
           </ScrollReveal>
 
           <StaggerGrid className="testimonials-grid" stagger={0.08}>
-            {ALUMNI_TESTIMONIALS.map((t) => (
-              <StaggerItem key={t.name} className="testimonial-card">
+            {testimonialsList.map((t, idx) => (
+              <StaggerItem
+                key={t.id ?? `${t.name}-${idx}`}
+                className="testimonial-card">
                 <p
                   style={{
                     color: "#334155",
@@ -1290,7 +1531,7 @@ export default function Home() {
                     lineHeight: 1.65,
                     marginBottom: "20px",
                   }}>
-                  &ldquo;{t.quote}&rdquo;
+                  &ldquo;{t.quote || t.description}&rdquo;
                 </p>
                 <div
                   style={{
@@ -1298,7 +1539,7 @@ export default function Home() {
                     paddingTop: "14px",
                   }}>
                   <strong style={{ display: "block", fontSize: "1.06rem" }}>
-                    {t.name}
+                    {t.name || t.title}
                   </strong>
                   <span
                     style={{
@@ -1308,7 +1549,7 @@ export default function Home() {
                       fontWeight: 600,
                       marginTop: "3px",
                     }}>
-                    {t.programme}
+                    {t.programme || t.subtitle}
                   </span>
                   <span
                     style={{
@@ -1317,7 +1558,7 @@ export default function Home() {
                       color: "#64748b",
                       marginTop: "2px",
                     }}>
-                    {t.placement}
+                    {t.placement || t.year}
                   </span>
                 </div>
               </StaggerItem>

@@ -4,13 +4,14 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import OptimizedImage from "../components/OptimizedImage";
 import { getApiUrl } from "../lib/api";
+import { DEFAULT_SCHOLARLY_RECORDS } from "./Home";
 
 const SCHOLARLY_PAGES = {
   toppers: {
-    tag: "Academic Excellence",
+    tag: "Academic Excellence · AY 2025–2026",
     title: "Department Toppers",
     subtitle:
-      "Merit list of top-performing students across BTech AIML, BTech CSE (Data Science), BTech CSE (AIML), and MTech Data Science.",
+      "Merit list of top-performing students across BTech CSE (Data Science), BTech AIML, and BTech CSE (AIML) for Academic Year 2025–2026.",
     contentKey: "department.toppers",
     highlights: [
       {
@@ -29,39 +30,39 @@ const SCHOLARLY_PAGES = {
     tag: "Infrastructure & GPU Computing Labs",
     title: "Research Facilities & Labs",
     subtitle:
-      "High-performance GPU computing laboratories, cloud ecosystems, and active research in Explainable AI, Generative Models, and Ethical AI.",
+      "Samsung Innovation Campus (SIC) Lab, high-performance GPU computing laboratories, cloud ecosystems, and emerging tech labs.",
     contentKey: "department.research",
     highlights: [
       {
-        title: "GPU Computing Labs & Cloud Ecosystem",
+        title: "Samsung Innovation Campus (SIC) & GPU Labs",
         description:
-          "High-performance computing laboratories equipped with dedicated GPUs and enterprise access to AWS, Azure, Google Cloud, Python, TensorFlow, PyTorch, R, and Spark.",
+          "Dedicated AI/IoT workstations and GPU computing laboratories equipped with enterprise access to AWS, Azure, Google Cloud, Python, TensorFlow, PyTorch, R, and Spark.",
         image: "/assets/GPU-Labs.png",
       },
       {
-        title: "Explainable AI, Generative Models & Ethical AI",
+        title: "Explainable AI, Generative Models & Quantum Security",
         description:
-          "Active faculty-student research groups investigating Explainable AI (XAI), Generative AI, Computer Vision, Natural Language Processing, and socially responsible data science.",
+          "Active faculty-student research groups investigating Explainable AI (XAI), Vision Transformers, Generative AI, and quantum-safe computing with CISCO, Red Hat, MongoDB, Oracle Academy, Intel Unnati, and QNu Labs.",
         image: "/assets/denery-banner1.jpg",
       },
     ],
   },
   patents: {
-    tag: "Innovation & Intellectual Property",
-    title: "Patents & Publications",
+    tag: "Innovation, Grants & Publications",
+    title: "Publications & Funded Research",
     subtitle:
-      "Scopus-indexed journal publications (including the 100+ publications milestone) and intellectual property filed by ADSE researchers.",
+      "Scopus-indexed journal publications (including the 100+ publications milestone), sponsored FDP grants, and KSCST state-selected projects.",
     contentKey: "department.patents",
     highlights: [
       {
         title: "100+ Scopus-Indexed Publications Milestone",
         description:
-          "Faculty and student researchers actively publish peer-reviewed articles in high-impact Scopus-indexed journals and premier international AI/Data Science conferences.",
+          "Top faculty publishers in AY 2025–2026 led by Dr. Sandeep Kumar (19), Dr. Vinodha D (14), Dr. Mary Anita E A (13; surpassing 100+ total Scopus publications), Dr. Sujatha A K (11), and Dr. Kukatlapalli Pradeep Kumar (10).",
       },
       {
-        title: "Patents & Applied Prototypes",
+        title: "Sponsored Grants & State-Level Recognition",
         description:
-          "Translating lab research in healthcare AI, intelligent automation, and predictive analytics into utility and design patent filings.",
+          "Includes the ₹53,500 E&ICT Academy IIT Guwahati FDP grant on adversarial combat AI defense and KSCST 49th Series State Selection for explainable multispectral crop stress detection.",
       },
     ],
   },
@@ -69,38 +70,38 @@ const SCHOLARLY_PAGES = {
     tag: "Industry Interface & Global Certifications",
     title: "Industry Collaboration",
     subtitle:
-      "Intense academia-industry partnerships with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy offering specialized AIML & Data Science certifications.",
+      "Strategic MoUs with Samsung R&D, HCLTech, Tech Mahindra, QNu Labs & BSNL Mysore alongside CISCO, Red Hat, MongoDB, Festo, and Oracle Academy certifications.",
     contentKey: "department.industry",
     highlights: [
       {
-        title: "Global Certification Academies",
+        title: "Global Certification Academies & Samsung SIC",
         description:
-          "Direct integration with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy enabling students to earn globally recognized certifications alongside their degree.",
+          "Direct integration with Samsung Innovation Campus, CISCO, Red Hat, MongoDB, Festo, AWS Cloud Club, and Oracle Academy enabling students to earn globally recognized certifications alongside their degree.",
         image: "/assets/Table-discussion.png",
       },
       {
-        title: "Collaborative R&D & Industry Mentorship",
+        title: "Joint Research MoUs & Industry Mentorship",
         description:
-          "Joint workshops, real-time industry problem statements, industrial visits, and expert guest lectures bridging classroom theory with production engineering.",
+          "Active MoUs with HCLTech, Tech Mahindra, QNu Labs, and ZTTC BSNL Mysore supporting co-authored publications, virtual internships, live projects, and IBM Design Thinking workshops.",
       },
     ],
   },
   pedagogy: {
-    tag: "Pedagogy & Experiential Learning",
+    tag: "OBE & 4C Experiential Pedagogy",
     title: "Best Practices & Methods of Teaching",
     subtitle:
-      "Project-based learning, hackathons, ethical AI case studies, and experiential learning methodologies.",
+      "Layered curriculum design, RAG-driven 'un-googlable' assessments, flipped evaluation, OBE & 4C framework, and industry co-creation.",
     contentKey: "department.pedagogy",
     highlights: [
       {
-        title: "Project-Based & Experiential Learning",
+        title: "Layered Curriculum & RAG-Driven Assessments",
         description:
-          "Every core course integrates hands-on lab implementations, real-world datasets, hackathons, and continuous internal assessments (CIA) focused on practical problem-solving.",
+          "Students build core CS and ML algorithms from scratch before adopting high-level frameworks, evaluated through research-grounded, 'un-googlable' synthesis assessments and flipped evaluation.",
       },
       {
-        title: "Ethical AI & Interdisciplinary Case Studies",
+        title: "OBE, 4C Framework & Digital Micro-Credentials",
         description:
-          "Embedding fairness, transparency, and societal impact analysis into AI/ML model development alongside Service Learning community projects.",
+          "Integrates Critical Thinking, Collaboration, Communication, and Creativity (4Cs) with CO–PO mapping, OBS Studio digital learning modules, and 1-credit summer industry internships.",
       },
     ],
   },
@@ -111,19 +112,24 @@ export default function ScholarlyDetail({ fixedSlug }) {
   const slug = fixedSlug || params.slug || "toppers";
   const page = SCHOLARLY_PAGES[slug] || SCHOLARLY_PAGES.toppers;
 
-  const [records, setRecords] = useState([]);
+  const [records, setRecords] = useState(
+    DEFAULT_SCHOLARLY_RECORDS[page.contentKey] || [],
+  );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setRecords(DEFAULT_SCHOLARLY_RECORDS[page.contentKey] || []);
 
     fetch(getApiUrl("/api/content"), { cache: "no-store" })
       .then((r) => r.json())
       .then((payload) => {
         if (!active) return;
         const saved = payload?.content?.[page.contentKey];
-        setRecords(Array.isArray(saved) ? saved : []);
+        if (Array.isArray(saved) && saved.length > 0) {
+          setRecords(saved);
+        }
       })
       .catch(() => {})
       .finally(() => active && setLoading(false));
@@ -217,13 +223,13 @@ export default function ScholarlyDetail({ fixedSlug }) {
           ))}
         </div>
 
-        {/* Dynamic Database Records */}
-        {loading ? (
+        {/* Records List (Newsletter Defaults + Live Dashboard Overrides) */}
+        {loading && records.length === 0 ? (
           <p>Loading records…</p>
         ) : records.length > 0 ? (
           <section>
             <h2 style={{ fontSize: "1.55rem", marginBottom: 16 }}>
-              Published Records
+              Published Records ({records.length})
             </h2>
             <div style={{ display: "grid", gap: 16 }}>
               {records.map((entry, idx) => (
@@ -236,14 +242,14 @@ export default function ScholarlyDetail({ fixedSlug }) {
                     padding: 20,
                     boxShadow: "0 4px 12px rgba(15, 23, 42, 0.04)",
                   }}>
-                  <h3 style={{ margin: "0 0 6px" }}>
+                  <h3 style={{ margin: "0 0 6px", color: "#002147" }}>
                     {typeof entry === "string"
                       ? entry
                       : entry.name || entry.title}
                   </h3>
                   {typeof entry !== "string" && (
-                    <p style={{ color: "#475569", margin: 0 }}>
-                      {entry.programme || entry.subtitle || ""}
+                    <p style={{ color: "#475569", margin: 0, lineHeight: 1.6 }}>
+                      <strong>{entry.programme || entry.subtitle || ""}</strong>
                       {entry.batch || entry.year
                         ? ` (${entry.batch || entry.year})`
                         : ""}

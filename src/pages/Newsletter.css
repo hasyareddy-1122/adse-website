@@ -387,3 +387,216 @@
     margin-bottom: 1rem;
   }
 }
+/* Official Newsletter PDF Editions & Embedded Viewer */
+.nl-editions-section {
+  margin-top: 2.25rem;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+}
+
+.nl-editions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.nl-editions-eyebrow {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0077cc;
+  margin-bottom: 0.3rem;
+}
+
+.nl-editions-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  color: var(--text-heading);
+  margin: 0;
+}
+
+.nl-toggle-reader-btn {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-navy);
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.nl-toggle-reader-btn:hover {
+  background: #eef2ff;
+}
+
+.nl-editions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.25rem;
+}
+
+.nl-edition-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nl-edition-card.active {
+  border: 2px solid var(--accent-navy);
+  box-shadow: var(--shadow-md);
+}
+
+.nl-edition-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.nl-edition-badge {
+  background: var(--accent-navy);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.nl-edition-period {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.nl-edition-card h3 {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  color: var(--accent-navy);
+  margin: 0 0 0.25rem;
+}
+
+.nl-edition-dept {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0077cc;
+  margin: 0 0 0.65rem;
+}
+
+.nl-edition-highlights {
+  font-size: 0.88rem;
+  color: #334155;
+  margin: 0 0 1.2rem;
+  line-height: 1.55;
+}
+
+.nl-edition-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.nl-btn-primary {
+  padding: 0.52rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--accent-navy);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.nl-btn-primary.is-reading {
+  background: #15803d;
+}
+
+.nl-btn-secondary {
+  padding: 0.5rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: var(--accent-navy);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.nl-btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.nl-pdf-viewer-box {
+  margin-top: 1.5rem;
+  background: #0f172a;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+}
+
+.nl-pdf-viewer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--accent-navy);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.nl-pdf-viewer-toolbar span {
+  color: #cbd5e1;
+  font-size: 0.84rem;
+}
+
+.nl-pdf-viewer-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nl-pdf-viewer-links a {
+  color: #fbbf24;
+  font-weight: 600;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+
+.nl-pdf-viewer-links a:hover {
+  text-decoration: underline;
+}
+
+.nl-pdf-frame {
+  width: 100%;
+  height: 760px;
+  border: none;
+  display: block;
+  background: #1e293b;
+}
+
+@media (max-width: 768px) {
+  .nl-editions-section {
+    padding: 1.25rem;
+  }
+
+  .nl-pdf-frame {
+    height: 480px;
+  }
+}

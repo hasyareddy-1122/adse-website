@@ -65,9 +65,9 @@ const ACTIVITY_CATEGORIES = [
 const SCHOLARLY_KEY_META = {
   "department.toppers": {
     label: "Department Topper",
-    titlePlaceholder: "e.g. Sohini Ghosh / NPTEL Topper",
-    subtitlePlaceholder: "e.g. 7BTCS AIML A / CGPA 9.82",
-    yearPlaceholder: "e.g. 2026",
+    titlePlaceholder: "e.g. Gudisa Vathsalya Reddy (Reg. No: 2262219)",
+    subtitlePlaceholder: "e.g. 8BTCSDS · 90.71% · CGPA 9.01",
+    yearPlaceholder: "e.g. AY 2025–2026",
   },
   "department.placements": {
     label: "Placement / Internship Outcome",
@@ -77,27 +77,33 @@ const SCHOLARLY_KEY_META = {
   },
   "department.research": {
     label: "Research Facility / Lab Record",
-    titlePlaceholder: "e.g. High-Performance GPU Computing Lab",
-    subtitlePlaceholder: "e.g. NVIDIA A100 / AWS, Azure & GCP Access",
-    yearPlaceholder: "e.g. 2026",
+    titlePlaceholder: "e.g. Samsung Innovation Campus (SIC) Lab",
+    subtitlePlaceholder: "e.g. AI, Data Science, IoT & Coding Lab",
+    yearPlaceholder: "e.g. 2025–2026",
   },
   "department.patents": {
-    label: "Patent / Publication Record",
-    titlePlaceholder: "e.g. Design Patent – E-Nose Temperature Chamber",
-    subtitlePlaceholder: "e.g. Dr. Binson V. A. (Patent No. 478003-001)",
-    yearPlaceholder: "e.g. August 2026",
+    label: "Publication / Grant / Patent Record",
+    titlePlaceholder: "e.g. KSCST 49th Series State Project Selection",
+    subtitlePlaceholder: "e.g. Dr. Manjunatha Swamy C & Team",
+    yearPlaceholder: "e.g. AY 2025–2026",
   },
   "department.industry": {
     label: "Industry Collaboration Record",
-    titlePlaceholder: "e.g. MoU with Lincoln University & Ecoparadigm",
-    subtitlePlaceholder: "e.g. CISCO / Red Hat / ₹10.7L+ Consultancy",
-    yearPlaceholder: "e.g. 2026",
+    titlePlaceholder: "e.g. MoU with HCLTech & Tech Mahindra",
+    subtitlePlaceholder: "e.g. Joint Research & Live Industry Projects",
+    yearPlaceholder: "e.g. 2025–2026",
   },
   "department.pedagogy": {
     label: "Best Practice / Teaching Method",
-    titlePlaceholder: "e.g. Peer-Led Colab & Jupyter Developer Bootcamps",
-    subtitlePlaceholder: "e.g. Project-Based & Experiential Learning",
-    yearPlaceholder: "e.g. 2026",
+    titlePlaceholder: "e.g. RAG-Driven 'Un-Googlable' Assessments",
+    subtitlePlaceholder: "e.g. Outcome-Based Education & 4C Framework",
+    yearPlaceholder: "e.g. AY 2025–2026",
+  },
+  "department.testimonials": {
+    label: "Alumni Testimonial",
+    titlePlaceholder: "e.g. Anmol Singh",
+    subtitlePlaceholder: "e.g. B.Tech AIML · Batch 2022–2026",
+    yearPlaceholder: "e.g. AI Analyst, KPMG",
   },
 };
 
@@ -1660,13 +1666,26 @@ function ScholarlyRecordsSection({
       return;
     }
 
-    const nextItem = {
-      id: form.id ?? Date.now(),
-      title: trimmedTitle,
-      subtitle: form.subtitle.trim(),
-      year: form.year.trim(),
-      description: form.description.trim(),
-    };
+    const nextItem =
+      contentKey === "department.testimonials"
+        ? {
+            id: form.id ?? Date.now(),
+            name: trimmedTitle,
+            title: trimmedTitle,
+            programme: form.subtitle.trim(),
+            subtitle: form.subtitle.trim(),
+            placement: form.year.trim(),
+            year: form.year.trim(),
+            quote: form.description.trim(),
+            description: form.description.trim(),
+          }
+        : {
+            id: form.id ?? Date.now(),
+            title: trimmedTitle,
+            subtitle: form.subtitle.trim(),
+            year: form.year.trim(),
+            description: form.description.trim(),
+          };
 
     const nextList =
       editingIndex !== null
@@ -3546,6 +3565,7 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       !key.startsWith("department.events") &&
       key !== "newsletter.entries" &&
       key !== "department.activityItems" &&
+      key !== "department.testimonials" &&
       key !== "home.heroBackgrounds" &&
       key !== "home.heroReels" &&
       key !== "home.heroTicker",
@@ -3750,6 +3770,50 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           )}
         </div>
       ))}
+
+      {/* 3b. Alumni Testimonials key block */}
+      <div className="content-key" style={SECTION_BOX_STYLE}>
+        <header>
+          <code className="keyname">department.testimonials</code>
+          <span>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={savingKey === "department.testimonials"}
+              onClick={() =>
+                persistKeyValue(
+                  "department.testimonials",
+                  drafts["department.testimonials"] ?? "[]",
+                )
+              }>
+              {savingKey === "department.testimonials" ? "Saving…" : "Save"}
+            </button>{" "}
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={() => deleteKey("department.testimonials")}>
+              Delete
+            </button>
+          </span>
+        </header>
+        <ScholarlyRecordsSection
+          contentKey="department.testimonials"
+          value={
+            drafts["department.testimonials"] &&
+            drafts["department.testimonials"].trim().startsWith("[")
+              ? drafts["department.testimonials"]
+              : "[]"
+          }
+          savingKey={savingKey}
+          onSaveSection={persistKeyValue}
+          onChange={(nextValue) =>
+            setDrafts((prev) => ({
+              ...prev,
+              "department.testimonials": nextValue,
+            }))
+          }
+        />
+      </div>
 
       {/* 4. newsletter.entries key block */}
       <div className="content-key" style={SECTION_BOX_STYLE}>

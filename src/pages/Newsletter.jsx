@@ -14,6 +14,29 @@ import "./Newsletter.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
+export const OFFICIAL_NEWSLETTER_ISSUES = [
+  {
+    id: "neural-nexus-v1-i2",
+    issueBadge: "Volume 1 · Issue 2",
+    period: "December 2025 – May 2026",
+    title: "Neural Nexus — Official Department Newsletter",
+    department: "Department of AI & Data Science Engineering (ADSE)",
+    highlights:
+      "Academic Toppers (AY 2025–26), KSCST 49th Series State Selection, International Faculty Visits (France, Germany, Philippines), Samsung Innovation Campus, IBM Design Thinking Workshop & Batch 2022–2026 Alumni Voices.",
+    pdfUrl: "/assets/newsletters/neural-nexus-vol1-issue2.pdf",
+  },
+  {
+    id: "neural-nexus-v1-i1",
+    issueBadge: "Volume 1 · Issue 1",
+    period: "June – November 2025",
+    title: "Neural Nexus — Inaugural Department Newsletter",
+    department: "Department of AI, ML and Data Science",
+    highlights:
+      "First-Ever Sigma Xi Society Chapter in India, CAADS Inauguration, MoUs with HCLTech, Tech Mahindra, QNu Labs & BSNL Mysore, ₹53,500 IIT Guwahati Grant, and Batch 2021–2025 Alumni Reflections.",
+    pdfUrl: "/assets/newsletters/neural-nexus-vol1-issue1.pdf",
+  },
+];
+
 export const DEFAULT_NEWSLETTER_CARDS = [
   {
     id: 1,
@@ -21,10 +44,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/8d6239f675ff88f6a04a34d363fbfa1a06f737b8?placeholderIfAbsent=true",
     alt: "AI Research Breakthroughs",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "AI Research Breakthroughs",
-    subtitle: "Explainable AI & Generative Models",
-    desc: "Highlights of the latest AI research from our department, including advancements in natural language processing, computer vision, and ethical AI.",
+    subtitle: "Explainable AI, ViT & Generative Models",
+    desc: "Highlights of the latest AI research from our department, including KSCST state-selected multispectral crop stress detection using ViT, explainable AI, and ethical AI.",
   },
   {
     id: 2,
@@ -32,10 +55,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "Student",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/365f470526f20a4af61accb8c07af8e5387edccc?placeholderIfAbsent=true",
     alt: "Student Achievements",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "Student Achievements",
-    subtitle: "Hackathons, Competitions & Placements",
-    desc: "Celebrating our students' achievements in national hackathons, coding competitions, internships, and campus placements.",
+    subtitle: "Academic Toppers, Hackathons & Placements",
+    desc: "Celebrating our AY 2025–2026 academic toppers across BTCS AIML, BTCS DS, and BT AIML, national hackathons, JETIR publications, and placements at KPMG, Capgemini, LTIM, and Siemens Healthineers.",
   },
   {
     id: 3,
@@ -43,10 +66,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "Faculty",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/b3c70e0150c3e5e77394135366e552797054c054?placeholderIfAbsent=true",
     alt: "Faculty Publications",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "Faculty Publications",
-    subtitle: "Scopus & International Journals",
-    desc: "Recent publications, patents, and commendations by our faculty members in prestigious journals and conferences around the world.",
+    subtitle: "Scopus Journals, Grants & Global Visits",
+    desc: "Scopus-indexed publications led by Dr. Sandeep Kumar (19), Dr. Vinodha D (14), Dr. Mary Anita E A (100+ milestone), IIT Guwahati grant, and international teaching weeks in France and Germany.",
   },
   {
     id: 4,
@@ -54,10 +77,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "Industry",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/4f1d0054e0177d1078c1494346c8b523128dc66c?placeholderIfAbsent=true",
     alt: "Industry Collaboration",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "Industry Collaboration",
-    subtitle: "MoUs & Global Certifications",
-    desc: "Updates on our ongoing collaborations with CISCO, Red Hat, MongoDB, Festo, Oracle Academy, and industry partners.",
+    subtitle: "Samsung SIC, MoUs & Global Certifications",
+    desc: "Updates on the Samsung Innovation Campus Lab, signed MoUs with HCLTech, Tech Mahindra, QNu Labs & BSNL Mysore, and certifications with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy.",
   },
   {
     id: 5,
@@ -65,10 +88,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "General",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/9beb73f0f9a970a7fd444113caa465cead0d9e15?placeholderIfAbsent=true",
     alt: "Department Newsletter",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "Department Newsletter",
-    subtitle: "Announcements & Campus Updates",
-    desc: "General updates from the Department of AI and Data Science Engineering including curriculum updates, new initiatives, and notices.",
+    subtitle: "Sigma Xi, CAADS & AWS Cloud Club",
+    desc: "Key departmental milestones including India's first Sigma Xi Society Chapter inauguration, CAADS activities, AWS Cloud Club launch, and community outreach initiatives.",
   },
   {
     id: 6,
@@ -76,10 +99,10 @@ export const DEFAULT_NEWSLETTER_CARDS = [
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/74b003c47069f3e425c0bd122f403590cdcfb5a6?placeholderIfAbsent=true",
     alt: "Research Seminar Series",
-    date: "Academic Year 2026",
+    date: "Academic Year 2025–2026",
     title: "Research Seminar Series",
-    subtitle: "Guest Talks & Workshops",
-    desc: "Summary of research seminar series, entrepreneurship talks, and hands-on workshops featuring speakers from academia and industry.",
+    subtitle: "IEEE Symposium, FDPs & Guest Talks",
+    desc: "Summary of the IEEE DeepTech AI–2025 Symposium, ATAL & National FDPs on GenAI and Healthcare AI, IBM Design Thinking workshop, and industry expert talks.",
   },
 ];
 
@@ -91,16 +114,16 @@ const SIDEBAR_FALLBACK = [
     alt: "Graduation Experiences",
     date: "Batch of 2025–2026",
     title: "Graduation & Placement Experiences",
-    desc: "Students reflect on graduation, Siemens Healthineers & tech placements, and future research paths.",
+    desc: "Graduates from KPMG, Capgemini, LTIM, Siemens Healthineers, IISc, Epsilon, and Anko share their reflections.",
   },
   {
     id: 8,
     category: "Research",
     img: "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/df0266deb3c86c44a7a76e0385a1df201f576798?placeholderIfAbsent=true",
-    alt: "Neurofluence Seminar",
+    alt: "IEEE DeepTech AI Symposium",
     date: "Department Series",
-    title: "Neurofluence & AI Colloquium",
-    desc: "Overview of talks and demonstrations given in the latest department seminar series.",
+    title: "IEEE DeepTech AI & GenAI Colloquium",
+    desc: "Overview of talks and demonstrations given in the latest department symposium and national FDP series.",
   },
 ];
 
@@ -136,6 +159,10 @@ export default function Newsletter() {
   const [savedSidebar, setSavedSidebar] = useState(null);
   const [savedFeatured, setSavedFeatured] = useState(null);
   const [entriesMap, setEntriesMap] = useState({});
+  const [activePdfIssue, setActivePdfIssue] = useState(
+    OFFICIAL_NEWSLETTER_ISSUES[0],
+  );
+  const [showPdfViewer, setShowPdfViewer] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -276,6 +303,114 @@ export default function Newsletter() {
       <main className="nl-container">
         <ScrollReveal>
           <h1 className="page-title">EXPLORE NEWSLETTERS</h1>
+        </ScrollReveal>
+
+        {/* Official Newsletter PDF Editions (AY 2025 - 2026) */}
+        <ScrollReveal className="nl-editions-section">
+          <div className="nl-editions-header">
+            <div>
+              <span className="nl-editions-eyebrow">
+                Official Publications · Academic Year 2025 – 2026
+              </span>
+              <h2>Neural Nexus — Department Newsletter Editions</h2>
+            </div>
+            <button
+              type="button"
+              className="nl-toggle-reader-btn"
+              onClick={() => setShowPdfViewer((prev) => !prev)}>
+              {showPdfViewer ? "Hide Embedded Reader" : "Show Embedded Reader"}
+            </button>
+          </div>
+
+          <div className="nl-editions-grid">
+            {OFFICIAL_NEWSLETTER_ISSUES.map((issue) => {
+              const isSelected = activePdfIssue?.id === issue.id;
+              return (
+                <article
+                  key={issue.id}
+                  className={`nl-edition-card${isSelected ? " active" : ""}`}>
+                  <div className="nl-edition-meta">
+                    <span className="nl-edition-badge">{issue.issueBadge}</span>
+                    <span className="nl-edition-period">{issue.period}</span>
+                  </div>
+                  <h3>{issue.title}</h3>
+                  <p className="nl-edition-dept">{issue.department}</p>
+                  <p className="nl-edition-highlights">{issue.highlights}</p>
+                  <div className="nl-edition-actions">
+                    <button
+                      type="button"
+                      className={`nl-btn-primary${isSelected && showPdfViewer ? " is-reading" : ""}`}
+                      onClick={() => {
+                        setActivePdfIssue(issue);
+                        setShowPdfViewer(true);
+                      }}>
+                      {isSelected && showPdfViewer
+                        ? "Currently Reading Below"
+                        : "Read Embedded PDF"}
+                    </button>
+                    <a
+                      href={issue.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="nl-btn-secondary">
+                      Open in New Tab ↗
+                    </a>
+                    <a
+                      href={issue.pdfUrl}
+                      download
+                      className="nl-btn-secondary">
+                      Download PDF
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {showPdfViewer && activePdfIssue && (
+            <div className="nl-pdf-viewer-box">
+              <div className="nl-pdf-viewer-toolbar">
+                <div>
+                  <strong>{activePdfIssue.title}</strong>
+                  <span>
+                    {" "}
+                    — {activePdfIssue.issueBadge} ({activePdfIssue.period})
+                  </span>
+                </div>
+                <div className="nl-pdf-viewer-links">
+                  <a
+                    href={activePdfIssue.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Fullscreen ↗
+                  </a>
+                  <a href={activePdfIssue.pdfUrl} download>
+                    Download ↓
+                  </a>
+                </div>
+              </div>
+              <object
+                data={`${activePdfIssue.pdfUrl}#view=FitH`}
+                type="application/pdf"
+                className="nl-pdf-frame"
+                aria-label={`${activePdfIssue.title} ${activePdfIssue.issueBadge}`}>
+                <iframe
+                  src={activePdfIssue.pdfUrl}
+                  title={`${activePdfIssue.title} ${activePdfIssue.issueBadge}`}
+                  className="nl-pdf-frame"
+                />
+                <p style={{ padding: "1.5rem", textAlign: "center" }}>
+                  Your browser does not support inline PDFs.{" "}
+                  <a
+                    href={activePdfIssue.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Click here to view or download the PDF.
+                  </a>
+                </p>
+              </object>
+            </div>
+          )}
         </ScrollReveal>
 
         <section className="newsletter-wrapper">
