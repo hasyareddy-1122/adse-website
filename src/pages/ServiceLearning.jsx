@@ -98,7 +98,7 @@ export default function ServiceLearning() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: HERO_EASE }}>
-              <h1>DEPARTMENT OF AI ML &amp; DS</h1>
+              <h1>DEPARTMENT OF AI &amp; DATA SCIENCE ENGINEERING</h1>
             </motion.div>
           </div>
           <div className="sl-hero-spline-wrapper">

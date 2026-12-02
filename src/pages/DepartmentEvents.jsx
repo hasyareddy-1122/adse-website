@@ -1,9 +1,4 @@
-import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { getApiUrl } from "../lib/api";
-import "./DepartmentEvents.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import {
@@ -11,220 +6,293 @@ import {
   StaggerGrid,
   StaggerItem,
 } from "../components/MotionPrimitives";
+import { getApiUrl } from "../lib/api";
 
-const HERO_EASE = [0.22, 1, 0.36, 1];
-
-function resolveEventImageUrl(imageUrl) {
-  if (!imageUrl) return null;
-  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
-  return getApiUrl(imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`);
-}
-
-function formatEventTimeRange(startTime, endTime) {
-  if (startTime && endTime) return `${startTime} – ${endTime}`;
-  if (startTime) return startTime;
-  if (endTime) return `Until ${endTime}`;
-  return null;
-}
-
-function DepartmentEvents() {
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [pastEvents, setPastEvents] = useState([]);
+export default function DepartmentEvents() {
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadEvents() {
       try {
-        const response = await fetch(getApiUrl("/api/events"), {
+        const res = await fetch(getApiUrl("/api/events"), {
           cache: "no-store",
         });
-
-        if (!response.ok) {
-          throw new Error("Failed to load department events");
-        }
-
-        const data = await response.json();
-        const allEvents = Array.isArray(data?.events) ? data.events : [];
-
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-
-        const upcoming = [];
-        const past = [];
-
-        for (const ev of allEvents) {
-          const parsed = ev.eventDate ? new Date(ev.eventDate) : null;
-          if (
-            parsed &&
-            !Number.isNaN(parsed.getTime()) &&
-            parsed < startOfToday
-          ) {
-            past.push(ev);
-          } else {
-            upcoming.push(ev);
-          }
-        }
-
-        upcoming.sort((a, b) => new Date(a.eventDate) - new Date(b.eventDate));
-        past.sort((a, b) => new Date(b.eventDate) - new Date(a.eventDate));
-
+        const payload = await res.json();
         if (!cancelled) {
-          setUpcomingEvents(upcoming);
-          setPastEvents(past);
+          setEvents(Array.isArray(payload?.events) ? payload.events : []);
         }
       } catch (err) {
-        console.error("Error loading department events:", err);
-        if (!cancelled) {
-          setError("Unable to load department events right now.");
-        }
+        console.error("Failed to load events:", err);
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadEvents();
-
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const renderEventCard = (event, index) => {
-    const date = event.eventDate ? new Date(event.eventDate) : null;
-    const validDate = date && !Number.isNaN(date.getTime());
-    const resolvedImg = resolveEventImageUrl(event.imageUrl);
-    const timeRange = formatEventTimeRange(event.startTime, event.endTime);
-    const eventPath =
-      event.id != null ? `/event/${event.id}` : "/department-events";
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") setSelectedEvent(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
-    return (
-      <StaggerItem key={event.id ?? index}>
-        <article className="event">
-          <div className="event-date">
-            {validDate
-              ? date.toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "2-digit",
-                })
-              : "TBA"}
-            <br />
-            <span>{validDate ? date.getFullYear() : ""}</span>
-          </div>
-
-          {resolvedImg && (
-            <Link to={eventPath} className="event-thumb-link">
-              <OptimizedImage
-                src={resolvedImg}
-                alt={event.title}
-                className="event-thumb"
-              />
-            </Link>
-          )}
-
-          <div className="event-details">
-            <h3>
-              <Link to={eventPath}>{event.title}</Link>
-              {event.isFeatured && (
-                <span className="event-featured-badge">Featured</span>
-              )}
-            </h3>
-
-            {event.description && (
-              <p className="event-desc">{event.description}</p>
-            )}
-
-            <div className="event-meta">
-              <span>
-                <strong>Date:</strong>{" "}
-                {validDate
-                  ? date.toLocaleDateString("en-US", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "To be announced"}
-              </span>
-              {timeRange && (
-                <span>
-                  <strong>Time:</strong> {timeRange}
-                </span>
-              )}
-              {event.venue && (
-                <span>
-                  <strong>Venue:</strong> {event.venue}
-                </span>
-              )}
-            </div>
-
-            {event.id != null && (
-              <div className="event-actions">
-                <Link to={eventPath} className="btn btn-outline">
-                  View Event Details →
-                </Link>
-              </div>
-            )}
-          </div>
-        </article>
-      </StaggerItem>
-    );
+  const formatDate = (raw) => {
+    if (!raw) return "To be announced";
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return raw;
+    return d.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
   };
 
   return (
-    <div>
+    <>
       <Navbar />
 
-      <main className="department-events-page">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: HERO_EASE }}>
-          <h1>Department Events</h1>
-          <p>Explore the events and activities organized by our department.</p>
-        </motion.div>
+      <main
+        style={{
+          maxWidth: 1180,
+          margin: "0 auto",
+          padding: "110px 20px 72px",
+        }}>
+        <ScrollReveal>
+          <span
+            style={{
+              display: "inline-block",
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#0077cc",
+              marginBottom: 8,
+            }}>
+            Department of AI &amp; Data Science Engineering
+          </span>
+          <h1 style={{ fontSize: "2.3rem", marginBottom: 10 }}>
+            Department Events
+          </h1>
+          <p style={{ color: "#5a6577", maxWidth: 720, marginBottom: 36 }}>
+            Workshops, international conferences, industry guest talks,
+            hackathons, and student upskilling drives conducted by ADSE.
+          </p>
+        </ScrollReveal>
 
         {loading ? (
-          <p>Loading events...</p>
-        ) : error ? (
-          <p>{error}</p>
-        ) : upcomingEvents.length === 0 && pastEvents.length === 0 ? (
-          <p>No department events have been announced yet.</p>
+          <p>Loading events…</p>
+        ) : events.length === 0 ? (
+          <p>No department events published yet.</p>
         ) : (
-          <>
-            <section style={{ marginTop: "24px" }}>
-              <ScrollReveal>
-                <h2>Upcoming Events</h2>
-              </ScrollReveal>
-              {upcomingEvents.length > 0 ? (
-                <StaggerGrid className="events-list" stagger={0.07}>
-                  {upcomingEvents.map(renderEventCard)}
-                </StaggerGrid>
-              ) : (
-                <p>No upcoming events scheduled at the moment.</p>
-              )}
-            </section>
+          <StaggerGrid
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              gap: 22,
+            }}
+            stagger={0.05}>
+            {events.map((ev) => {
+              const timeRange =
+                ev.startTime && ev.endTime
+                  ? `${ev.startTime} – ${ev.endTime}`
+                  : ev.startTime || null;
 
-            {pastEvents.length > 0 && (
-              <section style={{ marginTop: "40px" }}>
-                <ScrollReveal>
-                  <h2>Past Events</h2>
-                </ScrollReveal>
-                <StaggerGrid className="events-list" stagger={0.07}>
-                  {pastEvents.map(renderEventCard)}
-                </StaggerGrid>
-              </section>
-            )}
-          </>
+              return (
+                <StaggerItem
+                  key={ev.id}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid rgba(15, 23, 42, 0.09)",
+                    borderRadius: 16,
+                    padding: 24,
+                    boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: 16,
+                    color: "#0f172a",
+                  }}>
+                  <div>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 8,
+                        marginBottom: 10,
+                      }}>
+                      <span
+                        style={{
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          padding: "4px 10px",
+                          borderRadius: 999,
+                          background: "#e0f2fe",
+                          color: "#0369a1",
+                        }}>
+                        {formatDate(ev.eventDate)}
+                      </span>
+                      {ev.isFeatured && (
+                        <span
+                          style={{
+                            fontSize: "0.72rem",
+                            fontWeight: 700,
+                            padding: "3px 9px",
+                            borderRadius: 999,
+                            background: "#002147",
+                            color: "#fff",
+                          }}>
+                          Featured
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 style={{ fontSize: "1.2rem", marginBottom: 8 }}>
+                      {ev.title}
+                    </h3>
+                    <p
+                      style={{
+                        color: "#475569",
+                        fontSize: "0.93rem",
+                        lineHeight: 1.55,
+                      }}>
+                      {ev.description}
+                    </p>
+
+                    <div
+                      style={{
+                        marginTop: 12,
+                        fontSize: "0.84rem",
+                        color: "#64748b",
+                      }}>
+                      {ev.venue && <div>📍 {ev.venue}</div>}
+                      {timeRange && <div>🕒 {timeRange}</div>}
+                    </div>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => setSelectedEvent(ev)}
+                      style={{ padding: "8px 16px", fontSize: "0.86rem" }}>
+                      View Event Details →
+                    </button>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
         )}
       </main>
 
+      {/* Event Details Modal */}
+      {selectedEvent && (
+        <div
+          className="modal open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedEvent(null);
+          }}>
+          <div className="modal-content" style={{ maxWidth: 680 }}>
+            <button
+              type="button"
+              className="close-btn"
+              onClick={() => setSelectedEvent(null)}>
+              &times;
+            </button>
+
+            <span
+              style={{
+                display: "inline-block",
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                padding: "4px 12px",
+                borderRadius: 999,
+                background: "#002147",
+                color: "#fff",
+                marginBottom: 10,
+              }}>
+              {formatDate(selectedEvent.eventDate)}
+            </span>
+
+            <h2 style={{ marginTop: 0 }}>{selectedEvent.title}</h2>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                gap: 10,
+                padding: "12px 14px",
+                borderRadius: 10,
+                background: "#f1f5f9",
+                color: "#1e293b",
+                fontSize: "0.9rem",
+                marginBottom: 16,
+              }}>
+              {selectedEvent.venue && (
+                <div>
+                  <strong>Venue:</strong> {selectedEvent.venue}
+                </div>
+              )}
+              {(selectedEvent.startTime || selectedEvent.endTime) && (
+                <div>
+                  <strong>Time:</strong>{" "}
+                  {selectedEvent.startTime && selectedEvent.endTime
+                    ? `${selectedEvent.startTime} – ${selectedEvent.endTime}`
+                    : selectedEvent.startTime}
+                </div>
+              )}
+              {selectedEvent.coordinator && (
+                <div>
+                  <strong>Coordinator / Speaker:</strong>{" "}
+                  {selectedEvent.coordinator}
+                </div>
+              )}
+            </div>
+
+            <p style={{ lineHeight: 1.65 }}>{selectedEvent.description}</p>
+
+            {selectedEvent.details && (
+              <div style={{ marginTop: 14 }}>
+                <h3 style={{ fontSize: "1.05rem", marginBottom: 6 }}>
+                  Event Overview &amp; Highlights
+                </h3>
+                <p style={{ lineHeight: 1.65, whiteSpace: "pre-line" }}>
+                  {selectedEvent.details}
+                </p>
+              </div>
+            )}
+
+            {Array.isArray(selectedEvent.highlights) &&
+              selectedEvent.highlights.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <h3 style={{ fontSize: "1.05rem", marginBottom: 6 }}>
+                    Key Takeaways
+                  </h3>
+                  <ul style={{ paddingLeft: 20, lineHeight: 1.65 }}>
+                    {selectedEvent.highlights.map((item, idx) => (
+                      <li key={idx} style={{ marginBottom: 6 }}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+          </div>
+        </div>
+      )}
+
       <Footer />
-    </div>
+    </>
   );
 }
-
-export default DepartmentEvents;
