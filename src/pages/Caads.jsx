@@ -13,14 +13,73 @@ import "./Caads.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-const DEFAULT_CAADS_EVENTS = [
+const CAADS_FACULTY_COORDINATOR = {
+  name: "Dr. Santrupth B C",
+  role: "Faculty Coordinator — CAADS",
+  department: "Department of AI, ML & Data Science",
+  image: "/assets/faculty/santrupth.jpg",
+};
+
+const CAADS_OFFICE_BEARERS = [
   {
-    id: "caads-bootcamp-1",
-    title: "CAADS Beginner Development Bootcamp",
-    date: "Department of AI & Data Science Engineering",
-    venue: "Bangalore Kengeri Campus",
-    description:
-      "Hands-on peer-led developer bootcamp introducing first- and second-year students to modern full-stack web development, Git workflows, Python foundations, and rapid prototyping.",
+    position: "President",
+    name: "Stacy Anna Dsouza",
+    image: "/assets/caads/stacy-anna-dsouza.png",
+  },
+  {
+    position: "Vice President",
+    name: "Harshdeep Sharma",
+    image: "/assets/caads/harshdeep-sharma.png",
+  },
+  {
+    position: "Secretary",
+    name: "Sanjana Sudhir Ullal",
+    image: "/assets/caads/sanjana-sudhir-ullal.png",
+  },
+  {
+    position: "Club Coordinator",
+    name: "Mertwin Pinto",
+    image: "/assets/caads/mertwin-pinto.png",
+  },
+  {
+    position: "Club Coordinator",
+    name: "Prajwal S Hangaragi",
+    image: "/assets/caads/prajwal-s-hangaragi.png",
+  },
+  {
+    position: "Event Head",
+    name: "Vedant Joshi",
+    image: "/assets/caads/vedant-joshi.png",
+  },
+  {
+    position: "AI Club Head",
+    name: "Prajwal V L",
+    image: "/assets/caads/prajwal-v-l.png",
+  },
+  {
+    position: "AI Club Head",
+    name: "Joel J George",
+    image: "/assets/caads/joel-j-george.png",
+  },
+  {
+    position: "Data Science Club Head",
+    name: "Joel Anthony D’silva",
+    image: "/assets/caads/joel-anthony-d-silva.png",
+  },
+  {
+    position: "Data Science Club Head",
+    name: "Turimella Lakshmi Swetha",
+    image: "/assets/caads/turimella-lakshmi-swetha.png",
+  },
+  {
+    position: "Media Head",
+    name: "Jason Cyrus",
+    image: "/assets/caads/jason-cyrus.png",
+  },
+  {
+    position: "Media Head",
+    name: "Jemimah Anna Anil",
+    image: "/assets/caads/jemimah-anna-anil.png",
   },
 ];
 
@@ -58,7 +117,7 @@ function resolveMediaUrl(url) {
 export default function Caads() {
   const [data, setData] = useState(DEFAULT_CAADS);
   const [seminars, setSeminars] = useState([]);
-  const [caadsEvents, setCaadsEvents] = useState(DEFAULT_CAADS_EVENTS);
+  const [caadsEvents, setCaadsEvents] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,7 +150,7 @@ export default function Caads() {
         }
 
         const groupedActivities = content["department.activityItems"]?.caads;
-        if (Array.isArray(groupedActivities) && groupedActivities.length > 0) {
+        if (Array.isArray(groupedActivities)) {
           setCaadsEvents(groupedActivities);
         }
       } catch (err) {
@@ -148,52 +207,95 @@ export default function Caads() {
           </ScrollReveal>
         ))}
 
-        {/* Events by CAADS (includes CAADS Beginner Development Bootcamp) */}
-        <section style={{ marginTop: "48px" }}>
+        {/* Leadership & Office Bearers (2026–2027) */}
+        <section className="caads-team-section">
           <ScrollReveal>
             <h2>
-              Events by <span>{data.title}</span>
+              Leadership &amp; <span>Office Bearers</span>
             </h2>
+            <p className="caads-section-sub">Academic Year 2026–2027</p>
           </ScrollReveal>
-          <StaggerGrid className="events-list" stagger={0.06}>
-            {caadsEvents.map((ev, idx) => (
-              <StaggerItem key={ev.id ?? idx}>
-                <article className="event">
-                  <div className="event-details">
-                    {ev.image && (
-                      <OptimizedImage
-                        src={resolveMediaUrl(ev.image)}
-                        alt={ev.title || "CAADS Event"}
-                        style={{
-                          width: "100%",
-                          maxHeight: "240px",
-                          objectFit: "cover",
-                          borderRadius: "8px",
-                          marginBottom: "12px",
-                        }}
-                      />
-                    )}
-                    <h3>{ev.title}</h3>
-                    {ev.date && (
-                      <p>
-                        <strong>Schedule:</strong> {ev.date}
-                      </p>
-                    )}
-                    {ev.venue && (
-                      <p>
-                        <strong>Venue:</strong> {ev.venue}
-                      </p>
-                    )}
-                    {ev.description && <p>{ev.description}</p>}
+
+          <ScrollReveal className="caads-coordinator-wrap">
+            <article className="caads-member-card coordinator">
+              <div className="caads-member-photo">
+                <OptimizedImage
+                  src={CAADS_FACULTY_COORDINATOR.image}
+                  alt={CAADS_FACULTY_COORDINATOR.name}
+                />
+              </div>
+              <span className="caads-role-badge">
+                {CAADS_FACULTY_COORDINATOR.role}
+              </span>
+              <h3>{CAADS_FACULTY_COORDINATOR.name}</h3>
+              <p>{CAADS_FACULTY_COORDINATOR.department}</p>
+            </article>
+          </ScrollReveal>
+
+          <StaggerGrid className="caads-bearers-grid" stagger={0.05}>
+            {CAADS_OFFICE_BEARERS.map((member, idx) => (
+              <StaggerItem key={`${member.position}-${member.name}-${idx}`}>
+                <article className="caads-member-card">
+                  <div className="caads-member-photo">
+                    <OptimizedImage src={member.image} alt={member.name} />
                   </div>
+                  <span className="caads-role-badge">{member.position}</span>
+                  <h3>{member.name}</h3>
                 </article>
               </StaggerItem>
             ))}
           </StaggerGrid>
         </section>
 
+        {/* Events by CAADS (Managed via Dashboard -> department.activityItems -> caads) */}
+        {caadsEvents.length > 0 && (
+          <section className="caads-events-section">
+            <ScrollReveal>
+              <h2>
+                Events by <span>{data.title}</span>
+              </h2>
+              <p className="caads-section-sub">
+                Academic Year 2026–2027 Calendar &amp; Initiatives
+              </p>
+            </ScrollReveal>
+            <StaggerGrid className="caads-events-grid" stagger={0.05}>
+              {caadsEvents.map((ev, idx) => (
+                <StaggerItem key={ev.id ?? idx}>
+                  <article className="caads-event-card">
+                    {ev.image && (
+                      <div className="caads-event-img">
+                        <OptimizedImage
+                          src={resolveMediaUrl(ev.image)}
+                          alt={ev.title || "CAADS Event"}
+                        />
+                      </div>
+                    )}
+                    <div className="caads-event-body">
+                      <div className="caads-event-meta">
+                        {ev.category && (
+                          <span className="caads-event-tag">{ev.category}</span>
+                        )}
+                        {ev.date && (
+                          <span className="caads-event-date">{ev.date}</span>
+                        )}
+                      </div>
+                      <h3>{ev.title}</h3>
+                      {ev.venue && (
+                        <p className="caads-event-venue">
+                          <strong>Venue:</strong> {ev.venue}
+                        </p>
+                      )}
+                      {ev.description && <p>{ev.description}</p>}
+                    </div>
+                  </article>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </section>
+        )}
+
         {seminars.length > 0 && (
-          <section style={{ marginTop: "40px" }}>
+          <section style={{ marginTop: "48px" }}>
             <ScrollReveal>
               <h2>Seminars &amp; Technical Sessions</h2>
             </ScrollReveal>
