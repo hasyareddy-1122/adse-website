@@ -47,13 +47,27 @@ async function main() {
     where: { email: { in: ['faculty@christ.example.com', 'student@christ.example.com'] } },
   });
 
-  // ---- Faculty directory from public/faculty.json ----
+// ---- Faculty directory from public/faculty.json ----
   const facultyJsonPath = path.join(__dirname, '..', 'public', 'faculty.json');
   let facultyData = [];
   if (fs.existsSync(facultyJsonPath)) {
     facultyData = JSON.parse(fs.readFileSync(facultyJsonPath, 'utf-8'));
     await prisma.facultyProfile.deleteMany();
     for (const f of facultyData) {
+      const portfolio = {
+        journals: f.journals || [],
+        periodicals: f.periodicals || [],
+        books: f.books || [],
+        conferences: f.conferences || [],
+        talks: f.talks || [],
+        guiding: f.guiding || [],
+        patents: f.patents || [],
+        projects: f.projects || [],
+        fdp: f.fdp || [],
+        awards: f.awards || [],
+        consultancy: f.consultancy || [],
+        copyrights: f.copyrights || [],
+      };
       await prisma.facultyProfile.create({
         data: {
           id: f.id,
@@ -63,6 +77,7 @@ async function main() {
           designation: f.designation || null,
           qualification: f.qualification || null,
           image: f.image || null,
+          portfolio,
         },
       });
     }

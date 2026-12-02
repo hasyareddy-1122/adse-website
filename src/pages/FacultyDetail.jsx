@@ -9,6 +9,25 @@ import "./FacultyDetail.css";
 
 const CARD_EASE = [0.22, 1, 0.36, 1];
 
+const PORTFOLIO_SECTIONS = [
+  { key: "journals", title: "Articles in Journals" },
+  { key: "periodicals", title: "Articles in Periodicals" },
+  { key: "books", title: "Books / Book Chapters / Case Studies" },
+  { key: "conferences", title: "Seminars / Conferences / Symposiums" },
+  { key: "projects", title: "Research Projects" },
+  { key: "patents", title: "Patents" },
+  { key: "consultancy", title: "Consultancy" },
+  { key: "copyrights", title: "Copyrights" },
+  { key: "talks", title: "Resource Person / Talks" },
+  { key: "guiding", title: "Guiding Details" },
+  { key: "fdp", title: "Workshops / FDPs / Training Programmes" },
+  { key: "awards", title: "Awards & Achievements" },
+];
+
+function formatColumnHeader(col) {
+  return col.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 export default function FacultyDetail() {
   const [searchParams] = useSearchParams();
   const rawId = searchParams.get("id");
@@ -75,6 +94,12 @@ export default function FacultyDetail() {
   const hasGoogleScholar =
     typeof faculty?.googleScholar === "string" && faculty.googleScholar.trim();
 
+  const activeSections = PORTFOLIO_SECTIONS.filter(
+    ({ key }) =>
+      Array.isArray(faculty?.portfolio?.[key]) &&
+      faculty.portfolio[key].length > 0,
+  );
+
   return (
     <div className="fd-page">
       <Navbar />
@@ -98,82 +123,126 @@ export default function FacultyDetail() {
             <p>{error}</p>
           </div>
         ) : faculty ? (
-          <motion.div
-            className="fd-faculty-details"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: CARD_EASE }}>
-            <div className="fd-faculty-left">
-              {faculty.image && (
-                <OptimizedImage
-                  src={
-                    faculty.image.startsWith("http")
-                      ? faculty.image
-                      : `/${faculty.image.replace(/^\/+/, "")}`
-                  }
-                  alt={faculty.name || "Faculty"}
-                />
-              )}
+          <>
+            <motion.div
+              className="fd-faculty-details"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: CARD_EASE }}>
+              <div className="fd-faculty-left">
+                {faculty.image && (
+                  <OptimizedImage
+                    src={
+                      faculty.image.startsWith("http")
+                        ? faculty.image
+                        : `/${faculty.image.replace(/^\/+/, "")}`
+                    }
+                    alt={faculty.name || "Faculty"}
+                  />
+                )}
 
-              <h2>{faculty.name}</h2>
-              {faculty.designation && <p>{faculty.designation}</p>}
-            </div>
+                <h2>{faculty.name}</h2>
+                {faculty.designation && <p>{faculty.designation}</p>}
+              </div>
 
-            <div className="fd-faculty-right">
-              <h2>{faculty.name}</h2>
+              <div className="fd-faculty-right">
+                <h2>{faculty.name}</h2>
 
-              {faculty.designation && (
-                <p>
-                  <strong>Designation:</strong> {faculty.designation}
-                </p>
-              )}
+                {faculty.designation && (
+                  <p>
+                    <strong>Designation:</strong> {faculty.designation}
+                  </p>
+                )}
 
-              {faculty.department && (
-                <p>
-                  <strong>Department:</strong> {faculty.department}
-                </p>
-              )}
+                {faculty.department && (
+                  <p>
+                    <strong>Department:</strong> {faculty.department}
+                  </p>
+                )}
 
-              {faculty.specialization && (
-                <p>
-                  <strong>Specialization:</strong> {faculty.specialization}
-                </p>
-              )}
+                {faculty.specialization && (
+                  <p>
+                    <strong>Specialization:</strong> {faculty.specialization}
+                  </p>
+                )}
 
-              {faculty.qualification && (
-                <p>
-                  <strong>Qualification:</strong> {faculty.qualification}
-                </p>
-              )}
+                {faculty.qualification && (
+                  <p>
+                    <strong>Qualification:</strong> {faculty.qualification}
+                  </p>
+                )}
 
-              {faculty.cabinLocation && (
-                <p>
-                  <strong>Campus / Cabin Location:</strong>{" "}
-                  {faculty.cabinLocation}
-                </p>
-              )}
+                {faculty.bio && (
+                  <p>
+                    <strong>About:</strong> {faculty.bio}
+                  </p>
+                )}
 
-              {faculty.publicEmail && (
-                <p>
-                  <strong>Email:</strong>{" "}
-                  <a href={`mailto:${faculty.publicEmail}`}>
-                    {faculty.publicEmail}
-                  </a>
-                </p>
-              )}
+                {faculty.cabinLocation && (
+                  <p>
+                    <strong>Campus / Cabin Location:</strong>{" "}
+                    {faculty.cabinLocation}
+                  </p>
+                )}
 
-              {hasGoogleScholar && (
-                <div className="fd-btns">
-                  <a
-                    href={faculty.googleScholar}
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    Google Scholar
-                  </a>
-                </div>
-              )}
-            </div>
-          </motion.div>
+                {faculty.publicEmail && (
+                  <p>
+                    <strong>Email:</strong>{" "}
+                    <a href={`mailto:${faculty.publicEmail}`}>
+                      {faculty.publicEmail}
+                    </a>
+                  </p>
+                )}
+
+                {hasGoogleScholar && (
+                  <div className="fd-btns">
+                    <a
+                      href={faculty.googleScholar}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      Google Scholar
+                    </a>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+
+            {activeSections.length > 0 && (
+              <div className="fd-portfolio-container">
+                {activeSections.map(({ key, title }) => {
+                  const rows = faculty.portfolio[key];
+                  const columns = Object.keys(rows[0] || {});
+                  return (
+                    <section key={key} className="fd-portfolio-section">
+                      <h3>
+                        {title} <span>({rows.length})</span>
+                      </h3>
+                      <div className="fd-table-scroll">
+                        <table className="fd-portfolio-table">
+                          <thead>
+                            <tr>
+                              {columns.map((col) => (
+                                <th key={col}>{formatColumnHeader(col)}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {rows.map((row, idx) => (
+                              <tr key={idx}>
+                                {columns.map((col) => (
+                                  <td key={col}>{row[col] ?? "—"}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </>
         ) : (
           <div className="fd-faculty-details">
             <p>Faculty not found.</p>

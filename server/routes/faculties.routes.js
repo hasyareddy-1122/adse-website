@@ -46,7 +46,7 @@ function publicFaculty(f, viewer = null) {
     ? fullLocation
     : extractCampusBlockOnly(fullLocation);
 
-  return {
+return {
     id: f.id,
     name: f.name,
     department: f.department,
@@ -63,6 +63,7 @@ function publicFaculty(f, viewer = null) {
     cabinLocation: visibleLocation,
     locationRestricted: Boolean(fullLocation) && !canViewFullLocation,
     hasAccount: Boolean(f.userId),
+    portfolio: f.portfolio || null,
   };
 }
 

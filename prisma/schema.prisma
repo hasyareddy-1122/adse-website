@@ -48,8 +48,6 @@ model Invitation {
   @@index([email])
 }
 
-// Public-facing faculty directory entries (seeded from faculty.json).
-// Optionally linked to a User account with role FACULTY.
 model FacultyProfile {
   id             Int     @id @default(autoincrement())
   name           String
@@ -68,6 +66,7 @@ model FacultyProfile {
   orcid         String?
   website       String?
   cabinLocation String?
+  portfolio     Json?
 }
 
 model ClassSection {
