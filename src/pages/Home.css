@@ -634,15 +634,15 @@
   transform: scale(1);
 }
 
-/* Soft left-to-right readability gradient matching the design */
+/* Soft left-to-right readability gradient — clear background photos */
 .hero-bg-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(255, 255, 255, 0.88) 42%,
-      rgba(255, 255, 255, 0.28) 68%,
-      rgba(10, 18, 34, 0.25) 100%);
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.52) 38%,
+      rgba(255, 255, 255, 0.08) 62%,
+      rgba(10, 18, 34, 0.12) 100%);
   z-index: 1;
 }
 
@@ -862,11 +862,5 @@
 @media (max-width: 920px) {
   .hero-reels-stage {
     display: none;
-  }
-
-  .hero-bg-overlay {
-    background: linear-gradient(180deg,
-        rgba(255, 255, 255, 0.94) 0%,
-        rgba(255, 255, 255, 0.88) 100%);
   }
 }
