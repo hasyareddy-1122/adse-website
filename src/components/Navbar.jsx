@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { isLoggedIn, logout, getStoredUser } from "../lib/api.js";
 
-const PRIMARY_NAV_ITEMS = [
+const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
   { to: "/placements", label: "Placements" },
@@ -11,9 +11,8 @@ const PRIMARY_NAV_ITEMS = [
   { to: "/mentor-mentee", label: "Mentor-Mentee" },
   { to: "/newsletter", label: "Newsletter" },
   { to: "/service-learning", label: "Service Learning" },
+  { to: "/contact", label: "Contact Us" },
 ];
-
-const RIGHT_NAV_ITEM = { to: "/contact", label: "Contact Us" };
 
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
@@ -51,15 +50,81 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <div
-        className="navbar-inner"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          width: "100%",
-        }}>
-        <Link to="/" onClick={() => setMenuOpen(false)}>
+      <style>{`
+        .navbar-clean-inner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          max-width: 1440px;
+          margin: 0 auto;
+          padding: 0 24px;
+          gap: 16px;
+        }
+        .navbar-clean-menu {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          flex-wrap: nowrap;
+        }
+        .navbar-clean-menu a {
+          color: #ffffff !important;
+          font-size: 0.875rem;
+          font-weight: 500;
+          white-space: nowrap;
+          text-decoration: none;
+          padding: 6px 4px;
+          border-bottom: 2px solid transparent;
+          transition: opacity 0.2s ease, border-color 0.2s ease;
+        }
+        .navbar-clean-menu a:hover {
+          color: #ffffff !important;
+          opacity: 0.85;
+        }
+        .navbar-clean-menu a.active {
+          color: #ffffff !important;
+          border-bottom-color: #ffffff;
+        }
+        .navbar-admin-group {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-left: 6px;
+          flex-shrink: 0;
+        }
+        .navbar-admin-group a.account-link {
+          background: #0b3b75;
+          color: #ffffff !important;
+          padding: 6px 14px;
+          border-radius: 999px;
+          font-size: 0.84rem;
+          font-weight: 600;
+          border-bottom: none;
+        }
+        .navbar-admin-group a.account-logout {
+          color: #cbd5e1 !important;
+          font-size: 0.84rem;
+          padding: 6px 8px;
+          border-bottom: none;
+        }
+        .navbar-admin-group a.account-logout:hover {
+          color: #ffffff !important;
+        }
+        @media (max-width: 1120px) {
+          .navbar-clean-menu {
+            display: none !important;
+          }
+          .navbar-clean-inner .hamburger {
+            display: flex !important;
+          }
+        }
+      `}</style>
+
+      <div className="navbar-inner navbar-clean-inner">
+        <Link
+          to="/"
+          onClick={() => setMenuOpen(false)}
+          style={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
           <OptimizedImage
             src="https://cdn.builder.io/api/v1/image/assets/TEMP/c6cfcd55332049a9408582f69ed157d9eecf76f0?width=304"
             alt="CHRIST University Logo"
@@ -68,74 +133,36 @@ export default function Navbar() {
           />
         </Link>
 
-        <div
-          className="navbar-center"
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginLeft: "20px",
-          }}>
-          <div
-            className="navbar-links"
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}>
-            <nav
-              className="nav-menu"
-              aria-label="Primary navigation"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "18px",
-                flexWrap: "wrap",
-              }}>
-              {PRIMARY_NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={linkClass}
-                  end={item.to === "/"}>
-                  {item.label}
-                </NavLink>
-              ))}
-              {isAdminSession && (
-                <>
-                  <NavLink
-                    to="/dashboard"
-                    className={({ isActive }) =>
-                      `account-link${isActive ? " active" : ""}`
-                    }>
-                    Dashboard
-                  </NavLink>
-                  <a
-                    href="/"
-                    className="account-logout"
-                    onClick={handleLogoutClick}
-                    title={`Signed in as ${user.email}`}>
-                    Logout
-                  </a>
-                </>
-              )}
-            </nav>
+        <nav className="navbar-clean-menu" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={linkClass}
+              end={item.to === "/"}>
+              {item.label}
+            </NavLink>
+          ))}
 
-            {/* Contact Us shifted to the complete right */}
-            <div
-              className="nav-right-action"
-              style={{ marginLeft: "auto", paddingLeft: "16px" }}>
+          {isAdminSession && (
+            <div className="navbar-admin-group">
               <NavLink
-                to={RIGHT_NAV_ITEM.to}
-                className={linkClass}
-                style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                {RIGHT_NAV_ITEM.label}
+                to="/dashboard"
+                className={({ isActive }) =>
+                  `account-link${isActive ? " active" : ""}`
+                }>
+                Dashboard
               </NavLink>
+              <a
+                href="/"
+                className="account-logout"
+                onClick={handleLogoutClick}
+                title={`Signed in as ${user.email}`}>
+                Logout
+              </a>
             </div>
-          </div>
-        </div>
+          )}
+        </nav>
 
         <button
           type="button"
@@ -156,7 +183,7 @@ export default function Navbar() {
         id="mobile-nav-drawer"
         aria-label="Mobile navigation"
         className={`mobile-menu${menuOpen ? " open active" : ""}`}>
-        {[...PRIMARY_NAV_ITEMS, RIGHT_NAV_ITEM].map((item) => (
+        {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

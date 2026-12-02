@@ -342,7 +342,7 @@ export default function AboutUs() {
       <section className="dept-section">
         <ScrollReveal className="dept-content">
           <div className="dept-text">
-            <h1>Department of AI and Data Science Engineering</h1>
+            <h2>Department of AI and Data Science Engineering</h2>
             <p className="dept-established-callout">
               Inaugurated in 2025 as a dedicated hub for next-generation
               intelligence, the Department of AI and Data Science Engineering
@@ -394,7 +394,7 @@ export default function AboutUs() {
             <div
               className="card-header"
               style={{
-                backgroundImage: "url('/assets/college5.jpg')",
+                backgroundImage: "url('/assets/onlinedeg.jpg')",
               }}>
               <OptimizedImage
                 src="/assets/und-logo.webp"
@@ -402,6 +402,7 @@ export default function AboutUs() {
                 className="profile-img"
               />
             </div>
+
             <div className="card-body">
               <div>
                 <h3>Undergraduate</h3>

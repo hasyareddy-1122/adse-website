@@ -162,7 +162,6 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
   },
 ];
 
-// Placements & Career Outcomes removed; Infrastructure & Industry details merged into Research & Industry cards
 const DEFAULT_SCHOLARLY_SECTIONS = [
   {
     id: "sch-toppers",
@@ -371,14 +370,12 @@ export default function Home() {
 
         const payload = await res.json();
         const contentMap = payload?.content || {};
-
         if (!cancelled) {
           setSiteContent(contentMap);
           const activities = contentMap["department.activities"];
           if (Array.isArray(activities) && activities.length > 0) {
-            // Remove CAADS bootcamp entries
             const cleaned = activities.filter(
-              (a) => !/caads\s*bootcamp/i.test(a?.title || ""),
+              (a) => !/caads.*bootcamp/i.test(a?.title || ""),
             );
             setDepartmentActivities(cleaned);
           }
@@ -504,6 +501,10 @@ export default function Home() {
     });
   }
 
+  const visibleActivities = departmentActivities.filter(
+    (a) => !/caads.*bootcamp/i.test(a?.title || ""),
+  );
+
   return (
     <>
       <Navbar />
@@ -591,9 +592,12 @@ export default function Home() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: HERO_EASE }}>
-              <Link to="/about#programs" className="btn btn-filled">
-                Programmes Offered
-              </Link>
+              <button
+                type="button"
+                className="btn btn-filled"
+                onClick={() => scrollToSection("department-activities")}>
+                Events &amp; Activities
+              </button>
 
               <button
                 type="button"
@@ -919,14 +923,14 @@ export default function Home() {
 
       {/* Department Activities & Events */}
       <ScrollReveal>
-        <section className="department-section">
+        <section id="department-activities" className="department-section">
           <div className="department-activities">
             <h2>
               <span>Department</span> Activities
             </h2>
 
-            {departmentActivities.length > 0 ? (
-              departmentActivities.map((activity, index) => {
+            {visibleActivities.length > 0 ? (
+              visibleActivities.map((activity, index) => {
                 const hasRoute =
                   activity.link &&
                   activity.link !== "#" &&
@@ -1237,7 +1241,7 @@ export default function Home() {
         )}
       </section>
 
-      {/* Student & Alumni Testimonials (Moved from About Us to Home) */}
+      {/* Student & Alumni Testimonials */}
       <section id="testimonials">
         <div className="testimonials-container">
           <ScrollReveal>

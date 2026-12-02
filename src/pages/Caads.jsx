@@ -13,13 +13,24 @@ import "./Caads.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
+const DEFAULT_CAADS_EVENTS = [
+  {
+    id: "caads-bootcamp-1",
+    title: "CAADS Beginner Development Bootcamp",
+    date: "Department of AI & Data Science Engineering",
+    venue: "Bangalore Kengeri Campus",
+    description:
+      "Hands-on peer-led developer bootcamp introducing first- and second-year students to modern full-stack web development, Git workflows, Python foundations, and rapid prototyping.",
+  },
+];
+
 const DEFAULT_CAADS = {
   title: "CAADS",
   subtitle:
     "Christ Association of AIML & DS Students – where innovation meets collaboration.",
   rows: [
     {
-      text: "The C for AIML & Data Science (CAADS) at CHRIST (Deemed to be University) is a hub for innovation, research, and academic excellence in the fields of Artificial Intelligence and Data Science. It serves as a bridge between theory and practice, enabling students and faculty to work on cutting-edge projects, workshops, and industry collaborations.",
+      text: "The Centre for AIML & Data Science (CAADS) at CHRIST (Deemed to be University) is a hub for innovation, research, and academic excellence in the fields of Artificial Intelligence and Data Science. It serves as a bridge between theory and practice, enabling students and faculty to work on cutting-edge projects, workshops, and industry collaborations.",
       image: "/assets/caads1.jpg",
       alt: "CAADS Overview",
     },
@@ -47,6 +58,7 @@ function resolveMediaUrl(url) {
 export default function Caads() {
   const [data, setData] = useState(DEFAULT_CAADS);
   const [seminars, setSeminars] = useState([]);
+  const [caadsEvents, setCaadsEvents] = useState(DEFAULT_CAADS_EVENTS);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,6 +88,11 @@ export default function Caads() {
 
         if (Array.isArray(content["seminars.items"])) {
           setSeminars(content["seminars.items"]);
+        }
+
+        const groupedActivities = content["department.activityItems"]?.caads;
+        if (Array.isArray(groupedActivities) && groupedActivities.length > 0) {
+          setCaadsEvents(groupedActivities);
         }
       } catch (err) {
         console.error("Failed to load CAADS dynamic content:", err);
@@ -130,6 +147,50 @@ export default function Caads() {
             )}
           </ScrollReveal>
         ))}
+
+        {/* Events by CAADS (includes CAADS Beginner Development Bootcamp) */}
+        <section style={{ marginTop: "48px" }}>
+          <ScrollReveal>
+            <h2>
+              Events by <span>{data.title}</span>
+            </h2>
+          </ScrollReveal>
+          <StaggerGrid className="events-list" stagger={0.06}>
+            {caadsEvents.map((ev, idx) => (
+              <StaggerItem key={ev.id ?? idx}>
+                <article className="event">
+                  <div className="event-details">
+                    {ev.image && (
+                      <OptimizedImage
+                        src={resolveMediaUrl(ev.image)}
+                        alt={ev.title || "CAADS Event"}
+                        style={{
+                          width: "100%",
+                          maxHeight: "240px",
+                          objectFit: "cover",
+                          borderRadius: "8px",
+                          marginBottom: "12px",
+                        }}
+                      />
+                    )}
+                    <h3>{ev.title}</h3>
+                    {ev.date && (
+                      <p>
+                        <strong>Schedule:</strong> {ev.date}
+                      </p>
+                    )}
+                    {ev.venue && (
+                      <p>
+                        <strong>Venue:</strong> {ev.venue}
+                      </p>
+                    )}
+                    {ev.description && <p>{ev.description}</p>}
+                  </div>
+                </article>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </section>
 
         {seminars.length > 0 && (
           <section style={{ marginTop: "40px" }}>
