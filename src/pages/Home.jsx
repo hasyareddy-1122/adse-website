@@ -14,7 +14,6 @@ import "./Home.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-// Add these defaults right below HERO_EASE in src/pages/Home.jsx:
 const DEFAULT_HERO_BACKGROUNDS = [
   { id: "bg-1", image: "/assets/sohini.jpg", alt: "AI and Data Science Lab" },
   {
@@ -82,7 +81,7 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
     title: "Department Activities & CAADS",
     link: "/caads",
     description:
-      "Student association initiatives, developer bootcamps, and departmental engagements.",
+      "Student association initiatives, technical workshops, and departmental engagements.",
   },
   {
     id: "act-2",
@@ -124,7 +123,7 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
     title: "Student Development Programme",
     modalKey: "student-dev",
     description:
-      "Skill-building bootcamps, hackathon mentoring, and career readiness workshops for undergraduate and postgraduate students.",
+      "Skill-building clinics, hackathon mentoring, and career readiness workshops for undergraduate and postgraduate students.",
   },
   {
     id: "act-8",
@@ -163,73 +162,83 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
   },
 ];
 
+// Placements & Career Outcomes removed; Infrastructure & Industry details merged into Research & Industry cards
 const DEFAULT_SCHOLARLY_SECTIONS = [
   {
     id: "sch-toppers",
+    slug: "toppers",
     title: "Department Toppers",
     tag: "Academic Excellence",
     summary:
       "Merit list of top-performing students across BTech AIML, BTech CSE (Data Science), BTech CSE (AIML), and MTech Data Science.",
     contentKey: "department.toppers",
-    emptyNotice:
-      "Semester and batch-wise Department Toppers list will be updated here shortly.",
-  },
-  {
-    id: "sch-placements",
-    title: "Placements & Career Outcomes",
-    tag: "Industry Careers",
-    summary:
-      "Campus recruitment highlights, graduate engineer placements (including Siemens Healthineers), resume workshops, and interview prep.",
-    contentKey: "department.placements",
-    emptyNotice:
-      "Detailed batch placement statistics and recruiter highlights will be updated here shortly.",
   },
   {
     id: "sch-research",
+    slug: "research",
     title: "Research Facilities & Labs",
-    tag: "Infrastructure",
+    tag: "Infrastructure & GPU Labs",
     summary:
-      "High-performance GPU computing laboratories with AWS, Azure, and Google Cloud access, plus active research in Explainable & Generative AI.",
+      "High-performance GPU computing laboratories equipped with AWS, Azure, and Google Cloud access, Python, TensorFlow, PyTorch, R, and Spark, powering active research in Explainable AI, Generative Models, and Ethical AI.",
     contentKey: "department.research",
-    emptyNotice:
-      "GPU lab specifications and ongoing funded research project details will be updated here shortly.",
   },
   {
     id: "sch-patents",
+    slug: "patents",
     title: "Patents & Publications",
     tag: "Innovation",
     summary:
       "Scopus-indexed journal publications (including 100+ publications milestone) and intellectual property filed by ADSE researchers.",
     contentKey: "department.patents",
-    emptyNotice:
-      "Complete patent registry and annual publication index will be updated here shortly.",
   },
   {
     id: "sch-industry",
+    slug: "industry",
     title: "Industry Collaboration",
-    tag: "Certifications",
+    tag: "Global Certifications",
     summary:
-      "Academia-industry partnerships with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy offering specialized AIML & DS certifications.",
+      "Intense academia-industry interface and partnerships with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy offering specialized AIML & Data Science certifications.",
     contentKey: "department.industry",
-    emptyNotice:
-      "Partner certification schedules and collaborative lab details will be updated here shortly.",
   },
   {
     id: "sch-pedagogy",
+    slug: "pedagogy",
     title: "Best Practices & Methods of Teaching",
     tag: "Pedagogy",
     summary:
       "Project-based learning, hackathons, ethical AI case studies, and experiential learning methodologies.",
     contentKey: "department.pedagogy",
-    emptyNotice:
-      "Departmental teaching-learning frameworks and best practice reports will be updated here shortly.",
+  },
+];
+
+const ALUMNI_TESTIMONIALS = [
+  {
+    name: "Mishbah Pinto Chandy",
+    programme: "B.Tech CSE (Data Science) · Class of 2025",
+    placement: "Placed at Siemens Healthineers (Graduate Engineer Trainee)",
+    quote:
+      "My journey at Christ University has been one of growth, ambition, and aspiration. The years spent here shaped not only my academic foundation but also my perspective on pursuing excellence. Securing an opportunity with Siemens Healthineers marks the beginning of a meaningful chapter contributing to global healthcare breakthroughs.",
+  },
+  {
+    name: "Aldona Rose Maria",
+    programme: "B.Tech CSE (Artificial Intelligence & Machine Learning)",
+    placement: "Department of AI and Data Science Engineering Alumni",
+    quote:
+      "Hands-on GPU labs, industry-aligned coursework, and continuous mentorship from faculty prepared me to tackle real-world AI and machine learning challenges with confidence.",
+  },
+  {
+    name: "Sania Elizabath Manoj",
+    programme: "B.Tech CSE (Data Science)",
+    placement: "Department of AI and Data Science Engineering Alumni",
+    quote:
+      "Project-based learning, hackathons, and research opportunities at Kengeri Campus provided a strong launchpad for my career in data science and analytics.",
   },
 ];
 
 const ACTIVITY_MODAL_FALLBACKS = {
   "student-dev": {
     title: "Student Development Programme (SDP)",
-    body: "The Department conducts hands-on workshops, coding bootcamps, hackathon preparation clinics, and technical certification drives in Python, TensorFlow, PyTorch, R, and Spark to keep students aligned with evolving industry standards.",
+    body: "The Department conducts hands-on workshops, coding clinics, hackathon preparation drives, and technical certification sessions in Python, TensorFlow, PyTorch, R, and Spark to keep students aligned with evolving industry standards.",
     note: "Upcoming SDP schedules and participant rosters will be published here.",
   },
   mou: {
@@ -257,7 +266,6 @@ const ACTIVITY_MODAL_FALLBACKS = {
 export default function Home() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [hodOpen, setHodOpen] = useState(false);
-  const [programOpen, setProgramOpen] = useState(null);
   const [activeInfoModal, setActiveInfoModal] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
@@ -368,7 +376,11 @@ export default function Home() {
           setSiteContent(contentMap);
           const activities = contentMap["department.activities"];
           if (Array.isArray(activities) && activities.length > 0) {
-            setDepartmentActivities(activities);
+            // Remove CAADS bootcamp entries
+            const cleaned = activities.filter(
+              (a) => !/caads\s*bootcamp/i.test(a?.title || ""),
+            );
+            setDepartmentActivities(cleaned);
           }
         }
       } catch (err) {
@@ -462,7 +474,6 @@ export default function Home() {
       if (e.target.classList.contains("modal")) {
         setAboutOpen(false);
         setHodOpen(false);
-        setProgramOpen(null);
         setActiveInfoModal(null);
         setSelectedEvent(null);
       }
@@ -493,26 +504,12 @@ export default function Home() {
     });
   }
 
-  function openScholarlyModal(section) {
-    const rawSaved = siteContent?.[section.contentKey];
-    const savedItems = Array.isArray(rawSaved) ? rawSaved : null;
-    const savedText = typeof rawSaved === "string" ? rawSaved : null;
-
-    setActiveInfoModal({
-      title: section.title,
-      body: savedText || section.summary,
-      note: savedItems && savedItems.length > 0 ? null : section.emptyNotice,
-      items: savedItems,
-    });
-  }
-
   return (
     <>
       <Navbar />
 
       {/* Hero with Auto-Scrolling Background, Dual Camera Reels & Bottom Ticker */}
       <section className="hero-section">
-        {/* 1. Scrolling / Crossfading Background Images */}
         <div className="hero-bg-slideshow" aria-hidden="true">
           {heroBackgrounds.map((bg, idx) => {
             const imgUrl = typeof bg === "string" ? bg : bg.image;
@@ -527,7 +524,7 @@ export default function Home() {
           <div className="hero-bg-overlay" />
         </div>
 
-        {/* 2. Dual Tilted Camera Reels on the Right */}
+        {/* Dual Tilted Camera Reels on the Right */}
         <div className="hero-reels-stage" aria-hidden="true">
           <div className="film-reel film-reel--left">
             <div className="film-reel-track">
@@ -594,12 +591,9 @@ export default function Home() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: HERO_EASE }}>
-              <button
-                type="button"
-                className="btn btn-filled"
-                onClick={() => scrollToSection("programs")}>
+              <Link to="/about#programs" className="btn btn-filled">
                 Programmes Offered
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -618,7 +612,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 3. Bottom Scrolling Ticker Bar */}
+        {/* Bottom Scrolling Ticker Bar */}
         <div className="hero-ticker" aria-label="Department Highlights">
           <div className="hero-ticker-track">
             {[0, 1].map((dupIdx) => (
@@ -943,10 +937,9 @@ export default function Home() {
                     <Link
                       key={activity.id ?? index}
                       to={activity.link}
-                      className="activity-card"
-                      style={{ color: "#000" }}>
+                      className="activity-card">
                       {activity.title}
-                      <span style={{ color: "#000" }}>→</span>
+                      <span>→</span>
                     </Link>
                   );
                 }
@@ -956,17 +949,9 @@ export default function Home() {
                     key={activity.id ?? index}
                     type="button"
                     className="activity-card"
-                    onClick={() => openActivityModal(activity)}
-                    style={{
-                      width: "100%",
-                      textAlign: "left",
-                      color: "#000",
-                      background: "#fff",
-                      cursor: "pointer",
-                      font: "inherit",
-                    }}>
+                    onClick={() => openActivityModal(activity)}>
                     {activity.title}
-                    <span style={{ color: "#000" }}>→</span>
+                    <span>→</span>
                   </button>
                 );
               })
@@ -1072,7 +1057,7 @@ export default function Home() {
         </section>
       </ScrollReveal>
 
-      {/* Scholarly Engagements, Department Toppers & Records */}
+      {/* Scholarly & Cultural Engagements (Cards redirecting to dedicated pages) */}
       <section
         id="scholarly-engagements"
         style={{
@@ -1113,38 +1098,20 @@ export default function Home() {
                 maxWidth: "740px",
                 margin: "0 auto 42px",
               }}>
-              Explore academic toppers, placement milestones, GPU research
-              facilities, Scopus-indexed publications, patents, and industry
-              collaborations.
+              Explore academic toppers, GPU computing &amp; cloud research
+              facilities, Scopus-indexed publications, patents, global industry
+              collaborations, and teaching methodologies.
             </p>
           </ScrollReveal>
 
-          <StaggerGrid
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
-              gap: "22px",
-            }}
-            stagger={0.06}>
+          <StaggerGrid className="scholarly-grid" stagger={0.06}>
             {DEFAULT_SCHOLARLY_SECTIONS.map((sec) => {
               const savedEntries = Array.isArray(siteContent?.[sec.contentKey])
                 ? siteContent[sec.contentKey]
                 : [];
 
               return (
-                <StaggerItem
-                  key={sec.id}
-                  style={{
-                    background: "#ffffff",
-                    borderRadius: "18px",
-                    padding: "26px",
-                    border: "1px solid rgba(15, 23, 42, 0.08)",
-                    boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: "16px",
-                  }}>
+                <StaggerItem key={sec.id} className="scholarly-card">
                   <div>
                     <div
                       style={{
@@ -1158,7 +1125,7 @@ export default function Home() {
                         style={{
                           fontSize: "0.75rem",
                           fontWeight: 600,
-                          padding: "3px 11px",
+                          padding: "4px 12px",
                           borderRadius: "999px",
                           background: "#002147",
                           color: "#fff",
@@ -1174,26 +1141,34 @@ export default function Home() {
                         }}>
                         {savedEntries.length > 0
                           ? `${savedEntries.length} Records`
-                          : "Records Pending"}
+                          : "View Highlights"}
                       </span>
                     </div>
 
                     <h3 style={{ fontSize: "1.25rem", marginBottom: "8px" }}>
                       {sec.title}
                     </h3>
-                    <p style={{ color: "#475569", fontSize: "0.94rem" }}>
+                    <p
+                      style={{
+                        color: "#475569",
+                        fontSize: "0.94rem",
+                        lineHeight: 1.6,
+                      }}>
                       {sec.summary}
                     </p>
                   </div>
 
                   <div>
-                    <button
-                      type="button"
+                    <Link
+                      to={`/scholarly/${sec.slug}`}
                       className="btn btn-outline"
-                      onClick={() => openScholarlyModal(sec)}
-                      style={{ padding: "8px 18px", fontSize: "0.86rem" }}>
+                      style={{
+                        display: "inline-block",
+                        padding: "8px 18px",
+                        fontSize: "0.86rem",
+                      }}>
                       View Details
-                    </button>
+                    </Link>
                   </div>
                 </StaggerItem>
               );
@@ -1262,178 +1237,89 @@ export default function Home() {
         )}
       </section>
 
-      {/* Features */}
-      <section id="features" className="features-section">
-        <div className="features-container">
-          <ScrollReveal className="features-header">
-            <span className="features-label">Department Highlights</span>
-            <h2>INFRASTRUCTURE, RESEARCH &amp; INDUSTRY COLLABORATION</h2>
-            <p>
-              High-performance GPU computing labs, cloud access (AWS, Azure,
-              Google Cloud), active research in Explainable &amp; Generative AI,
-              and industry certifications with CISCO, Red Hat, MongoDB, Festo,
-              and Oracle Academy.
+      {/* Student & Alumni Testimonials (Moved from About Us to Home) */}
+      <section id="testimonials">
+        <div className="testimonials-container">
+          <ScrollReveal>
+            <span
+              style={{
+                display: "block",
+                textAlign: "center",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#fbbf24",
+                marginBottom: "8px",
+              }}>
+              Alumni Voices
+            </span>
+            <h2
+              style={{
+                fontSize: "2.25rem",
+                color: "#ffffff",
+                marginBottom: "10px",
+                textAlign: "center",
+              }}>
+              Student &amp; Alumni Testimonials
+            </h2>
+            <p
+              style={{
+                textAlign: "center",
+                color: "#cbd5e1",
+                maxWidth: "700px",
+                margin: "0 auto 40px",
+              }}>
+              Voices from our graduates leading innovation in global technology
+              and healthcare organizations.
             </p>
           </ScrollReveal>
-          <StaggerGrid className="features-cards" stagger={0.09}>
-            <StaggerItem className="feature-card">
-              <OptimizedImage
-                src="/assets/GPU-Labs.png"
-                alt="High-Performance GPU Labs & Cloud Platforms"
-              />
-              <h3>GPU Computing Labs &amp; Cloud Ecosystem</h3>
-              <p>
-                High-performance computing laboratories equipped with GPUs and
-                access to AWS, Azure, Google Cloud, Python, TensorFlow, PyTorch,
-                R, and Spark.
-              </p>
-            </StaggerItem>
-            <StaggerItem className="feature-card">
-              <OptimizedImage
-                src="/assets/Table-discussion.png"
-                alt="Industry Certifications & Collaborations"
-              />
-              <h3>Industry Interface &amp; Global Certifications</h3>
-              <p>
-                Intense academia-industry collaboration with CISCO, Red Hat,
-                MongoDB, Festo, and Oracle Academy offering AIML and Data
-                Science certifications.
-              </p>
-            </StaggerItem>
-            <StaggerItem className="feature-card">
-              <OptimizedImage
-                src="/assets/denery-banner1.jpg"
-                alt="Research & Placement Excellence"
-              />
-              <h3>Explainable AI Research &amp; Placements</h3>
-              <p>
-                Scopus-indexed faculty-student research in Explainable AI,
-                Generative Models, and Ethical AI backed by strong placements
-                and career mentorship.
-              </p>
-            </StaggerItem>
+
+          <StaggerGrid className="testimonials-grid" stagger={0.08}>
+            {ALUMNI_TESTIMONIALS.map((t) => (
+              <StaggerItem key={t.name} className="testimonial-card">
+                <p
+                  style={{
+                    color: "#334155",
+                    fontSize: "0.95rem",
+                    fontStyle: "italic",
+                    lineHeight: 1.65,
+                    marginBottom: "20px",
+                  }}>
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <div
+                  style={{
+                    borderTop: "1px solid rgba(15, 23, 42, 0.08)",
+                    paddingTop: "14px",
+                  }}>
+                  <strong style={{ display: "block", fontSize: "1.06rem" }}>
+                    {t.name}
+                  </strong>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "0.85rem",
+                      color: "#0077cc",
+                      fontWeight: 600,
+                      marginTop: "3px",
+                    }}>
+                    {t.programme}
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      fontSize: "0.82rem",
+                      color: "#64748b",
+                      marginTop: "2px",
+                    }}>
+                    {t.placement}
+                  </span>
+                </div>
+              </StaggerItem>
+            ))}
           </StaggerGrid>
         </div>
-      </section>
-
-      {/* Programs */}
-      <section id="programs">
-        <StaggerGrid className="programs-grid" stagger={0.08}>
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/college5.jpg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-              }}>
-              <div
-                className="card-header"
-                style={{
-                  backgroundImage: "url('/assets/onlinedeg.jpg')",
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  backgroundRepeat: "no-repeat",
-                }}></div>
-              <OptimizedImage
-                src="/assets/und-logo.webp"
-                alt="Undergraduate Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <h3>Undergraduate</h3>
-              <p>
-                Comprehensive 4-year BTech programmes in AI &amp; ML and CSE
-                specialisations in Data Science &amp; AIML (with Lateral Entry
-                options) at Bangalore Kengeri Campus.
-              </p>
-              <button onClick={() => setProgramOpen("undergraduate")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/postgrad.jpg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-              }}>
-              <OptimizedImage
-                src="/assets/pg-logo.jpg"
-                alt="Postgraduate Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <h3>Postgraduate</h3>
-              <p>
-                2-year MTech in Data Science focused on advanced theoretical
-                foundations, big data analytics, research, and specialization.
-              </p>
-              <button onClick={() => setProgramOpen("postgraduate")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/phd.jpg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-              }}>
-              <OptimizedImage
-                src="/assets/images.png"
-                alt="PhD Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <h3>PhD</h3>
-              <p>
-                Doctoral research in Explainable AI, Generative Models, Computer
-                Vision, NLP, and Ethical Data Science.
-              </p>
-              <button onClick={() => setProgramOpen("phd")}>More Info</button>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/onlinedeg.jpg')",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-              }}>
-              <OptimizedImage
-                src="/assets/ondeg-logo.jpg"
-                alt="Industry Certifications Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <h3>Certifications &amp; Exchange</h3>
-              <p>
-                Industry certifications (CISCO, Red Hat, MongoDB, Oracle
-                Academy), Honors/Minors, and international university exchange.
-              </p>
-              <button onClick={() => setProgramOpen("online")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-        </StaggerGrid>
       </section>
 
       {/* Event Details Modal */}
@@ -1483,7 +1369,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Activity / Toppers / Scholarly Detail Modal */}
+      {/* Activity Detail Modal */}
       {activeInfoModal && (
         <div
           className="modal open"
@@ -1501,30 +1387,6 @@ export default function Home() {
             <h2>{activeInfoModal.title}</h2>
             <p>{activeInfoModal.body}</p>
 
-            {Array.isArray(activeInfoModal.items) &&
-              activeInfoModal.items.length > 0 && (
-                <ul style={{ marginTop: "14px", paddingLeft: "20px" }}>
-                  {activeInfoModal.items.map((entry, i) => (
-                    <li key={entry.id ?? i} style={{ marginBottom: "8px" }}>
-                      {typeof entry === "string" ? (
-                        entry
-                      ) : (
-                        <>
-                          <strong>{entry.name || entry.title}</strong>
-                          {entry.programme || entry.subtitle
-                            ? ` — ${entry.programme || entry.subtitle}`
-                            : ""}
-                          {entry.batch || entry.year
-                            ? ` (${entry.batch || entry.year})`
-                            : ""}
-                          {entry.description ? `: ${entry.description}` : ""}
-                        </>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
             {activeInfoModal.note && (
               <p
                 style={{
@@ -1537,165 +1399,6 @@ export default function Home() {
                 }}>
                 {activeInfoModal.note}
               </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Programme Information Modals */}
-      {programOpen && (
-        <div
-          className="modal open"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setProgramOpen(null);
-            }
-          }}>
-          <div className="modal-content program-modal">
-            <button className="close-btn" onClick={() => setProgramOpen(null)}>
-              &times;
-            </button>
-
-            {programOpen === "undergraduate" && (
-              <>
-                <h2>Undergraduate Programmes (Bangalore Kengeri Campus)</h2>
-                <p>
-                  Comprehensive 4-year (8-semester) undergraduate engineering
-                  programmes building strong theoretical foundations and
-                  hands-on industry expertise.
-                </p>
-
-                <h3>
-                  1. BTech in Artificial Intelligence and Machine Learning
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Focus Areas:</strong> Intelligent systems, neural
-                    networks, deep learning, natural language processing,
-                    computer vision, supervised/unsupervised learning, and
-                    real-world AI application design.
-                  </li>
-                  <li>
-                    <strong>Selection Process:</strong> Entrance Test (ET – 90
-                    mins), Skill Assessment (SA), Micro Presentation (MP), and
-                    Personal Interview (PI).
-                  </li>
-                </ul>
-
-                <h3>
-                  2. BTech in Computer Science and Engineering (Artificial
-                  Intelligence and Machine Learning)
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
-                    Entry (for 3-year Diploma holders).
-                  </li>
-                  <li>
-                    <strong>Core Pillars:</strong> Artificial Intelligence,
-                    Machine Learning, Computer Science fundamentals
-                    (programming, algorithms, databases, OS, software
-                    engineering), and Data Science.
-                  </li>
-                  <li>
-                    <strong>Career Outcomes:</strong> Machine Learning Engineer,
-                    AI Solutions Developer, Deep Learning Engineer, Predictive
-                    Analytics Specialist.
-                  </li>
-                </ul>
-
-                <h3>
-                  3. BTech in Computer Science and Engineering (Data Science)
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
-                    Entry (for 3-year Diploma holders).
-                  </li>
-                  <li>
-                    <strong>Core Pillars:</strong> Data Science, Artificial
-                    Intelligence, Big Data Analytics (distributed systems, cloud
-                    platforms), and Computer Science fundamentals.
-                  </li>
-                  <li>
-                    <strong>Career Outcomes:</strong> Data Analyst, Business
-                    Intelligence (BI) Analyst, Big Data Engineer, Data Pipeline
-                    Engineer, Cloud Data Engineer, Data Architect.
-                  </li>
-                </ul>
-              </>
-            )}
-
-            {programOpen === "postgraduate" && (
-              <>
-                <h2>Postgraduate Programme (Bangalore Kengeri Campus)</h2>
-                <p>
-                  Postgraduate studies focused on advanced knowledge,
-                  research-driven specialization, and industry leadership in
-                  Data Science.
-                </p>
-                <h3>MTech in Data Science (2 Years)</h3>
-                <ul>
-                  <li>
-                    <strong>Focus Areas:</strong> Advanced data analytics,
-                    machine learning, deep learning, big data engineering,
-                    intelligent systems, and applied research projects.
-                  </li>
-                  <li>
-                    <strong>Eligibility:</strong> BTech / BE / MSc in a relevant
-                    discipline with a minimum of 55% aggregate marks from a
-                    recognized university.
-                  </li>
-                </ul>
-              </>
-            )}
-
-            {programOpen === "phd" && (
-              <>
-                <h2>Doctoral Research &amp; Scholarly Engagements</h2>
-                <p>
-                  The department fosters a dynamic research environment with
-                  active faculty-student publications in Scopus-indexed journals
-                  and international conferences.
-                </p>
-                <h3>Key Research Domains</h3>
-                <ul>
-                  <li>Explainable AI (XAI) and Ethical AI</li>
-                  <li>Generative Models and Deep Learning</li>
-                  <li>Natural Language Processing and Computer Vision</li>
-                  <li>Big Data Analytics and Intelligent Systems</li>
-                </ul>
-              </>
-            )}
-
-            {programOpen === "online" && (
-              <>
-                <h2>
-                  Industry Certifications, Honors &amp; Experiential Learning
-                </h2>
-                <p>
-                  Students complement their core degree with industry-recognized
-                  certifications, interdisciplinary minors, and global exposure.
-                </p>
-                <h3>Key Opportunities</h3>
-                <ul>
-                  <li>
-                    <strong>Industry Certifications:</strong> CISCO, Red Hat,
-                    MongoDB, Festo, and Oracle Academy certifications in AIML
-                    and Data Science.
-                  </li>
-                  <li>
-                    <strong>Experiential Learning:</strong> Mandatory
-                    internships, real-time industry projects, hackathons, and
-                    Service Learning initiatives.
-                  </li>
-                  <li>
-                    <strong>Global &amp; Interdisciplinary Exposure:</strong>{" "}
-                    Honors/Minors programmes and international university
-                    exchange opportunities.
-                  </li>
-                </ul>
-              </>
             )}
           </div>
         </div>

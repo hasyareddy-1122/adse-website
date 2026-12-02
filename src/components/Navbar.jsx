@@ -3,13 +3,17 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { isLoggedIn, logout, getStoredUser } from "../lib/api.js";
 
-const NAV_ITEMS = [
+const PRIMARY_NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
-  { to: "/contact", label: "Contact Us" },
+  { to: "/placements", label: "Placements" },
+  { to: "/caads", label: "CAADS" },
+  { to: "/mentor-mentee", label: "Mentor-Mentee" },
   { to: "/newsletter", label: "Newsletter" },
   { to: "/service-learning", label: "Service Learning" },
 ];
+
+const RIGHT_NAV_ITEM = { to: "/contact", label: "Contact Us" };
 
 const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
 
@@ -47,7 +51,14 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <div className="navbar-inner">
+      <div
+        className="navbar-inner"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "100%",
+        }}>
         <Link to="/" onClick={() => setMenuOpen(false)}>
           <OptimizedImage
             src="https://cdn.builder.io/api/v1/image/assets/TEMP/c6cfcd55332049a9408582f69ed157d9eecf76f0?width=304"
@@ -57,10 +68,33 @@ export default function Navbar() {
           />
         </Link>
 
-        <div className="navbar-center">
-          <div className="navbar-links">
-            <nav className="nav-menu" aria-label="Primary navigation">
-              {NAV_ITEMS.map((item) => (
+        <div
+          className="navbar-center"
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginLeft: "20px",
+          }}>
+          <div
+            className="navbar-links"
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}>
+            <nav
+              className="nav-menu"
+              aria-label="Primary navigation"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "18px",
+                flexWrap: "wrap",
+              }}>
+              {PRIMARY_NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -88,6 +122,18 @@ export default function Navbar() {
                 </>
               )}
             </nav>
+
+            {/* Contact Us shifted to the complete right */}
+            <div
+              className="nav-right-action"
+              style={{ marginLeft: "auto", paddingLeft: "16px" }}>
+              <NavLink
+                to={RIGHT_NAV_ITEM.to}
+                className={linkClass}
+                style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                {RIGHT_NAV_ITEM.label}
+              </NavLink>
+            </div>
           </div>
         </div>
 
@@ -110,7 +156,7 @@ export default function Navbar() {
         id="mobile-nav-drawer"
         aria-label="Mobile navigation"
         className={`mobile-menu${menuOpen ? " open active" : ""}`}>
-        {NAV_ITEMS.map((item) => (
+        {[...PRIMARY_NAV_ITEMS, RIGHT_NAV_ITEM].map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

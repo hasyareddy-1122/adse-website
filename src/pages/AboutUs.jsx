@@ -1,5 +1,6 @@
 import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -110,31 +111,8 @@ const FACULTY_ACHIEVEMENTS = [
   },
 ];
 
-const ALUMNI_TESTIMONIALS = [
-  {
-    name: "Mishbah Pinto Chandy",
-    programme: "B.Tech CSE (Data Science) · Class of 2025",
-    placement: "Placed at Siemens Healthineers (Graduate Engineer Trainee)",
-    quote:
-      "My journey at Christ University has been one of growth, ambition, and aspiration. The years spent here shaped not only my academic foundation but also my perspective on pursuing excellence. Securing an opportunity with Siemens Healthineers marks the beginning of a meaningful chapter contributing to global healthcare breakthroughs.",
-  },
-  {
-    name: "Aldona Rose Maria",
-    programme: "B.Tech CSE (Artificial Intelligence & Machine Learning)",
-    placement: "Department of AI and Data Science Engineering Alumni",
-    quote:
-      "Hands-on GPU labs, industry-aligned coursework, and continuous mentorship from faculty prepared me to tackle real-world AI and machine learning challenges with confidence.",
-  },
-  {
-    name: "Sania Elizabath Manoj",
-    programme: "B.Tech CSE (Data Science)",
-    placement: "Department of AI and Data Science Engineering Alumni",
-    quote:
-      "Project-based learning, hackathons, and research opportunities at Kengeri Campus provided a strong launchpad for my career in data science and analytics.",
-  },
-];
-
 export default function AboutUs() {
+  const { hash } = useLocation();
   const sectionRef = useRef(null);
   const lineRef = useRef(null);
   const itemsRef = useRef([]);
@@ -149,6 +127,18 @@ export default function AboutUs() {
   const [activeStep, setActiveStep] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
   const [deanModalOpen, setDeanModalOpen] = useState(false);
+  const [programOpen, setProgramOpen] = useState(null);
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.replace("#", ""));
+      if (target) {
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 150);
+      }
+    }
+  }, [hash]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -246,7 +236,7 @@ export default function AboutUs() {
     <>
       <Navbar />
 
-      {/* About Hero */}
+      {/* About Hero (Full Color Photos) */}
       <section className="about-section">
         <OptimizedImage
           className="about-img top-left"
@@ -353,6 +343,12 @@ export default function AboutUs() {
         <ScrollReveal className="dept-content">
           <div className="dept-text">
             <h1>Department of AI and Data Science Engineering</h1>
+            <p className="dept-established-callout">
+              Inaugurated in 2025 as a dedicated hub for next-generation
+              intelligence, the Department of AI and Data Science Engineering
+              carries forward CHRIST&apos;s timeless legacy of excellence into
+              the frontier of intelligent systems.
+            </p>
             <p>
               Located at the Bangalore Kengeri Campus under the School of
               Engineering and Technology, the Department offers BTech in
@@ -373,6 +369,107 @@ export default function AboutUs() {
             <OptimizedImage src={departmentImg} alt="Department Photo" />
           </div>
         </ScrollReveal>
+      </section>
+
+      {/* Programmes Offered (Moved from Home, PhD Removed) */}
+      <section id="programs">
+        <div
+          style={{
+            textAlign: "center",
+            color: "#ffffff",
+            maxWidth: "740px",
+            marginBottom: "40px",
+          }}>
+          <h2 style={{ fontSize: "2.35rem", marginBottom: "10px" }}>
+            Programmes Offered
+          </h2>
+          <p style={{ color: "#e2e8f0", fontSize: "1rem" }}>
+            Industry-aligned undergraduate, postgraduate, and certification
+            tracks at Bangalore Kengeri Campus.
+          </p>
+        </div>
+
+        <StaggerGrid className="programs-grid" stagger={0.08}>
+          <StaggerItem className="card">
+            <div
+              className="card-header"
+              style={{
+                backgroundImage: "url('/assets/college5.jpg')",
+              }}>
+              <OptimizedImage
+                src="/assets/und-logo.webp"
+                alt="Undergraduate Logo"
+                className="profile-img"
+              />
+            </div>
+            <div className="card-body">
+              <div>
+                <h3>Undergraduate</h3>
+                <p>
+                  Comprehensive 4-year BTech programmes in AI &amp; ML and CSE
+                  specialisations in Data Science &amp; AIML (with Lateral Entry
+                  options) at Bangalore Kengeri Campus.
+                </p>
+              </div>
+              <button onClick={() => setProgramOpen("undergraduate")}>
+                More Info
+              </button>
+            </div>
+          </StaggerItem>
+
+          <StaggerItem className="card">
+            <div
+              className="card-header"
+              style={{
+                backgroundImage: "url('/assets/postgrad.jpg')",
+              }}>
+              <OptimizedImage
+                src="/assets/pg-logo.jpg"
+                alt="Postgraduate Logo"
+                className="profile-img"
+              />
+            </div>
+            <div className="card-body">
+              <div>
+                <h3>Postgraduate</h3>
+                <p>
+                  2-year MTech in Data Science focused on advanced theoretical
+                  foundations, big data analytics, research, and specialization.
+                </p>
+              </div>
+              <button onClick={() => setProgramOpen("postgraduate")}>
+                More Info
+              </button>
+            </div>
+          </StaggerItem>
+
+          <StaggerItem className="card">
+            <div
+              className="card-header"
+              style={{
+                backgroundImage: "url('/assets/onlinedeg.jpg')",
+              }}>
+              <OptimizedImage
+                src="/assets/ondeg-logo.jpg"
+                alt="Industry Certifications Logo"
+                className="profile-img"
+              />
+            </div>
+            <div className="card-body">
+              <div>
+                <h3>Certifications &amp; Exchange</h3>
+                <p>
+                  Industry certifications (CISCO, Red Hat, MongoDB, Oracle
+                  Academy), Honors/Minors, and international university
+                  exchange.
+                </p>
+              </div>
+              <button onClick={() => setProgramOpen("online")}>
+                More Info
+              </button>
+            </div>
+          </StaggerItem>
+        </StaggerGrid>
       </section>
 
       {/* Scholarly Engagements & Faculty Achievements */}
@@ -442,84 +539,6 @@ export default function AboutUs() {
               </StaggerItem>
             ))}
           </StaggerGrid>
-
-          {/* Student & Alumni Testimonials */}
-          <ScrollReveal>
-            <h2
-              style={{
-                fontSize: "2.1rem",
-                margin: "64px 0 10px",
-                textAlign: "center",
-              }}>
-              Student &amp; Alumni Testimonials
-            </h2>
-            <p
-              style={{
-                textAlign: "center",
-                color: "#5a6577",
-                maxWidth: "700px",
-                margin: "0 auto 36px",
-              }}>
-              Voices from our graduates leading innovation in global technology
-              and healthcare organizations.
-            </p>
-          </ScrollReveal>
-
-          <StaggerGrid
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: "24px",
-            }}>
-            {ALUMNI_TESTIMONIALS.map((t) => (
-              <StaggerItem
-                key={t.name}
-                style={{
-                  background: "#fff",
-                  padding: "28px",
-                  borderRadius: "18px",
-                  border: "1px solid rgba(15, 23, 42, 0.08)",
-                  boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}>
-                <p
-                  style={{
-                    color: "#334155",
-                    fontSize: "0.95rem",
-                    fontStyle: "italic",
-                    marginBottom: "18px",
-                  }}>
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div>
-                  <strong style={{ display: "block", fontSize: "1.05rem" }}>
-                    {t.name}
-                  </strong>
-                  <span
-                    style={{
-                      display: "block",
-                      fontSize: "0.85rem",
-                      color: "#0077cc",
-                      fontWeight: 600,
-                      marginTop: "2px",
-                    }}>
-                    {t.programme}
-                  </span>
-                  <span
-                    style={{
-                      display: "block",
-                      fontSize: "0.82rem",
-                      color: "#64748b",
-                      marginTop: "2px",
-                    }}>
-                    {t.placement}
-                  </span>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
         </div>
       </section>
 
@@ -558,6 +577,147 @@ export default function AboutUs() {
           </div>
         </ScrollReveal>
       </section>
+
+      {/* Programme Information Modal */}
+      {programOpen && (
+        <div
+          className="modal open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setProgramOpen(null);
+            }
+          }}>
+          <div className="modal-content program-modal">
+            <button className="close-btn" onClick={() => setProgramOpen(null)}>
+              &times;
+            </button>
+
+            {programOpen === "undergraduate" && (
+              <>
+                <h2>Undergraduate Programmes (Bangalore Kengeri Campus)</h2>
+                <p>
+                  Comprehensive 4-year (8-semester) undergraduate engineering
+                  programmes building strong theoretical foundations and
+                  hands-on industry expertise.
+                </p>
+
+                <h3>
+                  1. BTech in Artificial Intelligence and Machine Learning
+                </h3>
+                <ul>
+                  <li>
+                    <strong>Focus Areas:</strong> Intelligent systems, neural
+                    networks, deep learning, natural language processing,
+                    computer vision, supervised/unsupervised learning, and
+                    real-world AI application design.
+                  </li>
+                  <li>
+                    <strong>Selection Process:</strong> Entrance Test (ET – 90
+                    mins), Skill Assessment (SA), Micro Presentation (MP), and
+                    Personal Interview (PI).
+                  </li>
+                </ul>
+
+                <h3>
+                  2. BTech in Computer Science and Engineering (Artificial
+                  Intelligence and Machine Learning)
+                </h3>
+                <ul>
+                  <li>
+                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
+                    Entry (for 3-year Diploma holders).
+                  </li>
+                  <li>
+                    <strong>Core Pillars:</strong> Artificial Intelligence,
+                    Machine Learning, Computer Science fundamentals
+                    (programming, algorithms, databases, OS, software
+                    engineering), and Data Science.
+                  </li>
+                  <li>
+                    <strong>Career Outcomes:</strong> Machine Learning Engineer,
+                    AI Solutions Developer, Deep Learning Engineer, Predictive
+                    Analytics Specialist.
+                  </li>
+                </ul>
+
+                <h3>
+                  3. BTech in Computer Science and Engineering (Data Science)
+                </h3>
+                <ul>
+                  <li>
+                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
+                    Entry (for 3-year Diploma holders).
+                  </li>
+                  <li>
+                    <strong>Core Pillars:</strong> Data Science, Artificial
+                    Intelligence, Big Data Analytics (distributed systems, cloud
+                    platforms), and Computer Science fundamentals.
+                  </li>
+                  <li>
+                    <strong>Career Outcomes:</strong> Data Analyst, Business
+                    Intelligence (BI) Analyst, Big Data Engineer, Data Pipeline
+                    Engineer, Cloud Data Engineer, Data Architect.
+                  </li>
+                </ul>
+              </>
+            )}
+
+            {programOpen === "postgraduate" && (
+              <>
+                <h2>Postgraduate Programme (Bangalore Kengeri Campus)</h2>
+                <p>
+                  Postgraduate studies focused on advanced knowledge,
+                  research-driven specialization, and industry leadership in
+                  Data Science.
+                </p>
+                <h3>MTech in Data Science (2 Years)</h3>
+                <ul>
+                  <li>
+                    <strong>Focus Areas:</strong> Advanced data analytics,
+                    machine learning, deep learning, big data engineering,
+                    intelligent systems, and applied research projects.
+                  </li>
+                  <li>
+                    <strong>Eligibility:</strong> BTech / BE / MSc in a relevant
+                    discipline with a minimum of 55% aggregate marks from a
+                    recognized university.
+                  </li>
+                </ul>
+              </>
+            )}
+
+            {programOpen === "online" && (
+              <>
+                <h2>
+                  Industry Certifications, Honors &amp; Experiential Learning
+                </h2>
+                <p>
+                  Students complement their core degree with industry-recognized
+                  certifications, interdisciplinary minors, and global exposure.
+                </p>
+                <h3>Key Opportunities</h3>
+                <ul>
+                  <li>
+                    <strong>Industry Certifications:</strong> CISCO, Red Hat,
+                    MongoDB, Festo, and Oracle Academy certifications in AIML
+                    and Data Science.
+                  </li>
+                  <li>
+                    <strong>Experiential Learning:</strong> Mandatory
+                    internships, real-time industry projects, hackathons, and
+                    Service Learning initiatives.
+                  </li>
+                  <li>
+                    <strong>Global &amp; Interdisciplinary Exposure:</strong>{" "}
+                    Honors/Minors programmes and international university
+                    exchange opportunities.
+                  </li>
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Dean Modal */}
       <div
