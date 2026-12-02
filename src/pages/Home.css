@@ -633,15 +633,15 @@
   opacity: 1;
   transform: scale(1);
 }
-
-/* Whisper-light overlay so background photos remain crisp and vibrant */
+/* Ultra-light overlay – keeps background photos clearly visible */
 .hero-bg-overlay {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.38) 0%,
-      rgba(255, 255, 255, 0.16) 20%,
-      rgba(255, 255, 255, 0) 25%);
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.06) 15%,
+      rgba(255, 255, 255, 0.02) 25%,
+      rgba(255, 255, 255, 0) 35%);
   z-index: 1;
 }
 
