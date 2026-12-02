@@ -114,6 +114,17 @@ function resolveMediaUrl(url) {
   return getApiUrl(url.startsWith("/") ? url : `/${url}`);
 }
 
+function getEventStartTime(dateStr) {
+  if (!dateStr) return 0;
+  const startPart = String(dateStr)
+    .split(/\s*(?:-|–)\s*/)[0]
+    .trim();
+  const parsed = Date.parse(startPart);
+  if (!Number.isNaN(parsed)) return parsed;
+  const withYear = Date.parse(`${startPart} 2026`);
+  return Number.isNaN(withYear) ? 0 : withYear;
+}
+
 export default function Caads() {
   const [data, setData] = useState(DEFAULT_CAADS);
   const [seminars, setSeminars] = useState([]);
@@ -151,7 +162,10 @@ export default function Caads() {
 
         const groupedActivities = content["department.activityItems"]?.caads;
         if (Array.isArray(groupedActivities)) {
-          setCaadsEvents(groupedActivities);
+          const sortedNewestFirst = [...groupedActivities].sort(
+            (a, b) => getEventStartTime(b.date) - getEventStartTime(a.date),
+          );
+          setCaadsEvents(sortedNewestFirst);
         }
       } catch (err) {
         console.error("Failed to load CAADS dynamic content:", err);
@@ -247,7 +261,7 @@ export default function Caads() {
           </StaggerGrid>
         </section>
 
-        {/* Events by CAADS (Managed via Dashboard -> department.activityItems -> caads) */}
+        {/* Events by CAADS (Newest First, Managed via Dashboard -> department.activityItems -> caads) */}
         {caadsEvents.length > 0 && (
           <section className="caads-events-section">
             <ScrollReveal>
