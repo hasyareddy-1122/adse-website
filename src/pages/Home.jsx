@@ -579,7 +579,7 @@ export default function Home() {
               <span className="hero-eyebrow">
                 School of Engineering and Technology · Bangalore Kengeri Campus
               </span>
-              <h1>Department of AI and Data Science Engineering</h1>
+              <h2>Department of AI and Data Science Engineering</h2>
               <p>
                 Equipping students with strong theoretical foundations and
                 practical expertise in Artificial Intelligence, Machine
