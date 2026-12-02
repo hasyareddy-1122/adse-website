@@ -20,66 +20,80 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
     title: "Department Activities & CAADS",
     link: "/caads",
     description:
-      "Student association initiatives, technical fests, coding competitions, and departmental engagements.",
+      "Student association initiatives, developer bootcamps, and departmental engagements.",
   },
   {
     id: "act-2",
-    title: "Faculty Development Activities",
-    link: "/faculty-dev",
+    title: "Workshops & Seminars",
+    link: "/workshops-seminars",
     description:
-      "Workshops, FDPs, and advanced research training programmes attended and organized by ADSE faculty.",
+      "Hands-on workshops, international webinars, alumni tech talks, and expert guest lectures.",
   },
   {
     id: "act-3",
-    title: "Seminar / Talks / Training Programs",
-    link: "/department-events",
+    title: "Hackathons & Coding Competitions",
+    link: "/hackathons",
     description:
-      "Expert guest lectures, startup leadership talks, and hands-on industry sessions in AI and Data Science.",
+      "Departmental, national, and startup-build hackathons fostering rapid prototyping and innovation.",
   },
   {
     id: "act-4",
-    title: "Student Development Programme",
-    modalKey: "student-dev",
-    description:
-      "Skill-building bootcamps, hackathon mentoring, and career readiness workshops for undergraduate and postgraduate students.",
-  },
-  {
-    id: "act-5",
     title: "Industrial Visit",
     link: "/industrial-visit",
     description:
       "Curated industry exposure visits connecting classroom AI/ML theory with real-world enterprise deployments.",
   },
   {
+    id: "act-5",
+    title: "Student Technical Clubs & Chapters",
+    link: "/clubs",
+    description:
+      "IBM Z Student Club, AWS Student Builder Club, and CUK Kengeri ACM Student Chapter.",
+  },
+  {
     id: "act-6",
+    title: "Faculty Development Activities",
+    link: "/faculty-dev",
+    description:
+      "Workshops, FDPs, and advanced research training programmes attended and organized by ADSE faculty.",
+  },
+  {
+    id: "act-7",
+    title: "Student Development Programme",
+    modalKey: "student-dev",
+    description:
+      "Skill-building bootcamps, hackathon mentoring, and career readiness workshops for undergraduate and postgraduate students.",
+  },
+  {
+    id: "act-8",
     title: "Memorandum of Understanding (MoU)",
     modalKey: "mou",
     description:
       "Academic and industry MoUs fostering joint research, certifications, and internship pipelines.",
   },
   {
-    id: "act-7",
+    id: "act-9",
     title: "Extension & Service Learning Activity",
     link: "/service-learning",
     description:
       "Community outreach and socially responsible data science projects under CHRIST's Service Learning framework.",
   },
   {
-    id: "act-8",
+    id: "act-10",
     title: "Student Publications & Patents",
     modalKey: "publications",
     description:
       "Peer-reviewed papers, conference proceedings, and patent filings authored by students and faculty mentors.",
   },
   {
-    id: "act-9",
+    id: "act-11",
     title: "Curriculum Feedback Analysis",
     modalKey: "curriculum-feedback",
     description:
       "Structured curriculum review incorporating feedback from students, alumni, employers, and academic peers.",
   },
   {
-    id: "act-10",
+    id: "act-12",
     title: "Awards & Recognition",
     modalKey: "awards",
     description:
@@ -183,6 +197,7 @@ export default function Home() {
   const [hodOpen, setHodOpen] = useState(false);
   const [programOpen, setProgramOpen] = useState(null);
   const [activeInfoModal, setActiveInfoModal] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const [facultyData, setFacultyData] = useState([]);
   const [departmentEvents, setDepartmentEvents] = useState([]);
@@ -348,6 +363,7 @@ export default function Home() {
         setHodOpen(false);
         setProgramOpen(null);
         setActiveInfoModal(null);
+        setSelectedEvent(null);
       }
     }
     window.addEventListener("click", handleClick);
@@ -827,6 +843,17 @@ export default function Home() {
                         {timeRange ? ` | Time: ${timeRange}` : ""}
                         {event.venue ? ` | Venue: ${event.venue}` : ""}
                       </p>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        onClick={() => setSelectedEvent(event)}
+                        style={{
+                          marginTop: 8,
+                          padding: "5px 12px",
+                          fontSize: "0.8rem",
+                        }}>
+                        View Event Details
+                      </button>
                     </div>
                   </div>
                 );
@@ -1224,6 +1251,53 @@ export default function Home() {
           </StaggerItem>
         </StaggerGrid>
       </section>
+
+      {/* Event Details Modal */}
+      {selectedEvent && (
+        <div
+          className="modal open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setSelectedEvent(null);
+            }
+          }}>
+          <div className="modal-content">
+            <button
+              className="close-btn"
+              onClick={() => setSelectedEvent(null)}>
+              &times;
+            </button>
+            <h2>{selectedEvent.title}</h2>
+            <p style={{ fontSize: "0.9rem", color: "#475569" }}>
+              {selectedEvent.eventDate
+                ? new Date(selectedEvent.eventDate).toLocaleDateString(
+                    "en-US",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    },
+                  )
+                : "TBA"}
+              {selectedEvent.startTime ? ` • ${selectedEvent.startTime}` : ""}
+              {selectedEvent.endTime ? ` – ${selectedEvent.endTime}` : ""}
+              {selectedEvent.venue ? ` • ${selectedEvent.venue}` : ""}
+            </p>
+            {selectedEvent.coordinator && (
+              <p style={{ fontSize: "0.9rem", color: "#334155" }}>
+                <strong>Coordinator / Speaker:</strong>{" "}
+                {selectedEvent.coordinator}
+              </p>
+            )}
+            <p>{selectedEvent.description}</p>
+            {selectedEvent.details && (
+              <p style={{ whiteSpace: "pre-line", marginTop: 10 }}>
+                {selectedEvent.details}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Activity / Toppers / Scholarly Detail Modal */}
       {activeInfoModal && (
