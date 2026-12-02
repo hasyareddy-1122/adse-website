@@ -14,6 +14,68 @@ import "./Home.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
+// Add these defaults right below HERO_EASE in src/pages/Home.jsx:
+const DEFAULT_HERO_BACKGROUNDS = [
+  { id: "bg-1", image: "/assets/sohini.jpg", alt: "AI and Data Science Lab" },
+  {
+    id: "bg-2",
+    image: "/assets/GPU-Labs.png",
+    alt: "High-Performance GPU Lab",
+  },
+  {
+    id: "bg-3",
+    image: "/assets/Table-discussion.png",
+    alt: "Department Collaboration",
+  },
+];
+
+const DEFAULT_HERO_REELS = {
+  reel1: [
+    {
+      id: "r1-1",
+      image: "/assets/sohini.jpg",
+      caption: "Smart India Hackathon Winners",
+    },
+    {
+      id: "r1-2",
+      image: "/assets/Table-discussion.png",
+      caption: "AI Symposium 2026",
+    },
+    {
+      id: "r1-3",
+      image: "/assets/denery-banner1.jpg",
+      caption: "National Techfest Champions",
+    },
+  ],
+  reel2: [
+    {
+      id: "r2-1",
+      image: "/assets/denery-banner1.jpg",
+      caption: "IEEE Best Paper Award",
+    },
+    {
+      id: "r2-2",
+      image: "/assets/GPU-Labs.png",
+      caption: "Robotics & Deep Learning Lab",
+    },
+    {
+      id: "r2-3",
+      image: "/assets/college5.jpg",
+      caption: "Data Science Hackathon 1st Place",
+    },
+  ],
+};
+
+const DEFAULT_HERO_TICKER = [
+  "98% Placement Record",
+  "IEEE Best Paper Award",
+  "Smart India Hackathon Winners",
+  "AI Symposium 2026",
+  "15+ Industry Sponsored Labs",
+  "Admissions Open 2027-28",
+  "National AI Hackathon 1st Place",
+];
+
 const DEFAULT_DEPARTMENT_ACTIVITIES = [
   {
     id: "act-1",
@@ -210,6 +272,45 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const perPage = 12;
   const searchTimer = useRef(null);
+
+  const [heroBgIndex, setHeroBgIndex] = useState(0);
+
+  const heroBackgrounds =
+    Array.isArray(siteContent?.["home.heroBackgrounds"]) &&
+    siteContent["home.heroBackgrounds"].length > 0
+      ? siteContent["home.heroBackgrounds"]
+      : DEFAULT_HERO_BACKGROUNDS;
+
+  const heroReelsData =
+    siteContent?.["home.heroReels"] &&
+    typeof siteContent["home.heroReels"] === "object"
+      ? {
+          reel1:
+            Array.isArray(siteContent["home.heroReels"].reel1) &&
+            siteContent["home.heroReels"].reel1.length > 0
+              ? siteContent["home.heroReels"].reel1
+              : DEFAULT_HERO_REELS.reel1,
+          reel2:
+            Array.isArray(siteContent["home.heroReels"].reel2) &&
+            siteContent["home.heroReels"].reel2.length > 0
+              ? siteContent["home.heroReels"].reel2
+              : DEFAULT_HERO_REELS.reel2,
+        }
+      : DEFAULT_HERO_REELS;
+
+  const heroTickerItems =
+    Array.isArray(siteContent?.["home.heroTicker"]) &&
+    siteContent["home.heroTicker"].length > 0
+      ? siteContent["home.heroTicker"]
+      : DEFAULT_HERO_TICKER;
+
+  useEffect(() => {
+    if (heroBackgrounds.length <= 1) return;
+    const timer = setInterval(() => {
+      setHeroBgIndex((prev) => (prev + 1) % heroBackgrounds.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroBackgrounds.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -409,8 +510,67 @@ export default function Home() {
     <>
       <Navbar />
 
-      {/* Hero */}
+      {/* Hero with Auto-Scrolling Background, Dual Camera Reels & Bottom Ticker */}
       <section className="hero-section">
+        {/* 1. Scrolling / Crossfading Background Images */}
+        <div className="hero-bg-slideshow" aria-hidden="true">
+          {heroBackgrounds.map((bg, idx) => {
+            const imgUrl = typeof bg === "string" ? bg : bg.image;
+            return (
+              <div
+                key={bg?.id ?? idx}
+                className={`hero-bg-slide${idx === heroBgIndex % heroBackgrounds.length ? " active" : ""}`}
+                style={{ backgroundImage: `url('${imgUrl}')` }}
+              />
+            );
+          })}
+          <div className="hero-bg-overlay" />
+        </div>
+
+        {/* 2. Dual Tilted Camera Reels on the Right */}
+        <div className="hero-reels-stage" aria-hidden="true">
+          <div className="film-reel film-reel--left">
+            <div className="film-reel-track">
+              {[...heroReelsData.reel1, ...heroReelsData.reel1].map(
+                (frame, idx) => (
+                  <div
+                    className="film-frame"
+                    key={`r1-${frame?.id ?? idx}-${idx}`}>
+                    <OptimizedImage
+                      src={frame.image}
+                      alt={frame.caption || "Department highlight"}
+                    />
+                    {frame.caption && (
+                      <div className="film-frame-caption">{frame.caption}</div>
+                    )}
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+
+          <div className="film-reel film-reel--right">
+            <div className="film-reel-track">
+              {[...heroReelsData.reel2, ...heroReelsData.reel2].map(
+                (frame, idx) => (
+                  <div
+                    className="film-frame"
+                    key={`r2-${frame?.id ?? idx}-${idx}`}>
+                    <OptimizedImage
+                      src={frame.image}
+                      alt={frame.caption || "Department achievement"}
+                    />
+                    {frame.caption && (
+                      <div className="film-frame-caption">{frame.caption}</div>
+                    )}
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Left Hero Typography & CTA Buttons */}
         <div className="hero-inner">
           <div className="hero-content">
             <motion.div
@@ -418,9 +578,11 @@ export default function Home() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: HERO_EASE }}>
+              <span className="hero-eyebrow">
+                School of Engineering and Technology · Bangalore Kengeri Campus
+              </span>
               <h1>Department of AI and Data Science Engineering</h1>
               <p>
-                School of Engineering and Technology · Bangalore Kengeri Campus.
                 Equipping students with strong theoretical foundations and
                 practical expertise in Artificial Intelligence, Machine
                 Learning, Deep Learning, Natural Language Processing, Computer
@@ -453,6 +615,28 @@ export default function Home() {
                 Toppers &amp; Achievements
               </button>
             </motion.div>
+          </div>
+        </div>
+
+        {/* 3. Bottom Scrolling Ticker Bar */}
+        <div className="hero-ticker" aria-label="Department Highlights">
+          <div className="hero-ticker-track">
+            {[0, 1].map((dupIdx) => (
+              <div
+                className="hero-ticker-group"
+                key={dupIdx}
+                aria-hidden={dupIdx === 1}>
+                {heroTickerItems.map((item, idx) => {
+                  const label = typeof item === "string" ? item : item.text;
+                  return (
+                    <span className="hero-ticker-item" key={`${dupIdx}-${idx}`}>
+                      <span className="hero-ticker-star">★</span>
+                      <span>{label}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -3046,6 +3046,316 @@ function NewsletterCollectionSection({
   );
 }
 
+function HeroShowcaseEditorSection({
+  bgRaw,
+  reelsRaw,
+  tickerRaw,
+  onUpdateKey,
+  onSaveSection,
+  savingKey,
+}) {
+  const { items: bgList } = parseJsonArraySafe(bgRaw || "[]");
+  const { data: reelsObj } = parseJsonObjectSafe(reelsRaw || "{}");
+  const { items: tickerList } = parseJsonArraySafe(tickerRaw || "[]");
+
+  const [bgImage, setBgImage] = useState("");
+  const [bgAlt, setBgAlt] = useState("");
+
+  const [reelSide, setReelSide] = useState("reel1");
+  const [reelImage, setReelImage] = useState("");
+  const [reelCaption, setReelCaption] = useState("");
+
+  const [tickerText, setTickerText] = useState("");
+
+  const reel1Items = Array.isArray(reelsObj.reel1) ? reelsObj.reel1 : [];
+  const reel2Items = Array.isArray(reelsObj.reel2) ? reelsObj.reel2 : [];
+
+  async function addBackground(e) {
+    e.preventDefault();
+    if (!bgImage.trim()) return;
+    const next = [
+      ...bgList,
+      {
+        id: Date.now(),
+        image: bgImage.trim(),
+        alt: bgAlt.trim() || "Hero slide",
+      },
+    ];
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("home.heroBackgrounds", serialized);
+    setBgImage("");
+    setBgAlt("");
+    await onSaveSection("home.heroBackgrounds", serialized);
+  }
+
+  async function removeBackground(index) {
+    const next = bgList.filter((_, i) => i !== index);
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("home.heroBackgrounds", serialized);
+    await onSaveSection("home.heroBackgrounds", serialized);
+  }
+
+  async function addReelFrame(e) {
+    e.preventDefault();
+    if (!reelImage.trim()) return;
+    const currentSide = Array.isArray(reelsObj[reelSide])
+      ? reelsObj[reelSide]
+      : [];
+    const nextReels = {
+      reel1: reel1Items,
+      reel2: reel2Items,
+      [reelSide]: [
+        ...currentSide,
+        {
+          id: Date.now(),
+          image: reelImage.trim(),
+          caption: reelCaption.trim(),
+        },
+      ],
+    };
+    const serialized = JSON.stringify(nextReels, null, 2);
+    onUpdateKey("home.heroReels", serialized);
+    setReelImage("");
+    setReelCaption("");
+    await onSaveSection("home.heroReels", serialized);
+  }
+
+  async function removeReelFrame(side, index) {
+    const currentSide = Array.isArray(reelsObj[side]) ? reelsObj[side] : [];
+    const nextReels = {
+      reel1: reel1Items,
+      reel2: reel2Items,
+      [side]: currentSide.filter((_, i) => i !== index),
+    };
+    const serialized = JSON.stringify(nextReels, null, 2);
+    onUpdateKey("home.heroReels", serialized);
+    await onSaveSection("home.heroReels", serialized);
+  }
+
+  async function addTickerItem(e) {
+    e.preventDefault();
+    if (!tickerText.trim()) return;
+    const next = [...tickerList, tickerText.trim()];
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("home.heroTicker", serialized);
+    setTickerText("");
+    await onSaveSection("home.heroTicker", serialized);
+  }
+
+  async function removeTickerItem(index) {
+    const next = tickerList.filter((_, i) => i !== index);
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("home.heroTicker", serialized);
+    await onSaveSection("home.heroTicker", serialized);
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">
+          home.heroShowcase (Backgrounds, Camera Reels &amp; Ticker)
+        </code>
+      </header>
+      <p className="muted">
+        Customize the Home page scrolling background images, the 2 vertical
+        camera reels, and the bottom scrolling ticker highlights.
+      </p>
+
+      {/* A. Scrolling Background Images */}
+      <h3 style={{ marginTop: 18 }}>
+        1. Hero Background Slideshow Images ({bgList.length})
+      </h3>
+      <form onSubmit={addBackground} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="hero-bg-url">Background Image URL *</label>
+            <input
+              id="hero-bg-url"
+              type="text"
+              required
+              placeholder="/assets/sohini.jpg or https://..."
+              value={bgImage}
+              onChange={(e) => setBgImage(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="hero-bg-alt">Caption / Alt Text</label>
+            <input
+              id="hero-bg-alt"
+              type="text"
+              placeholder="e.g. AI Research Laboratory"
+              value={bgAlt}
+              onChange={(e) => setBgAlt(e.target.value)}
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={savingKey === "home.heroBackgrounds"}>
+          Add Background Slide
+        </button>
+      </form>
+      {bgList.length > 0 && (
+        <table className="data" style={{ marginTop: 10 }}>
+          <tbody>
+            {bgList.map((item, idx) => (
+              <tr key={item?.id ?? idx}>
+                <td>{typeof item === "string" ? item : item.image}</td>
+                <td className="muted">
+                  {typeof item === "string" ? "" : item.alt}
+                </td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeBackground(idx)}>
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {/* B. Camera Reels (Reel 1 & Reel 2) */}
+      <h3 style={{ marginTop: 24 }}>
+        2. Camera Reels (Reel 1: {reel1Items.length} frames · Reel 2:{" "}
+        {reel2Items.length} frames)
+      </h3>
+      <form onSubmit={addReelFrame} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="hero-reel-select">Select Camera Reel</label>
+            <select
+              id="hero-reel-select"
+              value={reelSide}
+              onChange={(e) => setReelSide(e.target.value)}>
+              <option value="reel1">Left Camera Reel (Scrolls Up)</option>
+              <option value="reel2">Right Camera Reel (Scrolls Down)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="hero-reel-img">Frame Image URL *</label>
+            <input
+              id="hero-reel-img"
+              type="text"
+              required
+              placeholder="/assets/... or https://..."
+              value={reelImage}
+              onChange={(e) => setReelImage(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="hero-reel-cap">Frame Caption</label>
+            <input
+              id="hero-reel-cap"
+              type="text"
+              placeholder="e.g. Smart India Hackathon Winners"
+              value={reelCaption}
+              onChange={(e) => setReelCaption(e.target.value)}
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={savingKey === "home.heroReels"}>
+          Add Frame to {reelSide === "reel1" ? "Left Reel" : "Right Reel"}
+        </button>
+      </form>
+      {(reel1Items.length > 0 || reel2Items.length > 0) && (
+        <table className="data" style={{ marginTop: 10 }}>
+          <thead>
+            <tr>
+              <th>Reel</th>
+              <th>Caption</th>
+              <th>Image</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {reel1Items.map((f, idx) => (
+              <tr key={`r1-${f?.id ?? idx}`}>
+                <td>Left Reel</td>
+                <td>{f.caption || "—"}</td>
+                <td className="muted">{f.image}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeReelFrame("reel1", idx)}>
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {reel2Items.map((f, idx) => (
+              <tr key={`r2-${f?.id ?? idx}`}>
+                <td>Right Reel</td>
+                <td>{f.caption || "—"}</td>
+                <td className="muted">{f.image}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeReelFrame("reel2", idx)}>
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {/* C. Bottom Scrolling Ticker */}
+      <h3 style={{ marginTop: 24 }}>
+        3. Bottom Scrolling Ticker Items ({tickerList.length})
+      </h3>
+      <form onSubmit={addTickerItem} className="inline cols">
+        <div className="field">
+          <label htmlFor="hero-ticker-input">Ticker Highlight Text *</label>
+          <input
+            id="hero-ticker-input"
+            type="text"
+            required
+            placeholder="e.g. ★ 98% Placement Record"
+            value={tickerText}
+            onChange={(e) => setTickerText(e.target.value)}
+          />
+        </div>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={savingKey === "home.heroTicker"}>
+          Add Ticker Item
+        </button>
+      </form>
+      {tickerList.length > 0 && (
+        <table className="data" style={{ marginTop: 10 }}>
+          <tbody>
+            {tickerList.map((txt, idx) => (
+              <tr key={idx}>
+                <td>★ {typeof txt === "string" ? txt : txt.text}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeTickerItem(idx)}>
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 /* ─── 4. Site Content Keys + "Create a New Key" at the Very End ───────────── */
 
 function ContentEditor({ onErr, flashFn, userRole }) {
@@ -3235,7 +3545,10 @@ function ContentEditor({ onErr, flashFn, userRole }) {
     (key) =>
       !key.startsWith("department.events") &&
       key !== "newsletter.entries" &&
-      key !== "department.activityItems",
+      key !== "department.activityItems" &&
+      key !== "home.heroBackgrounds" &&
+      key !== "home.heroReels" &&
+      key !== "home.heroTicker",
   );
 
   const keys =
@@ -3261,7 +3574,16 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       {userRole === "SUPER_ADMIN" && (
         <DepartmentEventsKeySection onErr={onErr} flashFn={flashFn} />
       )}
-
+      {userRole === "SUPER_ADMIN" && (
+        <HeroShowcaseEditorSection
+          bgRaw={drafts["home.heroBackgrounds"] ?? "[]"}
+          reelsRaw={drafts["home.heroReels"] ?? "{}"}
+          tickerRaw={drafts["home.heroTicker"] ?? "[]"}
+          savingKey={savingKey}
+          onSaveSection={persistKeyValue}
+          onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
+        />
+      )}
       {/* 2. Grouped Department Activity Items (CAADS, Industrial Visits, Workshops & Seminars, Hackathons, Clubs) */}
       <div className="content-key" style={SECTION_BOX_STYLE}>
         <header>

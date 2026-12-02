@@ -598,3 +598,275 @@
 .search-container input::placeholder {
   color: #777;
 }
+
+/* ─── Hero Dynamic Background, Dual Camera Reels & Bottom Ticker ─────────── */
+.hero-section {
+  position: relative;
+  overflow: hidden;
+  background-image: none !important;
+  background-color: #f4f6f9;
+  padding-bottom: 58px;
+  /* Reserve space for the bottom ticker */
+}
+
+/* 1. Background Crossfade Slideshow */
+.hero-bg-slideshow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-bg-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center right;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 1.3s ease-in-out,
+    transform 7s ease-out;
+}
+
+.hero-bg-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Soft left-to-right readability gradient matching the design */
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.88) 42%,
+      rgba(255, 255, 255, 0.28) 68%,
+      rgba(10, 18, 34, 0.25) 100%);
+  z-index: 1;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  margin-bottom: 10px;
+  letter-spacing: 0.01em;
+}
+
+/* 2. Dual Tilted 35mm Camera Film Reels on the Right */
+.hero-reels-stage {
+  position: absolute;
+  top: -32px;
+  right: 2.5%;
+  bottom: 24px;
+  display: flex;
+  gap: 24px;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.film-reel {
+  width: 215px;
+  height: 118%;
+  background: #141619;
+  border-left: 3px solid #090a0c;
+  border-right: 3px solid #090a0c;
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.42);
+  position: relative;
+  overflow: hidden;
+  padding: 0 22px;
+}
+
+.film-reel--left {
+  transform: rotate(-7deg);
+}
+
+.film-reel--right {
+  transform: rotate(6deg);
+  margin-top: -12px;
+}
+
+/* 35mm Film Sprocket Holes along left & right edges */
+.film-reel::before,
+.film-reel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  z-index: 3;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to bottom,
+      transparent 0px,
+      transparent 8px,
+      rgba(241, 245, 249, 0.88) 8px,
+      rgba(241, 245, 249, 0.88) 20px,
+      transparent 20px,
+      transparent 28px);
+}
+
+.film-reel::before {
+  left: 5px;
+}
+
+.film-reel::after {
+  right: 5px;
+}
+
+.film-reel-track {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  will-change: transform;
+}
+
+.film-reel--left .film-reel-track {
+  animation: reelScrollUp 26s linear infinite;
+}
+
+.film-reel--right .film-reel-track {
+  animation: reelScrollDown 30s linear infinite;
+}
+
+.hero-reels-stage:hover .film-reel-track {
+  animation-play-state: paused;
+}
+
+.film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #1e293b;
+  border: 2px solid #26292e;
+  flex-shrink: 0;
+}
+
+.film-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.film-frame-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 8px 6px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.88), transparent);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes reelScrollUp {
+  0% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes reelScrollDown {
+  0% {
+    transform: translateY(-50%);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 3. Bottom Scrolling Ticker Bar */
+.hero-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: #071936;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.hero-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: heroTickerMarquee 34s linear infinite;
+}
+
+.hero-ticker:hover .hero-ticker-track {
+  animation-play-state: paused;
+}
+
+.hero-ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hero-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px;
+  color: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hero-ticker-star {
+  color: #fbbf24;
+  font-size: 0.9rem;
+}
+
+@keyframes heroTickerMarquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 1180px) {
+  .film-reel {
+    width: 175px;
+  }
+
+  .hero-reels-stage {
+    right: 1%;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 920px) {
+  .hero-reels-stage {
+    display: none;
+  }
+
+  .hero-bg-overlay {
+    background: linear-gradient(180deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(255, 255, 255, 0.88) 100%);
+  }
+}
