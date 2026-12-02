@@ -40,30 +40,26 @@ async function main() {
     },
   });
 
-  // ---- Faculty directory from public/faculty.json ----
+ // ---- Faculty directory from public/faculty.json ----
   const facultyJsonPath = path.join(__dirname, '..', 'public', 'faculty.json');
   let facultyData = [];
   if (fs.existsSync(facultyJsonPath)) {
     facultyData = JSON.parse(fs.readFileSync(facultyJsonPath, 'utf-8'));
+    await prisma.facultyProfile.deleteMany();
     for (const f of facultyData) {
-      await prisma.facultyProfile.upsert({
-        where: { id: f.id },
-        update: {
-          name: f.name,
-          department: f.department,
-          specialization: f.specialization,
-          image: f.image,
-        },
-        create: {
+      await prisma.facultyProfile.create({
+        data: {
           id: f.id,
           name: f.name,
           department: f.department,
           specialization: f.specialization,
-          image: f.image,
+          designation: f.designation || null,
+          qualification: f.qualification || null,
+          image: f.image || null,
         },
       });
     }
-    console.log(`  ✓ imported ${facultyData.length} faculty profiles`);
+    console.log(`  ✓ replaced faculty directory with ${facultyData.length} profiles`);
   }
 
   // ---- Demo faculty account linked to first profile ----
