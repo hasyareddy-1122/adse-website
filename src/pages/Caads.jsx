@@ -16,7 +16,7 @@ const HERO_EASE = [0.22, 1, 0.36, 1];
 const POLAROID_PHOTOS = [
   {
     id: "caads-pol-1",
-    src: "/assets/caads/DSC03270.JPG",
+    src: "/assets/caads/inaugration1.JPG",
     caption: "CAADS Inauguration",
     tilt: -9,
     x: 2,
@@ -24,7 +24,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-2",
-    src: "/assets/caads/DSC03271.JPG",
+    src: "/assets/caads/inaugration2.JPG",
     caption: "Lamp Lighting Ceremony",
     tilt: 7,
     x: 24,
@@ -32,7 +32,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-3",
-    src: "/assets/caads/DSC03272.JPG",
+    src: "/assets/caads/inaugration3.JPG",
     caption: "Leadership Address",
     tilt: -5,
     x: 44,
@@ -40,7 +40,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-4",
-    src: "/assets/caads/DSC03273.JPG",
+    src: "/assets/caads/inaugration4.JPG",
     caption: "Office Bearers Investiture",
     tilt: 8,
     x: 8,
@@ -48,7 +48,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-5",
-    src: "/assets/caads/DSC03274.JPG",
+    src: "/assets/caads/inaugration5.JPG",
     caption: "CAADS Core Committee",
     tilt: -7,
     x: 32,
@@ -56,7 +56,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-6",
-    src: "/assets/caads/DSC03275.JPG",
+    src: "/assets/caads/inaugration6.JPG",
     caption: "Student Cohort Assembly",
     tilt: 6,
     x: 50,
@@ -64,23 +64,23 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-7",
-    src: "/assets/caads/DSC03279.JPG",
-    caption: "Faculty & Student Mentors",
+    src: "/assets/caads/bootcamp5.jpg",
+    caption: "Peer Developer Bootcamp",
     tilt: -8,
     x: 4,
     y: 40,
   },
   {
     id: "caads-pol-8",
-    src: "/assets/caads/DSC03280.JPG",
-    caption: "Annual Vision Launch",
+    src: "/assets/caads/nexus1.JPG",
+    caption: "NEXUS Flagship Launch",
     tilt: 5,
     x: 26,
     y: 38,
   },
   {
     id: "caads-pol-9",
-    src: "/assets/caads/DSC03281.JPG",
+    src: "/assets/caads/nexus2.JPG",
     caption: "Technical Track Briefing",
     tilt: -6,
     x: 46,
@@ -88,7 +88,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-10",
-    src: "/assets/caads/DSC03282.JPG",
+    src: "/assets/caads/nexus7.jpg",
     caption: "CAADS Student Innovators",
     tilt: 9,
     x: 10,
@@ -96,7 +96,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-11",
-    src: "/assets/caads/DSC03283.JPG",
+    src: "/assets/caads/nexus9.JPG",
     caption: "Department Fellowship",
     tilt: -4,
     x: 32,
@@ -104,7 +104,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-12",
-    src: "/assets/caads/DSC03284.JPG",
+    src: "/assets/caads/nexus13.JPG",
     caption: "CAADS AY 2026–27",
     tilt: 7,
     x: 48,
@@ -202,7 +202,10 @@ export default function Caads() {
         const res = await fetch(getApiUrl("/api/content"), {
           cache: "no-store",
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          console.error("CAADS /api/content status:", res.status);
+          return;
+        }
         const data = await res.json();
         const content = data?.content ?? {};
         if (cancelled) return;
