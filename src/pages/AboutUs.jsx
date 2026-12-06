@@ -90,6 +90,264 @@ const HISTORY_ITEMS = [
   },
 ];
 
+const ADMISSION_STEPS = [
+  "1. Register: Register with your Email ID and login to the Admission Portal.",
+  "2. Apply Online: Fill the Application Form and pay the Application Fee.",
+  "3. Entrance Test & Selection: Entrance Test (90 mins, if applicable), Skill Assessment (SA), Micro Presentation (MP), and Personal Interview (PI).",
+  "4. Result: Check login page for result; if selected, Offer Letter is attached.",
+  "5. Fee Payment: Pay Course Fee Online and complete the Admission Process.",
+];
+
+const PROGRAMMES_CATALOG = [
+  {
+    id: "btech-aiml",
+    level: "Undergraduate · 4 Years (8 Semesters)",
+    title: "B.Tech in Artificial Intelligence and Machine Learning",
+    shortDesc:
+      "Problem-based and project-based 4-year programme developing professional engineers across AI, Deep Learning, Robotics, Computer Vision, NLP, and Intelligent Automation.",
+    overview:
+      "B.Tech. in Artificial Intelligence and Machine Learning encompasses domains ranging from Agriculture, healthcare, consumer electronics, transportation, construction, and e-commerce. Delivered through a problem-based and project-based approach with 360-degree holistic education, mandatory industry internships, open/global electives (NEP 2020), case studies, frequent field visits, and Honours/Minor programmes.",
+    specialisations: [
+      "Artificial Intelligence & Deep Learning: Intelligent systems, neural networks, computer vision, and natural language processing technologies.",
+      "Data Science & Analytics: Data visualization, big data analytics, statistical modeling, and business intelligence techniques.",
+      "Machine Intelligent Automation: Robotics, IoT integration, automation systems, and AI-powered smart devices.",
+    ],
+    learningOutcomes: [
+      "Domain-specific and elective courses covering Optimization Techniques, VLSI, Embedded Systems, Signal Processing, Cyber & Network Security, IoT, AI and Machine Learning.",
+      "Open and Global elective courses introducing interdisciplinary engineering specializations and Liberal Arts.",
+      "Real-world capstone projects and mandatory internships (Internship I & II) understanding industry operations.",
+      "Ability enhancement courses and Holistic Education for comprehensive ethical and leadership development.",
+    ],
+    curriculum: [
+      "Sem 1 (Computer Programming): Mathematics I (3), Chemistry (4), Computer Programming (4), Basic Electronics (4), Basic Mechanical Engineering (3), Workshop Practice (1), English & Communication Skills (2), Holistic Education I (1), NCC/AEC1 (1).",
+      "Sem 2 (Basics Electrical Engineering): Mathematics II (3), Physics for Engineers (4), Biology for Engineers (2), Basics Electrical Engineering (4), Basics of Civil Engineering & Mechanics (4), Engineering Graphics (3), Holistic Education II (1), NCC/AEC2 (1).",
+      "Sem 3 (Python Programming): Digital Systems & Computer Architecture (3), Python Programming (2), Data Structures (4), Discrete Mathematics (3), Object Oriented Programming (4), Entrepreneurship & IPR (2), Front End UI/UX Development (3), Holistic Education III (1), NCC/AEC3 (1).",
+      "Sem 4 (Computer Networks): Probability & Statistics (3), Operating Systems (4), DBMS (4), Computer Networks (4), Introduction to AI (3), Advanced JS Frontend Frameworks - Angular (3), Holistic Education IV (1), NCC/AEC4 (1), Cyber Security (0).",
+      "Sem 5 (Cloud Computing): Machine Learning (4), Cloud Computing (4), Design & Analysis of Algorithms (3), Cryptography & Network Security (3), Advanced JS Backend Frameworks (3), Software Engineering & Project Management (2), Program Elective I (3), Internship I (1), NCC/AEC5 (1), Constitution of India (0).",
+      "Sem 6 (Digital Image Processing): Natural Language Processing (4), Deep Learning (4), Digital Image Processing (3), Program Elective II (3), Professional Ethics (2), Server Integration using JSON & DB Connectivity (3), Service-Learning Project (4), Global Elective (2), NCC/AEC6 (1).",
+      "Sem 7 (Internship): Reinforcement Learning (3), Internet & Web Programming / IoT with Analytics (3), Program Elective III (3), Program Elective IV (3), Internship II (1), Project Work I (4), Indian Knowledge System (1).",
+      "Sem 8 (Project Work): Program Elective V (3), Project Work II (8).",
+    ],
+    eligibility:
+      "Pass at +2 level (Karnataka PUC / ISC / CBSE / NIOS / State Boards) with Physics, Mathematics and any one of 14 approved subjects (Chemistry / CS / Electronics / IT / Biology / IP / Biotechnology / Technical Vocational / Agriculture / Engineering Graphics / Business Studies / Entrepreneurship) with minimum 50% aggregate and 50% in Mathematics. International: IB (3 HL & 3 SL with 24 credits) or GCE/Edexcel (minimum 3 A levels with grade not less than C).",
+    careerPaths: [
+      "AI Engineer",
+      "Machine Learning Engineer",
+      "Data Scientist",
+      "Business Intelligence Analyst",
+      "Deep Learning Engineer",
+      "Robotics Engineer",
+      "Computer Vision Engineer",
+      "NLP Engineer",
+      "Cloud AI Engineer",
+      "Cybersecurity Analyst with AI Specialization",
+      "Research Scientist in AI & ML",
+      "AI Product Manager",
+    ],
+  },
+  {
+    id: "btech-cse-aiml",
+    level: "Undergraduate · 4 Years (8 Semesters)",
+    title:
+      "B.Tech in Computer Science and Engineering (Artificial Intelligence and Machine Learning)",
+    shortDesc:
+      "4-year, 8-semester CSE specialisation uniting core computer science engineering with Neural Networks, Computer Vision, NLP, MLOps, and Intelligent Systems.",
+    overview:
+      "Computer Science and Engineering (AIML) is a 4-year, 8-semester undergraduate programme aimed at studying, designing, developing, implementing, supporting, and managing computer-based intelligent systems. Covers machine learning, deep learning, digital image and natural language processing, neural networks, signal processing, control, and data mining alongside strong CSE foundations.",
+    specialisations: [
+      "Data Science: Predictive modeling, visualization, analytics, statistics, and intelligent decision-making systems.",
+      "Machine Learning: Predictive algorithms and intelligent learning models for real-world automation.",
+      "Natural Language Processing: Chatbots, machine translation systems, and virtual assistants.",
+    ],
+    learningOutcomes: [
+      "Statistical knowledge and applied mathematics in Machine Learning.",
+      "Task automation, data analysis for informed decisions, medical diagnosis assistance, and autonomous vehicle systems.",
+      "In-demand skills: Machine Learning, ChatGPT/LLMs, MLOps, Big Data Technologies, NLP, Deep Learning, and Neural Networks.",
+      "Life skills, communication, leadership, teamwork, technical writing, and service learning.",
+    ],
+    curriculum: [
+      "Sem 1: Mathematics I (3), Chemistry (4), Computer Programming (4), Basic Electronics (4), Basic Mechanical Engineering (3), Workshop Practice (1), English & Communication Skills (2), Holistic Education I (1), NCC/AEC1 (1).",
+      "Sem 2: Mathematics II (3), Physics (4), Biology for Engineers (2), Basics Electrical Engineering (4), Basics of Civil Engineering & Mechanics (4), Engineering Graphics (3), Holistic Education II (1), NCC/AEC2 (1).",
+      "Sem 3: Digital Systems & Computer Architecture (3), Introduction to AI (3), Data Structures (4), Discrete Mathematics (3), Object Oriented Programming (4), Entrepreneurship & IPR (2), Extended Realities (2), Holistic Education III (1), NCC/AEC3 (1).",
+      "Sem 4: Probability & Statistics (3), Operating Systems (4), DBMS (4), Computer Networks (4), Python Programming (2), Sustainable Green Technology (2), Holistic Education IV (1), NCC/AEC4 (1), Cyber Security (0).",
+      "Sem 5: Machine Learning & Deep Learning (4), Cloud Computing (4), Design & Analysis of Algorithms (3), Internet & Web Programming (3), Data Engineering & Visualization (3), Drone Technologies (2), Software Engineering & Project Management (2), Internship I (1), NCC/AEC5 (1), Constitution of India (0).",
+      "Sem 6: Natural Language Processing (4), Deep Learning (4), Digital Image Processing (3), Program Elective I (3), Professional Ethics (2), Applied Industrial IoT (2), Service-Learning Project (2), Global Elective (0), NCC/AEC6 (1).",
+      "Sem 7: Reinforcement Learning (3), Program Elective II (3), Program Elective III (3), Internship II (1), Project Work I (4).",
+      "Sem 8: Program Elective IV (3), Program Elective V (3), Project Work II (8).",
+    ],
+    eligibility:
+      "Pass at +2 level with Physics, Mathematics and any one of 14 approved subjects with minimum 50% aggregate and 50% in Mathematics. International: IB (3 HL & 3 SL, 24 credits) or GCE/Edexcel (3 A levels, min grade C).",
+    careerPaths: [
+      "AI Engineer",
+      "Machine Learning Engineer",
+      "Data Scientist",
+      "Business Intelligence Analyst",
+      "Computer Vision Engineer",
+      "Natural Language Processing Engineer",
+      "Database Administrator",
+      "Cybersecurity Analyst",
+      "Cloud AI Engineer",
+      "Software Developer – AI Applications",
+      "Research Scientist in AI & ML",
+      "Entrepreneur / AI Startup Founder",
+    ],
+  },
+  {
+    id: "btech-cse-aiml-lateral",
+    level: "Undergraduate · 3 Years (6 Semesters · Lateral Entry)",
+    title: "B.Tech in Computer Science and Engineering (AIML) – Lateral Entry",
+    shortDesc:
+      "Direct 2nd-year (Semester 3) entry for 3-year Engineering Diploma holders to specialize in Computer Science, Artificial Intelligence, and Machine Learning.",
+    overview:
+      "Designed for diploma graduates entering directly into the second year (Semester 3) of the B.Tech Computer Science and Engineering (Artificial Intelligence and Machine Learning) programme. Bridges diploma foundations with advanced algorithms, AI, deep learning, NLP, cloud computing, MLOps, and capstone engineering projects.",
+    specialisations: [
+      "Machine Learning & Deep Neural Networks: Predictive modeling, representation learning, and scalable AI pipelines.",
+      "Computer Vision & Natural Language Processing: Digital image processing, transformers, and conversational AI.",
+      "Cloud & Intelligent Automation: MLOps, industrial IoT, and enterprise AI deployment.",
+    ],
+    learningOutcomes: [
+      "Smooth transition from diploma engineering to university-level algorithms, discrete mathematics, and statistical ML.",
+      "Hands-on mastery of Python, TensorFlow, PyTorch, Cloud Computing, NLP, and Reinforcement Learning.",
+      "Industry readiness through mandatory Internship I & II, Service-Learning Project, and final-year Project Work I & II.",
+    ],
+    curriculum: [
+      "Direct Entry at Sem 3: Digital Systems & Computer Architecture (3), Introduction to AI (3), Data Structures (4), Discrete Mathematics (3), Object Oriented Programming (4), Entrepreneurship & IPR (2), Extended Realities (2), Holistic Education III (1), NCC/AEC3 (1).",
+      "Sem 4: Probability & Statistics (3), Operating Systems (4), DBMS (4), Computer Networks (4), Python Programming (2), Sustainable Green Technology (2), Holistic Education IV (1), NCC/AEC4 (1), Cyber Security (0).",
+      "Sem 5: Machine Learning & Deep Learning (4), Cloud Computing (4), Design & Analysis of Algorithms (3), Internet & Web Programming (3), Data Engineering & Visualization (3), Drone Technologies (2), Software Engineering & Project Management (2), Internship I (1), NCC/AEC5 (1), Constitution of India (0).",
+      "Sem 6: Natural Language Processing (4), Deep Learning (4), Digital Image Processing (3), Program Elective I (3), Professional Ethics (2), Applied Industrial IoT (2), Service-Learning Project (2), Global Elective (0), NCC/AEC6 (1).",
+      "Sem 7: Reinforcement Learning (3), Program Elective II (3), Program Elective III (3), Internship II (1), Project Work I (4).",
+      "Sem 8: Program Elective IV (3), Program Elective V (3), Project Work II (8).",
+    ],
+    eligibility:
+      "Candidates who have passed a 3-year Diploma in Computer Science and Engineering, Information Technology, or an equivalent approved engineering branch with a minimum aggregate of 50% (or equivalent grade) from a recognized Board of Technical Education.",
+    careerPaths: [
+      "AI Engineer",
+      "Machine Learning Engineer",
+      "Software Developer – AI Applications",
+      "Computer Vision Engineer",
+      "NLP Engineer",
+      "Cloud AI & MLOps Engineer",
+    ],
+  },
+  {
+    id: "btech-cse-ds",
+    level: "Undergraduate · 4 Years (8 Semesters)",
+    title: "B.Tech in Computer Science and Engineering (Data Science)",
+    shortDesc:
+      "4-year, 8-semester interdisciplinary programme blending mathematical expertise, data inference, Hadoop/Spark big data platforms, and business strategy.",
+    overview:
+      "Computer Science and Engineering (Data Science) is a 4-year, 8-semester undergraduate programme combining data inference, algorithm development, statistical analysis, and distributed computing to extract actionable insights from structured and unstructured datasets.",
+    specialisations: [
+      "Data Analytics: Understanding data, identifying patterns, and generating insights for business and research decisions.",
+      "Machine Learning: Intelligent systems that learn from data and make predictions without explicit programming.",
+      "Big Data Engineering: Managing and processing large-scale datasets using distributed systems and cloud technologies.",
+    ],
+    learningOutcomes: [
+      "Programming in Python and R, data structures, and algorithm design for data science.",
+      "SQL, NoSQL, and enterprise database management.",
+      "Distributed computing ecosystems including Hadoop and Apache Spark.",
+      "Statistical analysis and data visualization using IBM SPSS and Tableau, plus full-stack web technologies (HTML, CSS, JavaScript, server-side scripting).",
+    ],
+    curriculum: [
+      "Sem 1 (Computer Programming): Mathematics I (3), Physics (4), Basic Electrical Engineering (4), Computer Programming (3), Engineering Graphics (3), Basics of Civil Engineering & Mechanics (4), Holistic Education I (1), AEC I (1).",
+      "Sem 2 (Python Programming): Mathematics II (3), Chemistry (4), Basic Electronics (4), Python Programming (3), Basic Mechanical Engineering (3), English & Communication Skills (2), Workshop Practice Lab (1), Holistic Education II (1), AEC II (1).",
+      "Sem 3 (Data Structures): Digital Systems & Computer Architecture (3), Introduction to Data Science (4), Data Structures (3), Discrete Mathematics (3), DBMS (3), Design Thinking (2), Extended Reality (1), Data Structures Lab (1), DBMS Lab (1), Holistic Education III (1), AEC III (1), Environmental Science/NCC (2).",
+      "Sem 4 (Computer Networks): Statistical Data Engineering & Visualization (4), Operating Systems (3), OOP (4), Computer Networks (3), Entrepreneurship (2), Software Engineering & Project Management (2), OS/OOP/Networks Labs (3), Capstone Project I (1), Holistic Education IV (1), AEC IV (1), NCC (2).",
+      "Sem 5 (Cloud Computing): Machine Learning (3), Cloud Computing (3), Design & Analysis of Algorithms (4), Internet & Web Programming (3), Research Ethics & IPR (2), Cloud & Web Labs (2), Internship I (1), Program Elective I (3), Open Elective I (3), AEC V (1), NCC (2).",
+      "Sem 6 (Deep Learning): Natural Language Processing & Generative AI (3), Deep Learning (3), Big Data Analytics (3), Program Elective II (3), Open Elective II (3), NLP & Big Data Labs (2), Service-Learning Project (2), Capstone Project II (1), AEC VI (1), Global Elective II (2).",
+      "Sem 7 (Internship): Business Intelligence (3), Program Elective III (3), Program Elective IV (3), Internship II (1), Project Work I (3), Indian Knowledge System (1).",
+      "Sem 8 (Project): Program Elective V (3), Project Work II (6).",
+    ],
+    eligibility:
+      "Pass at +2 level with Physics, Mathematics and any one of 14 approved subjects with minimum 50% aggregate and 50% in Mathematics. International: IB (3 HL & 3 SL, 24 credits) or GCE/Edexcel (3 A levels, min grade C).",
+    careerPaths: [
+      "Data Scientist",
+      "Data Analyst",
+      "Machine Learning Engineer",
+      "Business Intelligence (BI) Analyst",
+      "Data Engineer",
+      "Big Data Engineer",
+      "AI Engineer",
+      "Statistician",
+      "Cloud Data Engineer",
+      "Data Architect",
+      "Research Scientist (Data Science & AI)",
+      "Data Specialist",
+    ],
+  },
+  {
+    id: "btech-cse-ds-lateral",
+    level: "Undergraduate · 3 Years (6 Semesters · Lateral Entry)",
+    title:
+      "B.Tech in Computer Science and Engineering (Data Science) – Lateral Entry",
+    shortDesc:
+      "Direct 2nd-year (Semester 3) entry for 3-year Engineering Diploma holders to pursue CSE with specialisation in Data Science, Big Data, and Business Intelligence.",
+    overview:
+      "Provides 3-year engineering diploma holders direct admission into Semester 3 of the B.Tech Computer Science and Engineering (Data Science) programme. Integrates core computer science engineering with statistical data modeling, Hadoop/Spark big data processing, generative AI, and business intelligence.",
+    specialisations: [
+      "Big Data & Distributed Systems: High-volume data pipelines with Apache Hadoop, Spark, and Cloud platforms.",
+      "Statistical Data Engineering & Visualization: Predictive analytics, IBM SPSS, and Tableau storytelling.",
+      "Applied Machine Learning & Generative AI: End-to-end ML, NLP, and enterprise decision support.",
+    ],
+    learningOutcomes: [
+      "Mastery of Python, R, SQL/NoSQL, Data Structures, Algorithms, and Statistical Data Engineering.",
+      "Hands-on experience building big data analytics pipelines, full-stack web data apps, and capstone projects.",
+      "Industry exposure through two mandatory internships, service learning, and final-year research/project work.",
+    ],
+    curriculum: [
+      "Direct Entry at Sem 3: Digital Systems & Computer Architecture (3), Introduction to Data Science (4), Data Structures (3), Discrete Mathematics (3), DBMS (3), Design Thinking (2), Extended Reality (1), Data Structures Lab (1), DBMS Lab (1), Holistic Education III (1), AEC III (1), Environmental Science/NCC (2).",
+      "Sem 4: Statistical Data Engineering & Visualization (4), Operating Systems (3), OOP (4), Computer Networks (3), Entrepreneurship (2), Software Engineering & Project Management (2), OS/OOP/Networks Labs (3), Capstone Project I (1), Holistic Education IV (1), AEC IV (1), NCC (2).",
+      "Sem 5: Machine Learning (3), Cloud Computing (3), Design & Analysis of Algorithms (4), Internet & Web Programming (3), Research Ethics & IPR (2), Cloud & Web Labs (2), Internship I (1), Program Elective I (3), Open Elective I (3), AEC V (1), NCC (2).",
+      "Sem 6: Natural Language Processing & Generative AI (3), Deep Learning (3), Big Data Analytics (3), Program Elective II (3), Open Elective II (3), NLP & Big Data Labs (2), Service-Learning Project (2), Capstone Project II (1), AEC VI (1), Global Elective II (2).",
+      "Sem 7: Business Intelligence (3), Program Elective III (3), Program Elective IV (3), Internship II (1), Project Work I (3), Indian Knowledge System (1).",
+      "Sem 8: Program Elective V (3), Project Work II (6).",
+    ],
+    eligibility:
+      "Candidates who have passed a 3-year Diploma in Computer Science and Engineering, Information Technology, or an equivalent approved engineering branch with a minimum aggregate of 50% (or equivalent grade) from a recognized Board of Technical Education.",
+    careerPaths: [
+      "Data Scientist",
+      "Data Engineer",
+      "Big Data Engineer",
+      "Business Intelligence (BI) Analyst",
+      "Data Analyst",
+      "Cloud Data Architect",
+    ],
+  },
+  {
+    id: "mtech-ds",
+    level: "Postgraduate · 2 Years (4 Semesters)",
+    title: "Master of Technology (M.Tech) in Data Science",
+    shortDesc:
+      "2-year, 4-semester postgraduate programme focusing on advanced mathematics, statistics, data mining, machine learning, NLP, Big Data, and supervised research dissertation.",
+    overview:
+      "M.Tech in Data Science is a two-year, four-semester postgraduate programme imparting advanced methodologies and concepts in mathematics, statistics, data warehousing, data mining, machine learning, NLP, and visualization techniques. Includes dedicated research labs and a multidisciplinary dissertation under faculty supervision.",
+    specialisations: [
+      "Natural Language Processing & Artificial Intelligence",
+      "Big Data Engineering & Real-Time Heterogeneous Data Analytics",
+      "Applied Statistical Modeling, Data Warehousing & Visualization",
+    ],
+    learningOutcomes: [
+      "Deep working knowledge of mathematics, statistics, and Data Science techniques for complex problem solving.",
+      "Data manipulation, statistical analysis, and visualization using IBM SPSS and Tableau.",
+      "Full-stack web technologies (HTML, CSS, JavaScript, server-side scripting) for dynamic data applications.",
+      "Scientific research article writing through a dedicated professional practice course and supervised dissertation.",
+    ],
+    curriculum: [
+      "4 Semesters (2 Years) combining advanced core courses in Statistical Inference, Data Mining & Warehousing, Machine Learning, Deep Learning, Natural Language Processing, Big Data Analytics, Research Methodology, and a full-scale Dissertation.",
+    ],
+    eligibility:
+      "Passed B.Tech / B.E degree in any discipline (circuit or non-circuit branch) or M.Sc in Computer Science [for M.Sc in Mathematics or Statistics, minimum 1 year of work experience] with a minimum of 55% aggregate. Final-year degree students (March–June 2026) with 55%+ aggregate in all conducted semesters are also eligible.",
+    careerPaths: [
+      "Senior Data Scientist",
+      "AI / NLP Research Engineer",
+      "Lead Data Architect",
+      "Big Data Solutions Specialist",
+      "Quantitative & Business Analytics Consultant",
+      "Doctoral Research (Ph.D.) & Academic Fellow",
+    ],
+  },
+];
+
 const FACULTY_ACHIEVEMENTS = [
   {
     name: "Dr. Michael Moses T",
@@ -133,7 +391,7 @@ export default function AboutUs() {
   const [activeStep, setActiveStep] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
   const [deanModalOpen, setDeanModalOpen] = useState(false);
-  const [programOpen, setProgramOpen] = useState(null);
+  const [selectedProgramme, setSelectedProgramme] = useState(null);
 
   useEffect(() => {
     if (hash) {
@@ -163,19 +421,15 @@ export default function AboutUs() {
       if (maxScroll <= 0) return;
 
       const scrollProgress = Math.min(Math.max(-rect.top / maxScroll, 0), 1);
-
       const firstItemTop = itemsRef.current[0]?.offsetTop || 0;
       const scrollDistance = scrollProgress * timelineEl.scrollHeight;
 
       setLineHeight(scrollDistance);
 
       let step = 0;
-
       itemsRef.current.forEach((item, index) => {
         if (!item) return;
-
         const itemPosition = item.offsetTop - firstItemTop;
-
         if (scrollDistance >= itemPosition) {
           step = index;
         }
@@ -242,7 +496,7 @@ export default function AboutUs() {
     <>
       <Navbar />
 
-      {/* About Hero (Full Color Photos) */}
+      {/* About Hero */}
       <section className="about-section">
         <OptimizedImage
           className="about-img top-left"
@@ -357,11 +611,11 @@ export default function AboutUs() {
             </p>
             <p>
               Located at the Bangalore Kengeri Campus under the School of
-              Engineering and Technology, the Department offers BTech in
-              Artificial Intelligence and Machine Learning, BTech CSE
-              Specialization in Data Science, BTech CSE Specialization in
-              Artificial Intelligence and Machine Learning, and MTech in Data
-              Science.
+              Engineering and Technology, the Department offers B.Tech in
+              Artificial Intelligence and Machine Learning, B.Tech CSE
+              Specialisation in Data Science, B.Tech CSE Specialisation in
+              Artificial Intelligence and Machine Learning (including Lateral
+              Entry tracks), and M.Tech in Data Science.
             </p>
             <p style={{ marginTop: "12px" }}>
               Our vision is to excel in human-centred AI and data-driven
@@ -377,106 +631,120 @@ export default function AboutUs() {
         </ScrollReveal>
       </section>
 
-      {/* Programmes Offered (Moved from Home, PhD Removed) */}
-      <section id="programs">
-        <div
-          style={{
-            textAlign: "center",
-            color: "#ffffff",
-            maxWidth: "740px",
-            marginBottom: "40px",
-          }}>
-          <h2 style={{ fontSize: "2.35rem", marginBottom: "10px" }}>
-            Programmes Offered
-          </h2>
-          <p style={{ color: "#e2e8f0", fontSize: "1rem" }}>
-            Industry-aligned undergraduate, postgraduate, and certification
-            tracks at Bangalore Kengeri Campus.
-          </p>
+      {/* Programmes Offered (Complete Catalog from Programs_Offered_2.docx) */}
+      <section
+        id="programs"
+        style={{
+          background: "#071936",
+          padding: "80px 8%",
+          display: "block",
+        }}>
+        <div style={{ maxWidth: "1220px", margin: "0 auto" }}>
+          <div
+            style={{
+              textAlign: "center",
+              color: "#ffffff",
+              maxWidth: "780px",
+              margin: "0 auto 44px",
+            }}>
+            <span
+              style={{
+                display: "inline-block",
+                fontSize: "0.8rem",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#fbbf24",
+                marginBottom: "8px",
+              }}>
+              Academic Programmes · Bangalore Kengeri Campus
+            </span>
+            <h2 style={{ fontSize: "2.35rem", marginBottom: "10px" }}>
+              Programmes Offered
+            </h2>
+            <p style={{ color: "#cbd5e1", fontSize: "1rem", lineHeight: 1.65 }}>
+              Explore full programme overviews, specialisations, semester-wise
+              curriculum structures, eligibility criteria, career roadmaps, and
+              admission steps.
+            </p>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(275px, 1fr))",
+              gap: "24px",
+            }}>
+            {PROGRAMMES_CATALOG.map((prog) => (
+              <article
+                key={prog.id}
+                style={{
+                  background: "#ffffff",
+                  color: "#0f172a",
+                  borderRadius: "18px",
+                  padding: "28px",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                  gap: "18px",
+                  boxShadow: "0 12px 30px rgba(0, 0, 0, 0.22)",
+                }}>
+                <div>
+                  <span
+                    style={{
+                      display: "inline-block",
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      padding: "4px 12px",
+                      borderRadius: "999px",
+                      background: "#e0f2fe",
+                      color: "#0369a1",
+                      marginBottom: "12px",
+                    }}>
+                    {prog.level}
+                  </span>
+                  <h3
+                    style={{
+                      fontSize: "1.22rem",
+                      color: "#071936",
+                      marginBottom: "10px",
+                      lineHeight: 1.35,
+                    }}>
+                    {prog.title}
+                  </h3>
+                  <p
+                    style={{
+                      color: "#475569",
+                      fontSize: "0.93rem",
+                      lineHeight: 1.6,
+                      margin: 0,
+                    }}>
+                    {prog.shortDesc}
+                  </p>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProgramme(prog)}
+                    style={{
+                      width: "100%",
+                      padding: "11px 16px",
+                      borderRadius: "10px",
+                      border: "none",
+                      background: "#071936",
+                      color: "#ffffff",
+                      fontWeight: 700,
+                      fontSize: "0.9rem",
+                      cursor: "pointer",
+                    }}>
+                    View Curriculum, Eligibility &amp; Details →
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
-
-        <StaggerGrid className="programs-grid" stagger={0.08}>
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/onlinedeg.jpg')",
-              }}>
-              <OptimizedImage
-                src="/assets/und-logo.webp"
-                alt="Undergraduate Logo"
-                className="profile-img"
-              />
-            </div>
-
-            <div className="card-body">
-              <div>
-                <h3>Undergraduate</h3>
-                <p>
-                  Comprehensive 4-year BTech programmes in AI &amp; ML and CSE
-                  specialisations in Data Science &amp; AIML (with Lateral Entry
-                  options) at Bangalore Kengeri Campus.
-                </p>
-              </div>
-              <button onClick={() => setProgramOpen("undergraduate")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/postgrad.jpg')",
-              }}>
-              <OptimizedImage
-                src="/assets/pg-logo.jpg"
-                alt="Postgraduate Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <div>
-                <h3>Postgraduate</h3>
-                <p>
-                  2-year MTech in Data Science focused on advanced theoretical
-                  foundations, big data analytics, research, and specialization.
-                </p>
-              </div>
-              <button onClick={() => setProgramOpen("postgraduate")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-
-          <StaggerItem className="card">
-            <div
-              className="card-header"
-              style={{
-                backgroundImage: "url('/assets/onlinedeg.jpg')",
-              }}>
-              <OptimizedImage
-                src="/assets/ondeg-logo.jpg"
-                alt="Industry Certifications Logo"
-                className="profile-img"
-              />
-            </div>
-            <div className="card-body">
-              <div>
-                <h3>Certifications &amp; Exchange</h3>
-                <p>
-                  Industry certifications (CISCO, Red Hat, MongoDB, Oracle
-                  Academy), Honors/Minors, and international university
-                  exchange.
-                </p>
-              </div>
-              <button onClick={() => setProgramOpen("online")}>
-                More Info
-              </button>
-            </div>
-          </StaggerItem>
-        </StaggerGrid>
       </section>
 
       {/* Scholarly Engagements & Faculty Achievements */}
@@ -493,6 +761,7 @@ export default function AboutUs() {
                 fontSize: "2.2rem",
                 marginBottom: "10px",
                 textAlign: "center",
+                color: "#071936",
               }}>
               Scholarly Engagements &amp; Faculty Achievements
             </h2>
@@ -508,17 +777,17 @@ export default function AboutUs() {
             </p>
           </ScrollReveal>
 
-          <StaggerGrid
+          <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
               gap: "24px",
             }}>
             {FACULTY_ACHIEVEMENTS.map((item) => (
-              <StaggerItem
+              <article
                 key={item.name}
                 style={{
-                  background: "#fff",
+                  background: "#ffffff",
                   padding: "26px",
                   borderRadius: "18px",
                   border: "1px solid rgba(15, 23, 42, 0.08)",
@@ -537,15 +806,26 @@ export default function AboutUs() {
                   }}>
                   {item.badge}
                 </span>
-                <h3 style={{ fontSize: "1.25rem", marginBottom: "8px" }}>
+                <h3
+                  style={{
+                    fontSize: "1.2rem",
+                    marginBottom: "8px",
+                    color: "#071936",
+                  }}>
                   {item.name}
                 </h3>
-                <p style={{ color: "#475569", fontSize: "0.95rem" }}>
+                <p
+                  style={{
+                    color: "#475569",
+                    fontSize: "0.94rem",
+                    lineHeight: 1.6,
+                    margin: 0,
+                  }}>
                   {item.detail}
                 </p>
-              </StaggerItem>
+              </article>
             ))}
-          </StaggerGrid>
+          </div>
         </div>
       </section>
 
@@ -585,143 +865,101 @@ export default function AboutUs() {
         </ScrollReveal>
       </section>
 
-      {/* Programme Information Modal */}
-      {programOpen && (
+      {/* Detailed Programme Modal (All sections from Programs_Offered_2.docx) */}
+      {selectedProgramme && (
         <div
           className="modal open"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              setProgramOpen(null);
+              setSelectedProgramme(null);
             }
           }}>
-          <div className="modal-content program-modal">
-            <button className="close-btn" onClick={() => setProgramOpen(null)}>
+          <div
+            className="modal-content program-modal"
+            style={{ maxWidth: "820px", maxHeight: "88vh", overflowY: "auto" }}>
+            <button
+              className="close-btn"
+              onClick={() => setSelectedProgramme(null)}>
               &times;
             </button>
 
-            {programOpen === "undergraduate" && (
-              <>
-                <h2>Undergraduate Programmes (Bangalore Kengeri Campus)</h2>
-                <p>
-                  Comprehensive 4-year (8-semester) undergraduate engineering
-                  programmes building strong theoretical foundations and
-                  hands-on industry expertise.
-                </p>
+            <span
+              style={{
+                display: "inline-block",
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                padding: "4px 12px",
+                borderRadius: "999px",
+                background: "#071936",
+                color: "#ffffff",
+                marginBottom: "10px",
+              }}>
+              {selectedProgramme.level}
+            </span>
 
-                <h3>
-                  1. BTech in Artificial Intelligence and Machine Learning
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Focus Areas:</strong> Intelligent systems, neural
-                    networks, deep learning, natural language processing,
-                    computer vision, supervised/unsupervised learning, and
-                    real-world AI application design.
-                  </li>
-                  <li>
-                    <strong>Selection Process:</strong> Entrance Test (ET – 90
-                    mins), Skill Assessment (SA), Micro Presentation (MP), and
-                    Personal Interview (PI).
-                  </li>
-                </ul>
+            <h2 style={{ color: "#071936", marginTop: 0 }}>
+              {selectedProgramme.title}
+            </h2>
 
-                <h3>
-                  2. BTech in Computer Science and Engineering (Artificial
-                  Intelligence and Machine Learning)
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
-                    Entry (for 3-year Diploma holders).
-                  </li>
-                  <li>
-                    <strong>Core Pillars:</strong> Artificial Intelligence,
-                    Machine Learning, Computer Science fundamentals
-                    (programming, algorithms, databases, OS, software
-                    engineering), and Data Science.
-                  </li>
-                  <li>
-                    <strong>Career Outcomes:</strong> Machine Learning Engineer,
-                    AI Solutions Developer, Deep Learning Engineer, Predictive
-                    Analytics Specialist.
-                  </li>
-                </ul>
+            <h3>Programme Overview</h3>
+            <p>{selectedProgramme.overview}</p>
 
-                <h3>
-                  3. BTech in Computer Science and Engineering (Data Science)
-                </h3>
-                <ul>
-                  <li>
-                    <strong>Tracks:</strong> Regular (4 Years) &amp; Lateral
-                    Entry (for 3-year Diploma holders).
-                  </li>
-                  <li>
-                    <strong>Core Pillars:</strong> Data Science, Artificial
-                    Intelligence, Big Data Analytics (distributed systems, cloud
-                    platforms), and Computer Science fundamentals.
-                  </li>
-                  <li>
-                    <strong>Career Outcomes:</strong> Data Analyst, Business
-                    Intelligence (BI) Analyst, Big Data Engineer, Data Pipeline
-                    Engineer, Cloud Data Engineer, Data Architect.
-                  </li>
-                </ul>
-              </>
-            )}
+            <h3>Areas of Specialisation / Focus Tracks</h3>
+            <ul>
+              {selectedProgramme.specialisations.map((s, i) => (
+                <li key={i}>{s}</li>
+              ))}
+            </ul>
 
-            {programOpen === "postgraduate" && (
-              <>
-                <h2>Postgraduate Programme (Bangalore Kengeri Campus)</h2>
-                <p>
-                  Postgraduate studies focused on advanced knowledge,
-                  research-driven specialization, and industry leadership in
-                  Data Science.
-                </p>
-                <h3>MTech in Data Science (2 Years)</h3>
-                <ul>
-                  <li>
-                    <strong>Focus Areas:</strong> Advanced data analytics,
-                    machine learning, deep learning, big data engineering,
-                    intelligent systems, and applied research projects.
-                  </li>
-                  <li>
-                    <strong>Eligibility:</strong> BTech / BE / MSc in a relevant
-                    discipline with a minimum of 55% aggregate marks from a
-                    recognized university.
-                  </li>
-                </ul>
-              </>
-            )}
+            <h3>Learning Outcomes (What You Will Learn)</h3>
+            <ul>
+              {selectedProgramme.learningOutcomes.map((lo, i) => (
+                <li key={i}>{lo}</li>
+              ))}
+            </ul>
 
-            {programOpen === "online" && (
-              <>
-                <h2>
-                  Industry Certifications, Honors &amp; Experiential Learning
-                </h2>
-                <p>
-                  Students complement their core degree with industry-recognized
-                  certifications, interdisciplinary minors, and global exposure.
-                </p>
-                <h3>Key Opportunities</h3>
-                <ul>
-                  <li>
-                    <strong>Industry Certifications:</strong> CISCO, Red Hat,
-                    MongoDB, Festo, and Oracle Academy certifications in AIML
-                    and Data Science.
-                  </li>
-                  <li>
-                    <strong>Experiential Learning:</strong> Mandatory
-                    internships, real-time industry projects, hackathons, and
-                    Service Learning initiatives.
-                  </li>
-                  <li>
-                    <strong>Global &amp; Interdisciplinary Exposure:</strong>{" "}
-                    Honors/Minors programmes and international university
-                    exchange opportunities.
-                  </li>
-                </ul>
-              </>
-            )}
+            <h3>Academic Curriculum &amp; Programme Structure</h3>
+            <ul>
+              {selectedProgramme.curriculum.map((sem, i) => (
+                <li key={i} style={{ marginBottom: "8px" }}>
+                  {sem}
+                </li>
+              ))}
+            </ul>
+
+            <h3>Eligibility Criteria (Including Lateral Entry)</h3>
+            <p>{selectedProgramme.eligibility}</p>
+
+            <h3>Career Paths After Graduation</h3>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "8px",
+                margin: "10px 0 18px",
+              }}>
+              {selectedProgramme.careerPaths.map((role, i) => (
+                <span
+                  key={i}
+                  style={{
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                    padding: "5px 12px",
+                    borderRadius: "999px",
+                    background: "#e0f2fe",
+                    color: "#0369a1",
+                  }}>
+                  {role}
+                </span>
+              ))}
+            </div>
+
+            <h3>How to Join (5-Step Admission Process)</h3>
+            <ul>
+              {ADMISSION_STEPS.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ul>
           </div>
         </div>
       )}
@@ -743,53 +981,14 @@ export default function AboutUs() {
             (Deemed to be University). Established in 2009, SoET is a unique and
             fastest-growing school that equips students and scholars with the
             skills and competencies necessary to navigate the complexities of
-            today&apos;s dynamic world. The school offers a wide range of
-            programmes approved by the University Grants Commission (UGC) and
-            All India Council for Technical Education (AICTE) and accredited by
-            the National Assessment and Accreditation Council (NAAC) and
-            National Board for Accreditation (NBA) through a blend of
-            project-based and multidisciplinary curricula in emerging
-            technologies including Honors and Minors in AI&amp;ML, Psychology,
-            CIMA, Management, Geomatics, and Architecture.
+            today&apos;s dynamic world.
           </p>
           <p>
-            Spread across 78.5 acres, Kengeri Campus located off Mysore Road, is
-            lush green with several amenities. The Mysore Horticulture Society,
-            Lalbagh, Bangalore has awarded the Special Outstanding Prize of
-            &apos;Best Ornamental Gardens&apos; to Kengeri Campus. The vibrancy
-            of the campus is in its diversity among the students and faculty.
-            Centres such as the Centre of Excellence (COE) in E-Mobility, and
-            Frontier Materials, enable our researchers and scientists to be at
-            the forefront of cutting-edge research, actively bridging the gap
-            between innovation and education.
-          </p>
-          <p>
-            The university instills critical thinking in our graduates to
-            recognize human and societal needs; design innovativeness, and
-            sustainable engineering solutions. Embrace an international
-            perspective; and create value through entrepreneurial efforts.
-          </p>
-          <p>
-            Our graduates stand out as exceptional problem-solvers, adept
-            leaders, and skilled communicators through the holistic education
-            imparted to them by the university. They exhibit remarkable
-            adaptability in the face of new challenges within diverse,
-            multicultural environments. Committed to continuous learning, they
-            keep abreast of evolving and emerging technologies and stay
-            responsive to the ever-changing demands of the workplace.
-          </p>
-          <p>
-            SoET is an internationally recognized center of leading-edge
-            technology and many students find unparalleled opportunities for
-            real-world experience before they enter the workforce. CHRIST
-            strives to develop the citizens of tomorrow by nurturing the
-            individual&apos;s holistic development to make an effective
-            contribution to society in a dynamic environment, which drives us
-            toward the pursuit of excellence.
-          </p>
-          <p>
-            I invite you to be part of this unique transformative journey with
-            our motto of &apos;Excellence and Service&apos;.
+            Spread across 78.5 acres, Kengeri Campus located off Mysore Road is
+            lush green with several amenities, Centres of Excellence in
+            E-Mobility and Frontier Materials, and multidisciplinary Honours and
+            Minors in AI&amp;ML, Psychology, CIMA, Management, Geomatics, and
+            Architecture.
           </p>
           <p>
             <strong>DR. RAGHUNANDAN KUMAR</strong>

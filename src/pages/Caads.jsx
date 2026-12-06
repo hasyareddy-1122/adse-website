@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import OptimizedImage from "../components/OptimizedImage.jsx";
+import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import OptimizedImage from "../components/OptimizedImage.jsx";
 import {
   ScrollReveal,
   StaggerGrid,
@@ -13,122 +13,186 @@ import "./Caads.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-const CAADS_FACULTY_COORDINATOR = {
-  name: "Dr. Santrupth B C",
-  role: "Faculty Coordinator — CAADS",
-  department: "Department of AI, ML & Data Science",
-  image: "/assets/faculty/santrupth.jpg",
-};
-
-const CAADS_OFFICE_BEARERS = [
+const POLAROID_PHOTOS = [
   {
-    position: "President",
-    name: "Stacy Anna Dsouza",
-    image: "/assets/caads/stacy-anna-dsouza.png",
+    id: "caads-pol-1",
+    src: "/assets/caads/DSC03270.JPG",
+    caption: "CAADS Inauguration",
+    tilt: -9,
+    x: 2,
+    y: 4,
   },
   {
-    position: "Vice President",
-    name: "Harshdeep Sharma",
-    image: "/assets/caads/harshdeep-sharma.png",
+    id: "caads-pol-2",
+    src: "/assets/caads/DSC03271.JPG",
+    caption: "Lamp Lighting Ceremony",
+    tilt: 7,
+    x: 24,
+    y: 8,
   },
   {
-    position: "Secretary",
-    name: "Sanjana Sudhir Ullal",
-    image: "/assets/caads/sanjana-sudhir-ullal.png",
+    id: "caads-pol-3",
+    src: "/assets/caads/DSC03272.JPG",
+    caption: "Leadership Address",
+    tilt: -5,
+    x: 44,
+    y: 5,
   },
   {
-    position: "Club Coordinator",
-    name: "Mertwin Pinto",
-    image: "/assets/caads/mertwin-pinto.png",
+    id: "caads-pol-4",
+    src: "/assets/caads/DSC03273.JPG",
+    caption: "Office Bearers Investiture",
+    tilt: 8,
+    x: 8,
+    y: 22,
   },
   {
-    position: "Club Coordinator",
-    name: "Prajwal S Hangaragi",
-    image: "/assets/caads/prajwal-s-hangaragi.png",
+    id: "caads-pol-5",
+    src: "/assets/caads/DSC03274.JPG",
+    caption: "CAADS Core Committee",
+    tilt: -7,
+    x: 32,
+    y: 20,
   },
   {
-    position: "Event Head",
-    name: "Vedant Joshi",
-    image: "/assets/caads/vedant-joshi.png",
+    id: "caads-pol-6",
+    src: "/assets/caads/DSC03275.JPG",
+    caption: "Student Cohort Assembly",
+    tilt: 6,
+    x: 50,
+    y: 24,
   },
   {
-    position: "AI Club Head",
-    name: "Prajwal V L",
-    image: "/assets/caads/prajwal-v-l.png",
+    id: "caads-pol-7",
+    src: "/assets/caads/DSC03279.JPG",
+    caption: "Faculty & Student Mentors",
+    tilt: -8,
+    x: 4,
+    y: 40,
   },
   {
-    position: "AI Club Head",
-    name: "Joel J George",
-    image: "/assets/caads/joel-j-george.png",
+    id: "caads-pol-8",
+    src: "/assets/caads/DSC03280.JPG",
+    caption: "Annual Vision Launch",
+    tilt: 5,
+    x: 26,
+    y: 38,
   },
   {
-    position: "Data Science Club Head",
-    name: "Joel Anthony D’silva",
-    image: "/assets/caads/joel-anthony-d-silva.png",
+    id: "caads-pol-9",
+    src: "/assets/caads/DSC03281.JPG",
+    caption: "Technical Track Briefing",
+    tilt: -6,
+    x: 46,
+    y: 41,
   },
   {
-    position: "Data Science Club Head",
-    name: "Turimella Lakshmi Swetha",
-    image: "/assets/caads/turimella-lakshmi-swetha.png",
+    id: "caads-pol-10",
+    src: "/assets/caads/DSC03282.JPG",
+    caption: "CAADS Student Innovators",
+    tilt: 9,
+    x: 10,
+    y: 54,
   },
   {
-    position: "Media Head",
-    name: "Jason Cyrus",
-    image: "/assets/caads/jason-cyrus.png",
+    id: "caads-pol-11",
+    src: "/assets/caads/DSC03283.JPG",
+    caption: "Department Fellowship",
+    tilt: -4,
+    x: 32,
+    y: 52,
   },
   {
-    position: "Media Head",
-    name: "Jemimah Anna Anil",
-    image: "/assets/caads/jemimah-anna-anil.png",
+    id: "caads-pol-12",
+    src: "/assets/caads/DSC03284.JPG",
+    caption: "CAADS AY 2026–27",
+    tilt: 7,
+    x: 48,
+    y: 55,
   },
 ];
 
-const DEFAULT_CAADS = {
-  title: "CAADS",
-  subtitle:
-    "Christ Association of AIML & DS Students – where innovation meets collaboration.",
-  rows: [
-    {
-      text: "The Centre for AIML & Data Science (CAADS) at CHRIST (Deemed to be University) is a hub for innovation, research, and academic excellence in the fields of Artificial Intelligence and Data Science. It serves as a bridge between theory and practice, enabling students and faculty to work on cutting-edge projects, workshops, and industry collaborations.",
-      image: "/assets/caads1.jpg",
-      alt: "CAADS Overview",
-    },
-    {
-      text: "CAADS regularly organizes seminars, industrial visits, hackathons, and hands-on training sessions where students gain exposure to real-world applications of AI and DS. The center actively encourages participation in research publications, competitions, and interdisciplinary projects that shape the future of intelligent systems.",
-      image: "/assets/caads2.jpg",
-      alt: "CAADS Workshop",
-    },
-    {
-      text: "Through its dedicated team of faculty mentors and student committees, CAADS nurtures creativity, problem-solving, and leadership. It also establishes strong connections with leading industries, research organizations, and academic institutions, providing students with invaluable exposure and opportunities.",
-      image: "/assets/caads3.jpg",
-      alt: "CAADS Students",
-    },
-  ],
-  quote:
-    '"CAADS is more than just a center – it is a vision for empowering students with knowledge, innovation, and the spirit of discovery."',
-};
+function FallingPolaroidStack({ photos }) {
+  const [visibleCount, setVisibleCount] = useState(2);
+  const [fadingOut, setFadingOut] = useState(false);
 
-function resolveMediaUrl(url) {
-  if (!url) return "";
-  if (/^https?:\/\//i.test(url)) return url;
-  return getApiUrl(url.startsWith("/") ? url : `/${url}`);
-}
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisibleCount((prev) => {
+        if (prev < photos.length) {
+          return prev + 1;
+        }
+        setFadingOut(true);
+        setTimeout(() => {
+          setVisibleCount(2);
+          setFadingOut(false);
+        }, 650);
+        return prev;
+      });
+    }, 1500);
 
-function getEventStartTime(dateStr) {
-  if (!dateStr) return 0;
-  const startPart = String(dateStr)
-    .split(/\s*(?:-|–)\s*/)[0]
-    .trim();
-  const parsed = Date.parse(startPart);
-  if (!Number.isNaN(parsed)) return parsed;
-  const withYear = Date.parse(`${startPart} 2026`);
-  return Number.isNaN(withYear) ? 0 : withYear;
+    return () => clearInterval(interval);
+  }, [photos.length]);
+
+  const displayedPhotos = photos.slice(0, visibleCount);
+
+  return (
+    <div className="caads-polaroid-stage" aria-hidden="true">
+      <motion.div
+        animate={{ opacity: fadingOut ? 0 : 1 }}
+        transition={{ duration: 0.6, ease: "easeInOut" }}
+        style={{ position: "relative", width: "100%", height: "100%" }}>
+        <AnimatePresence>
+          {displayedPhotos.map((photo, idx) => (
+            <motion.div
+              key={`${photo.id ?? idx}-${idx}`}
+              initial={{
+                opacity: 0,
+                y: -150,
+                scale: 1.12,
+                rotate: (photo.tilt || 0) * 1.8,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                rotate: photo.tilt || 0,
+              }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{
+                type: "spring",
+                stiffness: 170,
+                damping: 18,
+                mass: 0.9,
+              }}
+              className="caads-polaroid-card"
+              style={{
+                left: `${photo.x}%`,
+                top: `${photo.y}%`,
+                zIndex: idx + 1,
+              }}>
+              <div className="caads-polaroid-img-wrap">
+                <img src={photo.src} alt={photo.caption || "CAADS Moment"} />
+              </div>
+              <span className="caads-polaroid-caption">
+                {photo.caption || "CAADS"}
+              </span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
 }
 
 export default function Caads() {
-  const [data, setData] = useState(DEFAULT_CAADS);
-  const [seminars, setSeminars] = useState([]);
-  const [caadsEvents, setCaadsEvents] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [activeEvent, setActiveEvent] = useState(null);
+  const [polaroids, setPolaroids] = useState(POLAROID_PHOTOS);
+  const [coordinator, setCoordinator] = useState(null);
+  const [officeBearers, setOfficeBearers] = useState([]);
+  const [eventsList, setEventsList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,36 +203,53 @@ export default function Caads() {
           cache: "no-store",
         });
         if (!res.ok) return;
-        const json = await res.json();
-        const content = json?.content ?? {};
+        const data = await res.json();
+        const content = data?.content ?? {};
         if (cancelled) return;
 
-        const saved = content["caads.content"];
-        if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-          setData({
-            title: saved.title || DEFAULT_CAADS.title,
-            subtitle: saved.subtitle || DEFAULT_CAADS.subtitle,
-            rows:
-              Array.isArray(saved.rows) && saved.rows.length > 0
-                ? saved.rows
-                : DEFAULT_CAADS.rows,
-            quote: saved.quote || DEFAULT_CAADS.quote,
-          });
-        }
-
-        if (Array.isArray(content["seminars.items"])) {
-          setSeminars(content["seminars.items"]);
-        }
-
-        const groupedActivities = content["department.activityItems"]?.caads;
-        if (Array.isArray(groupedActivities)) {
-          const sortedNewestFirst = [...groupedActivities].sort(
-            (a, b) => getEventStartTime(b.date) - getEventStartTime(a.date),
+        if (
+          Array.isArray(content["caads.polaroids"]) &&
+          content["caads.polaroids"].length > 0
+        ) {
+          setPolaroids(
+            content["caads.polaroids"].map((item, idx) => ({
+              id: item.id ?? `caads-api-${idx}`,
+              src: item.src || item.image,
+              caption: item.caption || item.title || "CAADS",
+              tilt:
+                typeof item.tilt === "number"
+                  ? item.tilt
+                  : POLAROID_PHOTOS[idx % POLAROID_PHOTOS.length].tilt,
+              x:
+                typeof item.x === "number"
+                  ? item.x
+                  : POLAROID_PHOTOS[idx % POLAROID_PHOTOS.length].x,
+              y:
+                typeof item.y === "number"
+                  ? item.y
+                  : POLAROID_PHOTOS[idx % POLAROID_PHOTOS.length].y,
+            })),
           );
-          setCaadsEvents(sortedNewestFirst);
+        }
+
+        if (
+          content["caads.coordinator"] &&
+          typeof content["caads.coordinator"] === "object"
+        ) {
+          setCoordinator(content["caads.coordinator"]);
+        }
+
+        if (Array.isArray(content["caads.bearers"])) {
+          setOfficeBearers(content["caads.bearers"]);
+        }
+
+        if (Array.isArray(content["caads.events"])) {
+          setEventsList(content["caads.events"]);
         }
       } catch (err) {
-        console.error("Failed to load CAADS dynamic content:", err);
+        console.error("Failed to load CAADS content:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
 
@@ -178,112 +259,216 @@ export default function Caads() {
     };
   }, []);
 
+  const categories = [
+    "All",
+    ...Array.from(new Set(eventsList.map((ev) => ev.category).filter(Boolean))),
+  ];
+
+  const filteredEvents =
+    selectedCategory === "All"
+      ? eventsList
+      : eventsList.filter((ev) => ev.category === selectedCategory);
+
   return (
     <div className="caads-page">
       <Navbar />
 
-      {/* Hero */}
-      <section className="caads-hero">
-        <motion.div
-          className="caads-hero-content"
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: HERO_EASE }}>
-          <h1>{data.title}</h1>
-          <p>{data.subtitle}</p>
-        </motion.div>
+      {/* Wide Split Hero Banner: Far-Left 12 Falling CAADS Polaroids | Clear Center Gap | Far-Right CAADS Heading */}
+      <section className="caads-hero caads-hero-split">
+        <div className="caads-hero-split-inner">
+          <div className="caads-hero-left">
+            <FallingPolaroidStack photos={polaroids} />
+          </div>
+
+          <div className="caads-hero-gap" aria-hidden="true" />
+
+          <motion.div
+            className="caads-hero-right"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.65, ease: HERO_EASE }}>
+            <span className="caads-hero-eyebrow">
+              Department of AI &amp; Data Science Engineering
+            </span>
+            <h1>CAADS</h1>
+            <p>
+              CHRIST Association of AI and Data Science — empowering student
+              innovators through hackathons, peer bootcamps, Tech Utsav, and
+              NEXUS.
+            </p>
+          </motion.div>
+        </div>
       </section>
 
       {/* About CAADS */}
       <section className="about-caads-section">
         <ScrollReveal>
           <h2>
-            About <span>{data.title}</span>
+            About <span>CAADS</span>
           </h2>
+          <p className="caads-section-sub">
+            Fostering a vibrant student-led ecosystem of Artificial
+            Intelligence, Machine Learning, and Data Science innovation.
+          </p>
         </ScrollReveal>
 
-        {data.rows.map((row, idx) => (
-          <ScrollReveal
-            key={idx}
-            className={`caads-row${idx % 2 === 1 ? " reverse" : ""}`}
-            delay={idx === 0 ? 0 : 0.05}>
-            <div className="caads-row-text">
-              <p>{row.text}</p>
-            </div>
-            {row.image && (
-              <div className="caads-row-img">
-                <OptimizedImage
-                  src={resolveMediaUrl(row.image)}
-                  alt={row.alt || `${data.title} highlight ${idx + 1}`}
-                />
-              </div>
-            )}
-          </ScrollReveal>
-        ))}
+        <ScrollReveal className="caads-row">
+          <div className="caads-row-text">
+            <p>
+              The CHRIST Association of AI and Data Science (CAADS) serves as
+              the flagship student body of the Department of AI and Data Science
+              Engineering at CHRIST (Deemed to be University), Bangalore Kengeri
+              Campus. It bridges classroom theory with hands-on engineering
+              through peer-led bootcamps, coding sprints, and industry
+              colloquiums.
+            </p>
+          </div>
+          <div className="caads-row-img">
+            <OptimizedImage
+              src="/assets/Table-discussion.png"
+              alt="CAADS Student Committee"
+            />
+          </div>
+        </ScrollReveal>
 
-        {/* Leadership & Office Bearers (2026–2027) */}
-        <section className="caads-team-section">
+        <ScrollReveal className="caads-row reverse" delay={0.05}>
+          <div className="caads-row-text">
+            <p>
+              From flagship technical festivals like Tech Utsav and NEXUS to
+              grassroots developer workshops and volunteer orientation drives,
+              CAADS nurtures leadership, collaborative problem-solving, and
+              research culture across every undergraduate cohort.
+            </p>
+          </div>
+          <div className="caads-row-img">
+            <OptimizedImage
+              src="/assets/GPU-Labs.png"
+              alt="CAADS Hackathon & Labs"
+            />
+          </div>
+        </ScrollReveal>
+
+        <p className="caads-quote">
+          &ldquo;Where curiosity meets computation — building tomorrow&apos;s
+          responsible AI leaders today.&rdquo;
+        </p>
+
+        {/* Leadership & Faculty Coordinator Section (Database-Driven) */}
+        <div className="caads-team-section">
           <ScrollReveal>
             <h2>
-              Leadership &amp; <span>Office Bearers</span>
+              Leadership &amp; <span>Coordinators</span>
             </h2>
-            <p className="caads-section-sub">Academic Year 2026–2027</p>
+            <p className="caads-section-sub">
+              Guided by dedicated faculty mentorship and driven by student
+              office bearers.
+            </p>
           </ScrollReveal>
 
-          <ScrollReveal className="caads-coordinator-wrap">
-            <article className="caads-member-card coordinator">
-              <div className="caads-member-photo">
-                <OptimizedImage
-                  src={CAADS_FACULTY_COORDINATOR.image}
-                  alt={CAADS_FACULTY_COORDINATOR.name}
-                />
-              </div>
-              <span className="caads-role-badge">
-                {CAADS_FACULTY_COORDINATOR.role}
-              </span>
-              <h3>{CAADS_FACULTY_COORDINATOR.name}</h3>
-              <p>{CAADS_FACULTY_COORDINATOR.department}</p>
-            </article>
-          </ScrollReveal>
-
-          <StaggerGrid className="caads-bearers-grid" stagger={0.05}>
-            {CAADS_OFFICE_BEARERS.map((member, idx) => (
-              <StaggerItem key={`${member.position}-${member.name}-${idx}`}>
-                <article className="caads-member-card">
-                  <div className="caads-member-photo">
-                    <OptimizedImage src={member.image} alt={member.name} />
-                  </div>
-                  <span className="caads-role-badge">{member.position}</span>
-                  <h3>{member.name}</h3>
-                </article>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
-        </section>
-
-        {/* Events by CAADS (Newest First, Managed via Dashboard -> department.activityItems -> caads) */}
-        {caadsEvents.length > 0 && (
-          <section className="caads-events-section">
-            <ScrollReveal>
-              <h2>
-                Events by <span>{data.title}</span>
-              </h2>
-              <p className="caads-section-sub">
-                Academic Year 2026–2027 Calendar &amp; Initiatives
-              </p>
-            </ScrollReveal>
-            <StaggerGrid className="caads-events-grid" stagger={0.05}>
-              {caadsEvents.map((ev, idx) => (
-                <StaggerItem key={ev.id ?? idx}>
-                  <article className="caads-event-card">
-                    {ev.image && (
-                      <div className="caads-event-img">
-                        <OptimizedImage
-                          src={resolveMediaUrl(ev.image)}
-                          alt={ev.title || "CAADS Event"}
+          {loading ? (
+            <p style={{ textAlign: "center", color: "#64748b" }}>
+              Loading leadership &amp; office bearers...
+            </p>
+          ) : (
+            <>
+              {coordinator && (
+                <div className="caads-coordinator-wrap">
+                  <article className="caads-member-card coordinator">
+                    {coordinator.image && (
+                      <div className="caads-member-photo caads-coordinator-photo">
+                        <img
+                          src={coordinator.image}
+                          alt={coordinator.name}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
                         />
                       </div>
                     )}
+                    {coordinator.role && (
+                      <span className="caads-role-badge">
+                        {coordinator.role}
+                      </span>
+                    )}
+                    <h3>{coordinator.name}</h3>
+                    {coordinator.department && <p>{coordinator.department}</p>}
+                  </article>
+                </div>
+              )}
+
+              {officeBearers.length > 0 ? (
+                <StaggerGrid className="caads-bearers-grid" stagger={0.05}>
+                  {officeBearers.map((member, idx) => (
+                    <StaggerItem key={member.id ?? `${member.name}-${idx}`}>
+                      <article className="caads-member-card">
+                        {member.image && (
+                          <div className="caads-member-photo caads-coordinator-photo">
+                            <img src={member.image} alt={member.name} />
+                          </div>
+                        )}
+                        {member.role && (
+                          <span className="caads-role-badge">
+                            {member.role}
+                          </span>
+                        )}
+                        <h3>{member.name}</h3>
+                        {member.department && <p>{member.department}</p>}
+                      </article>
+                    </StaggerItem>
+                  ))}
+                </StaggerGrid>
+              ) : (
+                !coordinator && (
+                  <p style={{ textAlign: "center", color: "#64748b" }}>
+                    No office bearers published yet.
+                  </p>
+                )
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Events by CAADS Section (Database-Driven, Text-Only Cards — No Images) */}
+        <div className="caads-events-section" id="caads-events">
+          <ScrollReveal>
+            <h2>
+              Events by <span>CAADS</span>
+            </h2>
+            <p className="caads-section-sub">
+              Workshops, bootcamps, hackathons, Tech Utsav, and NEXUS organized
+              by CAADS.
+            </p>
+          </ScrollReveal>
+
+          {loading ? (
+            <p style={{ textAlign: "center", color: "#64748b" }}>
+              Loading CAADS events...
+            </p>
+          ) : eventsList.length === 0 ? (
+            <p style={{ textAlign: "center", color: "#64748b" }}>
+              No CAADS events published yet.
+            </p>
+          ) : (
+            <>
+              {categories.length > 1 && (
+                <div className="caads-filter-pills">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={`caads-pill-btn${selectedCategory === cat ? " active" : ""}`}
+                      onClick={() => setSelectedCategory(cat)}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="caads-events-grid">
+                {filteredEvents.map((ev, idx) => (
+                  <article
+                    key={ev.id ?? ev.sl ?? `${ev.title}-${idx}`}
+                    className="caads-event-card caads-event-card--text">
                     <div className="caads-event-body">
                       <div className="caads-event-meta">
                         {ev.category && (
@@ -295,69 +480,50 @@ export default function Caads() {
                       </div>
                       <h3>{ev.title}</h3>
                       {ev.venue && (
-                        <p className="caads-event-venue">
-                          <strong>Venue:</strong> {ev.venue}
-                        </p>
+                        <p className="caads-event-venue">Venue: {ev.venue}</p>
                       )}
-                      {ev.description && <p>{ev.description}</p>}
+                      <p>{ev.summary || ev.description}</p>
+                      <button
+                        type="button"
+                        className="caads-event-details-btn"
+                        onClick={() => setActiveEvent(ev)}>
+                        View Details →
+                      </button>
                     </div>
                   </article>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-          </section>
-        )}
-
-        {seminars.length > 0 && (
-          <section style={{ marginTop: "48px" }}>
-            <ScrollReveal>
-              <h2>Seminars &amp; Technical Sessions</h2>
-            </ScrollReveal>
-            <StaggerGrid className="events-list" stagger={0.06}>
-              {seminars.map((item, idx) => (
-                <StaggerItem key={item.id ?? idx}>
-                  <article className="event">
-                    <div className="event-details">
-                      {item.image && (
-                        <OptimizedImage
-                          src={resolveMediaUrl(item.image)}
-                          alt={item.title || "Seminar"}
-                          style={{
-                            width: "100%",
-                            maxHeight: "240px",
-                            objectFit: "cover",
-                            borderRadius: "8px",
-                            marginBottom: "12px",
-                          }}
-                        />
-                      )}
-                      <h3>{item.title || "Untitled Seminar"}</h3>
-                      {item.speakerOrDate && (
-                        <p>
-                          <strong>Schedule / Speaker:</strong>{" "}
-                          {item.speakerOrDate}
-                        </p>
-                      )}
-                      {item.venue && (
-                        <p>
-                          <strong>Venue:</strong> {item.venue}
-                        </p>
-                      )}
-                      {item.description && <p>{item.description}</p>}
-                    </div>
-                  </article>
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
-          </section>
-        )}
-
-        {data.quote && (
-          <ScrollReveal>
-            <p className="caads-quote">{data.quote}</p>
-          </ScrollReveal>
-        )}
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </section>
+
+      {/* Event Details Modal */}
+      {activeEvent && (
+        <div
+          className="modal open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveEvent(null);
+          }}>
+          <div className="modal-content">
+            <button className="close-btn" onClick={() => setActiveEvent(null)}>
+              &times;
+            </button>
+            {activeEvent.category && (
+              <span className="caads-event-tag">{activeEvent.category}</span>
+            )}
+            <h2 style={{ marginTop: "10px" }}>{activeEvent.title}</h2>
+            {(activeEvent.date || activeEvent.venue) && (
+              <p style={{ fontWeight: 600, color: "#0077cc" }}>
+                {activeEvent.date ? `Date: ${activeEvent.date}` : ""}
+                {activeEvent.date && activeEvent.venue ? " | " : ""}
+                {activeEvent.venue ? `Venue: ${activeEvent.venue}` : ""}
+              </p>
+            )}
+            <p>{activeEvent.summary || activeEvent.description}</p>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

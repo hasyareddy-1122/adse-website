@@ -1,83 +1,125 @@
-import OptimizedImage from ".//OptimizedImage.jsx";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import OptimizedImage from "./OptimizedImage.jsx";
+
 export default function Footer() {
+  const [subscribed, setSubscribed] = useState(false);
+
   return (
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-subscribe">
           <div className="subscribe-text">
             <h3>Subscribe to updates</h3>
-            <p>Stay informed about our latest news and offerings.</p>
+            <p>
+              Stay informed about Department of AI &amp; Data Science
+              Engineering news, events, and publications.
+            </p>
           </div>
-          <form className="subscribe-form" onSubmit={e => e.preventDefault()}>
+          <form
+            className="subscribe-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSubscribed(true);
+            }}>
             <div className="input-wrapper">
               <input type="email" placeholder="Your email here" required />
             </div>
-            <button type="submit">Subscribe</button>
+            <button type="submit">
+              {subscribed ? "Subscribed ✓" : "Subscribe"}
+            </button>
           </form>
-          <p className="privacy">By subscribing, you agree to our Privacy Policy.</p>
+          <p className="privacy">
+            CHRIST (Deemed to be University), Bangalore Kengeri Campus.
+          </p>
         </div>
 
         <hr />
 
         <div className="footer-links">
           <div className="link-column">
-            <h4>Quick Links</h4>
+            <h4>Department</h4>
             <ul>
-              <li><a href="#">About Us</a></li>
-              <li><a href="#">Contact Support</a></li>
-              <li><a href="#">FAQs</a></li>
-              <li><a href="#">Blog Posts</a></li>
-              <li><a href="#">Careers</a></li>
+              <li>
+                <Link to="/">Home</Link>
+              </li>
+              <li>
+                <Link to="/about">About Us</Link>
+              </li>
+              <li>
+                <Link to="/about#programs">Programmes Offered</Link>
+              </li>
+              <li>
+                <Link to="/best-practices">Best Practices</Link>
+              </li>
+              <li>
+                <Link to="/placements">Placements</Link>
+              </li>
             </ul>
           </div>
+
           <div className="link-column">
-            <h4>Resources</h4>
+            <h4>Scholarly &amp; Research</h4>
             <ul>
-              <li><a href="#">Webinars</a></li>
-              <li><a href="#">Case Studies</a></li>
-              <li><a href="#">Testimonials</a></li>
-              <li><a href="#">Events</a></li>
-              <li><a href="#">Privacy Policy</a></li>
+              <li>
+                <Link to="/scholarly/toppers">Department Toppers</Link>
+              </li>
+              <li>
+                <Link to="/scholarly/research">
+                  Research Facilities &amp; Labs
+                </Link>
+              </li>
+              <li>
+                <Link to="/scholarly/patents">Publications &amp; Grants</Link>
+              </li>
+              <li>
+                <Link to="/scholarly/industry">Industry Collaboration</Link>
+              </li>
+              <li>
+                <Link to="/faculty-dev">Faculty Development</Link>
+              </li>
             </ul>
           </div>
+
           <div className="link-column">
-            <h4>Support</h4>
+            <h4>Student Initiatives</h4>
             <ul>
-              <li><a href="#">User Guide</a></li>
-              <li><a href="#">Feedback</a></li>
-              <li><a href="#">Partnerships</a></li>
-              <li><a href="#">Newsroom</a></li>
-              <li><a href="#">Accessibility</a></li>
+              <li>
+                <Link to="/caads">CAADS Association</Link>
+              </li>
+              <li>
+                <Link to="/department-events">Department Events</Link>
+              </li>
+              <li>
+                <Link to="/workshops-seminars">Workshops &amp; Seminars</Link>
+              </li>
+              <li>
+                <Link to="/hackathons">Hackathons</Link>
+              </li>
+              <li>
+                <Link to="/clubs">Technical Clubs</Link>
+              </li>
             </ul>
           </div>
+
           <div className="link-column">
-            <h4>Connect With Us</h4>
+            <h4>Campus &amp; Outreach</h4>
             <ul>
-              <li><a href="#">Social Media</a></li>
-              <li><a href="#">Newsletter</a></li>
-              <li><a href="#">Community</a></li>
-              <li><a href="#">Support Center</a></li>
-              <li><a href="#">Help Desk</a></li>
-            </ul>
-          </div>
-          <div className="link-column">
-            <h4>Stay Updated</h4>
-            <ul>
-              <li><a href="#">Link Twenty One</a></li>
-              <li><a href="#">Link Twenty Two</a></li>
-              <li><a href="#">Link Twenty Three</a></li>
-              <li><a href="#">Link Twenty Four</a></li>
-              <li><a href="#">Link Twenty Five</a></li>
-            </ul>
-          </div>
-          <div className="link-column">
-            <h4>Stay Connected</h4>
-            <ul>
-              <li><a href="#">Link Twenty Six</a></li>
-              <li><a href="#">Link Twenty Seven</a></li>
-              <li><a href="#">Link Twenty Eight</a></li>
-              <li><a href="#">Link Twenty Nine</a></li>
-              <li><a href="#">Link Thirty</a></li>
+              <li>
+                <Link to="/mentor-mentee">Mentor-Mentee</Link>
+              </li>
+              <li>
+                <Link to="/industrial-visit">Industrial Visits</Link>
+              </li>
+              <li>
+                <Link to="/service-learning">Service Learning</Link>
+              </li>
+              <li>
+                <Link to="/newsletter">Neural Nexus Newsletter</Link>
+              </li>
+              <li>
+                <Link to="/contact">Contact Us</Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -89,13 +131,16 @@ export default function Footer() {
               src="https://cdn.builder.io/api/v1/image/assets/TEMP/e76991aa421e489c54cbc0932fc11287b53692fc?width=304"
               alt="Department Logo"
               className="footer-logo"
-             />
+            />
           </div>
           <div className="footer-bottom-right">
-            <p>© 2026 Christ Team</p>
+            <p>
+              © 2026 Department of AI &amp; Data Science Engineering · CHRIST
+              (Deemed to be University)
+            </p>
           </div>
         </div>
       </div>
     </footer>
-  )
+  );
 }

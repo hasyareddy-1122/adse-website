@@ -65,99 +65,136 @@ export default function ActivityCategoryDetail({ fixedSlug }) {
   return (
     <>
       <Navbar />
-      <main
+      <div
         style={{
-          maxWidth: 1020,
-          margin: "0 auto",
-          padding: "110px 20px 72px",
+          background: "#f8f9fb",
+          color: "#0f172a",
+          minHeight: "100vh",
+          width: "100%",
         }}>
-        <Link to="/" style={{ display: "inline-block", marginBottom: 16 }}>
-          ← Back to Home
-        </Link>
+        <main
+          style={{
+            maxWidth: 1020,
+            margin: "0 auto",
+            padding: "110px 20px 72px",
+            color: "#0f172a",
+          }}>
+          <Link
+            to="/"
+            style={{
+              display: "inline-block",
+              marginBottom: 16,
+              color: "#0077cc",
+              fontWeight: 600,
+              textDecoration: "none",
+            }}>
+            ← Back to Home
+          </Link>
 
-        <h1 style={{ fontSize: "2.15rem", marginBottom: 8 }}>{meta.title}</h1>
-        <p style={{ color: "#5a6577", maxWidth: 760, marginBottom: 32 }}>
-          {meta.subtitle}
-        </p>
+          <h1
+            style={{
+              fontSize: "2.2rem",
+              marginBottom: 8,
+              color: "#071936",
+            }}>
+            {meta.title}
+          </h1>
+          <p
+            style={{
+              color: "#475569",
+              maxWidth: 760,
+              marginBottom: 32,
+              lineHeight: 1.65,
+            }}>
+            {meta.subtitle}
+          </p>
 
-        {loading ? (
-          <p>Loading activities…</p>
-        ) : items.length === 0 ? (
-          <p>No activities recorded under this category yet.</p>
-        ) : (
-          <div style={{ display: "grid", gap: 18 }}>
-            {items.map((item, idx) => (
-              <article
-                key={item.id ?? idx}
-                style={{
-                  background: "#ffffff",
-                  border: "1px solid rgba(15, 23, 42, 0.09)",
-                  borderRadius: 14,
-                  padding: 22,
-                  boxShadow: "0 4px 14px rgba(15, 23, 42, 0.04)",
-                  color: "#0f172a",
-                }}>
-                <div
+          {loading ? (
+            <p style={{ color: "#475569" }}>Loading activities…</p>
+          ) : items.length === 0 ? (
+            <p style={{ color: "#475569" }}>
+              No activities recorded under this category yet.
+            </p>
+          ) : (
+            <div style={{ display: "grid", gap: 18 }}>
+              {items.map((item, idx) => (
+                <article
+                  key={item.id ?? idx}
                   style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 8,
-                    marginBottom: 8,
+                    background: "#ffffff",
+                    border: "1px solid rgba(15, 23, 42, 0.09)",
+                    borderRadius: 14,
+                    padding: 22,
+                    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.04)",
+                    color: "#0f172a",
                   }}>
-                  <h2 style={{ fontSize: "1.2rem", margin: 0 }}>
-                    {item.title}
-                  </h2>
-                  {item.date && (
-                    <span
-                      style={{
-                        fontSize: "0.78rem",
-                        fontWeight: 600,
-                        padding: "3px 10px",
-                        borderRadius: 999,
-                        background: "#e0f2fe",
-                        color: "#0369a1",
-                      }}>
-                      {item.date}
-                    </span>
-                  )}
-                </div>
-
-                {item.venue && (
-                  <p
+                  <div
                     style={{
-                      fontSize: "0.86rem",
-                      color: "#64748b",
+                      display: "flex",
+                      flexWrap: "wrap",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 8,
                       marginBottom: 8,
                     }}>
-                    <strong>Venue / Partner:</strong> {item.venue}
-                  </p>
-                )}
-
-                <p style={{ color: "#334155", lineHeight: 1.6, margin: 0 }}>
-                  {item.description}
-                </p>
-
-                {Array.isArray(item.highlights) &&
-                  item.highlights.length > 0 && (
-                    <ul
+                    <h2
                       style={{
-                        marginTop: 10,
-                        paddingLeft: 20,
-                        color: "#475569",
-                        lineHeight: 1.6,
+                        fontSize: "1.2rem",
+                        margin: 0,
+                        color: "#071936",
                       }}>
-                      {item.highlights.map((pt, i) => (
-                        <li key={i}>{pt}</li>
-                      ))}
-                    </ul>
+                      {item.title}
+                    </h2>
+                    {item.date && (
+                      <span
+                        style={{
+                          fontSize: "0.78rem",
+                          fontWeight: 600,
+                          padding: "3px 10px",
+                          borderRadius: 999,
+                          background: "#e0f2fe",
+                          color: "#0369a1",
+                        }}>
+                        {item.date}
+                      </span>
+                    )}
+                  </div>
+
+                  {item.venue && (
+                    <p
+                      style={{
+                        fontSize: "0.86rem",
+                        color: "#64748b",
+                        marginBottom: 8,
+                      }}>
+                      <strong>Venue / Partner:</strong> {item.venue}
+                    </p>
                   )}
-              </article>
-            ))}
-          </div>
-        )}
-      </main>
+
+                  <p style={{ color: "#334155", lineHeight: 1.6, margin: 0 }}>
+                    {item.description}
+                  </p>
+
+                  {Array.isArray(item.highlights) &&
+                    item.highlights.length > 0 && (
+                      <ul
+                        style={{
+                          marginTop: 10,
+                          paddingLeft: 20,
+                          color: "#475569",
+                          lineHeight: 1.6,
+                        }}>
+                        {item.highlights.map((pt, i) => (
+                          <li key={i}>{pt}</li>
+                        ))}
+                      </ul>
+                    )}
+                </article>
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
       <Footer />
     </>
   );

@@ -33,6 +33,90 @@ function ScrollToTop() {
   return null;
 }
 
+function MiniRobotCursor() {
+  const [pos, setPos] = useState({ x: -100, y: -100 });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    const handleMove = (e) => {
+      setPos({ x: e.clientX, y: e.clientY });
+      if (!visible) setVisible(true);
+    };
+    const handleLeave = () => setVisible(false);
+
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      document.removeEventListener("mouseleave", handleLeave);
+    };
+  }, [visible]);
+
+  if (!visible) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "fixed",
+        left: 0,
+        top: 0,
+        transform: `translate3d(${pos.x + 12}px, ${pos.y + 12}px, 0)`,
+        pointerEvents: "none",
+        zIndex: 99999,
+        transition: "transform 0.06s ease-out",
+        filter: "drop-shadow(0 4px 8px rgba(7, 25, 54, 0.35))",
+      }}>
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <line
+          x1="32"
+          y1="6"
+          x2="32"
+          y2="16"
+          stroke="#0077cc"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <circle cx="32" cy="5" r="4" fill="#fbbf24" />
+        <rect
+          x="14"
+          y="16"
+          width="36"
+          height="26"
+          rx="10"
+          fill="#071936"
+          stroke="#38bdf8"
+          strokeWidth="2.5"
+        />
+        <rect x="20" y="22" width="24" height="14" rx="6" fill="#0f294a" />
+        <circle cx="26" cy="29" r="3.2" fill="#38bdf8" />
+        <circle cx="38" cy="29" r="3.2" fill="#38bdf8" />
+        <rect x="8" y="24" width="5" height="10" rx="2.5" fill="#0077cc" />
+        <rect x="51" y="24" width="5" height="10" rx="2.5" fill="#0077cc" />
+        <rect
+          x="21"
+          y="44"
+          width="22"
+          height="12"
+          rx="6"
+          fill="#071936"
+          stroke="#38bdf8"
+          strokeWidth="2"
+        />
+        <circle cx="32" cy="50" r="2.5" fill="#fbbf24" />
+      </svg>
+    </div>
+  );
+}
+
 function ProtectedAdminRoute({ children }) {
   const [status, setStatus] = useState("checking");
 
@@ -88,8 +172,11 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ScrollToTop />
+      <MiniRobotCursor />
       <Suspense
-        fallback={<div style={{ minHeight: "100vh", background: "#000" }} />}>
+        fallback={
+          <div style={{ minHeight: "100vh", background: "#f8f9fb" }} />
+        }>
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
             <Route
@@ -105,6 +192,14 @@ function App() {
               element={
                 <PageTransition>
                   <AboutUs />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/best-practices"
+              element={
+                <PageTransition>
+                  <ScholarlyDetail fixedSlug="pedagogy" />
                 </PageTransition>
               }
             />

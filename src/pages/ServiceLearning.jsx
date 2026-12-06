@@ -1,6 +1,6 @@
 import OptimizedImage from "../components/OptimizedImage.jsx";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import {
@@ -11,11 +11,281 @@ import {
 import "./ServiceLearning.css";
 import { getApiUrl } from "../lib/api.js";
 
+import service1Img from "../assets/service1.png";
+import service2Img from "../assets/service2.png";
+import service3Img from "../assets/service3.png";
+import service4Img from "../assets/service4.png";
+import service5Img from "../assets/service5.png";
+import service6Img from "../assets/service6.png";
+import service7Img from "../assets/service7.png";
 import serviceBannerImg from "../assets/servicebanner.png";
 import serviceBanner1Img from "../assets/servicebanner1.jpg";
 import serviceBanner2Img from "../assets/servicebanner2.jpg";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
+
+const JOURNAL_PAGES = [
+  {
+    id: "service-1",
+    image: service1Img,
+    title: "Rural Digital Literacy & AI Awareness",
+    tag: "Page 01 · Community Outreach",
+  },
+  {
+    id: "service-2",
+    image: service2Img,
+    title: "Collaborative Student Field Immersion",
+    tag: "Page 02 · Civic Engagement",
+  },
+  {
+    id: "service-3",
+    image: service3Img,
+    title: "Hands-On Coding & Computational Thinking",
+    tag: "Page 03 · STEM Mentorship",
+  },
+  {
+    id: "service-4",
+    image: service4Img,
+    title: "Interactive School Workshops",
+    tag: "Page 04 · Inclusive Education",
+  },
+  {
+    id: "service-5",
+    image: service5Img,
+    title: "Data-Driven Community Problem Solving",
+    tag: "Page 05 · Social Impact",
+  },
+  {
+    id: "service-6",
+    image: service6Img,
+    title: "Environmental & Civic Sensitization",
+    tag: "Page 06 · Sustainability",
+  },
+  {
+    id: "service-7",
+    image: service7Img,
+    title: "Participatory Needs Assessment",
+    tag: "Page 07 · Field Documentation",
+  },
+  {
+    id: "service-banner",
+    image: serviceBannerImg,
+    title: "Community AI & Digital Literacy Initiative",
+    tag: "Page 08 · Departmental Showcase",
+  },
+  {
+    id: "service-banner-1",
+    image: serviceBanner1Img,
+    title: "Bridging Technology & Society",
+    tag: "Page 09 · Youth Empowerment",
+  },
+  {
+    id: "service-banner-2",
+    image: serviceBanner2Img,
+    title: "Technology Solutions for Local Nonprofits",
+    tag: "Page 10 · Impact & Innovation",
+  },
+];
+
+function ServiceLearningJournalFlipbook({ spreads }) {
+  const pages = spreads && spreads.length > 0 ? spreads : JOURNAL_PAGES;
+  const [[currentIndex, direction], setPageState] = useState([0, 1]);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const total = pages.length;
+  const safeIndex = ((currentIndex % total) + total) % total;
+  const leftPage = pages[safeIndex];
+  const rightPage = pages[(safeIndex + 1) % total];
+
+  const handleNext = useCallback(() => {
+    setPageState(([prev]) => [(prev + 1) % total, 1]);
+  }, [total]);
+
+  const handlePrev = useCallback(() => {
+    setPageState(([prev]) => [(prev - 1 + total) % total, -1]);
+  }, [total]);
+
+  const handleSelect = (idx) => {
+    if (idx === safeIndex) return;
+    setPageState([idx, idx > safeIndex ? 1 : -1]);
+  };
+
+  useEffect(() => {
+    if (isPaused || total <= 1) return;
+    const timer = setInterval(() => {
+      handleNext();
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [isPaused, total, handleNext]);
+
+  const leftFanLayers = [4, 3, 2, 1];
+  const rightFanLayers = [4, 3, 2, 1];
+
+  return (
+    <div
+      className="sl-journal-book"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}>
+      {/* Journal Header */}
+      <div className="sl-journal-meta-top">
+        <span className="sl-journal-label">Service Learning Journal</span>
+        <span className="sl-journal-pages-badge">{total} Pages</span>
+      </div>
+
+      {/* Notebook Stage with Fanned Left/Right Page Edges + Open Two-Page Spread */}
+      <div className="sl-journal-stage">
+        {/* Left Fanned Stack of Pages */}
+        {leftFanLayers.map((depth) => {
+          const stackItem = pages[(safeIndex - depth + total) % total];
+          return (
+            <div
+              key={`fan-left-${depth}`}
+              aria-hidden="true"
+              className="sl-journal-fan sl-journal-fan--left"
+              style={{
+                transform: `translateX(${-depth * 9}px) scaleY(${1 - depth * 0.032})`,
+                zIndex: 10 - depth,
+              }}>
+              <img src={stackItem.image} alt="" />
+            </div>
+          );
+        })}
+
+        {/* Right Fanned Stack of Pages */}
+        {rightFanLayers.map((depth) => {
+          const stackItem = pages[(safeIndex + 1 + depth) % total];
+          return (
+            <div
+              key={`fan-right-${depth}`}
+              aria-hidden="true"
+              className="sl-journal-fan sl-journal-fan--right"
+              style={{
+                transform: `translateX(${depth * 9}px) scaleY(${1 - depth * 0.032})`,
+                zIndex: 10 - depth,
+              }}>
+              <img src={stackItem.image} alt="" />
+            </div>
+          );
+        })}
+
+        {/* Open Two-Page Notebook Spread */}
+        <div className="sl-journal-spread">
+          {/* Left Notebook Leaf */}
+          <div className="sl-journal-leaf sl-journal-leaf--left">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={`left-leaf-${leftPage.id ?? safeIndex}`}
+                className="sl-journal-leaf-inner"
+                initial={{
+                  rotateY: direction < 0 ? -82 : 0,
+                  opacity: direction < 0 ? 0.35 : 1,
+                }}
+                animate={{
+                  rotateY: 0,
+                  opacity: 1,
+                }}
+                exit={{
+                  rotateY: direction < 0 ? -82 : 0,
+                  opacity: direction < 0 ? 0.35 : 1,
+                }}
+                transition={{
+                  duration: 0.5,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: "right center" }}>
+                <img
+                  src={leftPage.image}
+                  alt={leftPage.title}
+                  className="sl-journal-leaf-img"
+                />
+                <div className="sl-journal-leaf-caption">
+                  <span className="sl-journal-leaf-tag">
+                    {leftPage.tag || `Page 0${safeIndex + 1}`}
+                  </span>
+                  <div className="sl-journal-leaf-title">{leftPage.title}</div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Center Spine Fold Shadow */}
+          <div className="sl-journal-spine" aria-hidden="true" />
+
+          {/* Right Notebook Leaf (Turns over the spine like a real notebook page) */}
+          <div className="sl-journal-leaf sl-journal-leaf--right">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={`right-leaf-${rightPage.id ?? (safeIndex + 1) % total}`}
+                className="sl-journal-leaf-inner"
+                initial={{
+                  rotateY: direction > 0 ? 85 : -12,
+                  opacity: 0.35,
+                }}
+                animate={{
+                  rotateY: 0,
+                  opacity: 1,
+                }}
+                exit={{
+                  rotateY: direction > 0 ? -85 : 80,
+                  opacity: 0.25,
+                }}
+                transition={{
+                  duration: 0.54,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ transformOrigin: "left center" }}>
+                <img
+                  src={rightPage.image}
+                  alt={rightPage.title}
+                  className="sl-journal-leaf-img"
+                />
+                <div className="sl-journal-leaf-caption sl-journal-leaf-caption--right">
+                  <span className="sl-journal-counter">
+                    {safeIndex + 1} / {total}
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Controls: Previous, Indicator Dots, Next */}
+      <div className="sl-journal-controls">
+        <button
+          type="button"
+          className="sl-journal-btn"
+          onClick={handlePrev}
+          aria-label="Previous journal page">
+          ← Previous
+        </button>
+
+        <div className="sl-journal-dots">
+          {pages.map((p, idx) => {
+            const active = idx === safeIndex;
+            return (
+              <button
+                key={p.id ?? idx}
+                type="button"
+                aria-label={`Go to page ${idx + 1}`}
+                onClick={() => handleSelect(idx)}
+                className={`sl-journal-dot${active ? " active" : ""}`}
+              />
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="sl-journal-btn"
+          onClick={handleNext}
+          aria-label="Next journal page">
+          Next →
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ServiceLearning() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -98,16 +368,12 @@ export default function ServiceLearning() {
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: HERO_EASE }}>
-              <h1>DEPARTMENT OF AI &amp; DATA SCIENCE ENGINEERING</h1>
+              <h1>SERVICE LEARNING</h1>
             </motion.div>
           </div>
           <div className="sl-hero-spline-wrapper">
             <div className="sl-hero-spline">
-              <iframe
-                src="https://my.spline.design/nexbotrobotcharacterconcept-AvOzoPLnXD7ff93O50ATgDlu/"
-                frameBorder="0"
-                className="sl-spline-iframe"
-                title="Nexbot Robot Character Concept"></iframe>
+              <ServiceLearningJournalFlipbook spreads={JOURNAL_PAGES} />
             </div>
           </div>
         </div>

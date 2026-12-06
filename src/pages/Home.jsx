@@ -104,61 +104,77 @@ const DEFAULT_DEPARTMENT_ACTIVITIES = [
     description:
       "Curated industry exposure visits connecting classroom AI/ML theory with real-world enterprise deployments.",
   },
+];
+
+const EXCLUDED_ACTIVITY_PATTERN =
+  /student technical clubs|technical clubs|faculty development|\bfdp\b|student development|\bsdp\b|memorandum of understanding|\bmou\b|extension.*service learning|service learning activity|student publications|patents|curriculum feedback|awards.*recognition|caads.*bootcamp/i;
+
+const DEFAULT_DEPARTMENT_EVENTS = [
   {
-    id: "act-5",
-    title: "Student Technical Clubs & Chapters",
-    link: "/clubs",
+    id: "ev-default-1",
+    title: "IEEE DeepTech AI–2025 International Symposium",
     description:
-      "IBM Z Student Club, AWS Student Builder Club, and CUK Kengeri ACM Student Chapter.",
+      "Flagship departmental symposium featuring keynote talks, research demonstrations, and panel discussions on Generative AI and DeepTech systems.",
+    eventDate: "2025-11-14",
+    venue: "Bangalore Kengeri Campus",
   },
   {
-    id: "act-6",
-    title: "Faculty Development Activities",
-    link: "/faculty-dev",
+    id: "ev-default-2",
+    title:
+      "First-Ever Sigma Xi Scientific Research Honor Society Chapter in India",
     description:
-      "Workshops, FDPs, and advanced research training programmes attended and organized by ADSE faculty.",
+      "Inauguration of the prestigious Sigma Xi Chapter fostering interdisciplinary scientific and AI research at CHRIST (Deemed to be University).",
+    eventDate: "2025-09-18",
+    venue: "Bangalore Kengeri Campus",
   },
   {
-    id: "act-7",
-    title: "Student Development Programme",
-    modalKey: "student-dev",
+    id: "ev-default-3",
+    title: "IBM Design Thinking & Enterprise AI Workshop",
     description:
-      "Skill-building clinics, hackathon mentoring, and career readiness workshops for undergraduate and postgraduate students.",
+      "Hands-on industry workshop conducted with IBM experts introducing agile design thinking, human-centered AI prototyping, and cloud workflows.",
+    eventDate: "2026-02-12",
+    venue: "ADSE Seminar Hall, Kengeri Campus",
   },
   {
-    id: "act-8",
-    title: "Memorandum of Understanding (MoU)",
-    modalKey: "mou",
+    id: "ev-default-4",
+    title: "ATAL & National FDP on Generative AI and Healthcare Analytics",
     description:
-      "Academic and industry MoUs fostering joint research, certifications, and internship pipelines.",
+      "5-day Faculty Development Programme exploring trustworthy Generative AI, clinical decision support, and adversarial defense in smart systems.",
+    eventDate: "2026-03-20",
+    venue: "School of Engineering and Technology",
   },
   {
-    id: "act-9",
-    title: "Extension & Service Learning Activity",
-    link: "/service-learning",
+    id: "ev-default-5",
+    title: "Samsung Innovation Campus (SIC) AI & Coding Certification Drive",
     description:
-      "Community outreach and socially responsible data science projects under CHRIST's Service Learning framework.",
+      "Industry-certified training programme in Artificial Intelligence, IoT, and Coding & Programming hosted at the Samsung Innovation Campus Lab.",
+    eventDate: "2026-04-10",
+    venue: "Samsung Innovation Campus Lab, Kengeri",
   },
   {
-    id: "act-10",
-    title: "Student Publications & Patents",
-    modalKey: "publications",
+    id: "ev-default-6",
+    title:
+      "Guest Talk on 'Student to Entrepreneur: Leadership and Path to Building Startups'",
     description:
-      "Peer-reviewed papers, conference proceedings, and patent filings authored by students and faculty mentors.",
+      "Department of AI and Data Science Engineering seminar on entrepreneurship, product validation, and startup leadership.",
+    eventDate: "2026-11-30",
+    venue: "Bangalore Kengeri Campus",
   },
   {
-    id: "act-11",
-    title: "Curriculum Feedback Analysis",
-    modalKey: "curriculum-feedback",
+    id: "ev-default-7",
+    title: "Tech Utsav – Annual Departmental Technical Fest & Hackathon",
     description:
-      "Structured curriculum review incorporating feedback from students, alumni, employers, and academic peers.",
+      "Annual flagship technical festival featuring a 24-hour AI hackathon, competitive coding battles, project expos, and expert industry talks.",
+    eventDate: "2025-09-15",
+    venue: "Bangalore Kengeri Campus",
   },
   {
-    id: "act-12",
-    title: "Awards & Recognition",
-    modalKey: "awards",
+    id: "ev-default-8",
+    title: "Industry Expert Talk: Quantum-Safe Security & Enterprise Cloud",
     description:
-      "National and institutional honours awarded to ADSE faculty and students.",
+      "Technical guest lecture in collaboration with QNu Labs and industry partners examining post-quantum cryptography, cloud security, and AI-driven threat detection.",
+    eventDate: "2025-08-22",
+    venue: "ADSE Seminar Hall, Kengeri Campus",
   },
 ];
 
@@ -168,64 +184,82 @@ export const DEFAULT_SCHOLARLY_RECORDS = {
       id: "top-1",
       title: "Gudisa Vathsalya Reddy (Reg. No: 2262219)",
       subtitle: "8BTCSDS · 90.71% · CGPA 9.01",
+      classGroup: "BTech CSE (Data Science)",
       year: "AY 2025–2026",
       description: "Rank 1 — B.Tech CSE (Data Science).",
+      image: "",
     },
     {
       id: "top-2",
       title: "Meghna P (Reg. No: 2262236)",
       subtitle: "8BTCSDS · 88.30% · CGPA 8.84",
+      classGroup: "BTech CSE (Data Science)",
       year: "AY 2025–2026",
       description: "Rank 2 — B.Tech CSE (Data Science).",
+      image: "",
     },
     {
       id: "top-3",
       title: "Vineeth Simhadri (Reg. No: 2262264)",
       subtitle: "8BTCSDS · 87.78% · CGPA 8.78",
+      classGroup: "BTech CSE (Data Science)",
       year: "AY 2025–2026",
       description: "Rank 3 — B.Tech CSE (Data Science).",
+      image: "",
     },
     {
       id: "top-4",
       title: "Dhanushree D (Reg. No: 2263012)",
       subtitle: "8BTAIML · 87.75% · CGPA 8.78",
+      classGroup: "BTech AI & Machine Learning",
       year: "AY 2025–2026",
       description: "Rank 1 — B.Tech AI & Machine Learning.",
+      image: "",
     },
     {
       id: "top-5",
-      title: "Suchak Pratik Bharat (Reg. No: 2262162)",
-      subtitle: "8BTCSAIML C · 86.27% · CGPA 8.63",
+      title: "Joel Alex John (Reg. No: 2263040)",
+      subtitle: "8BTAIML · 85.51% · CGPA 8.56",
+      classGroup: "BTech AI & Machine Learning",
       year: "AY 2025–2026",
-      description: "Rank 1 — B.Tech CSE (AI & Machine Learning).",
+      description: "Rank 2 — B.Tech AI & Machine Learning.",
+      image: "",
     },
     {
       id: "top-6",
-      title: "Joel Alex John (Reg. No: 2263040)",
-      subtitle: "8BTAIML · 85.51% · CGPA 8.56",
+      title: "Megha Rajesh Kandangath (Reg. No: 2263059)",
+      subtitle: "8BTAIML · 83.38% · CGPA 8.34",
+      classGroup: "BTech AI & Machine Learning",
       year: "AY 2025–2026",
-      description: "Rank 2 — B.Tech AI & Machine Learning.",
+      description: "Rank 3 — B.Tech AI & Machine Learning.",
+      image: "",
     },
     {
       id: "top-7",
-      title: "Ann Marry (Reg. No: 2262031)",
-      subtitle: "8BTCSAIML A · 84.87% · CGPA 8.49",
+      title: "Suchak Pratik Bharat (Reg. No: 2262162)",
+      subtitle: "8BTCSAIML C · 86.27% · CGPA 8.63",
+      classGroup: "BTech CSE (AI & Machine Learning)",
       year: "AY 2025–2026",
-      description: "Rank 2 — B.Tech CSE (AI & Machine Learning).",
+      description: "Rank 1 — B.Tech CSE (AI & Machine Learning).",
+      image: "",
     },
     {
       id: "top-8",
-      title: "Megha Rajesh Kandangath (Reg. No: 2263059)",
-      subtitle: "8BTAIML · 83.38% · CGPA 8.34",
+      title: "Ann Marry (Reg. No: 2262031)",
+      subtitle: "8BTCSAIML A · 84.87% · CGPA 8.49",
+      classGroup: "BTech CSE (AI & Machine Learning)",
       year: "AY 2025–2026",
-      description: "Rank 3 — B.Tech AI & Machine Learning.",
+      description: "Rank 2 — B.Tech CSE (AI & Machine Learning).",
+      image: "",
     },
     {
       id: "top-9",
       title: "Rini Thomas (Reg. No: 2262137)",
       subtitle: "8BTCSAIML C · 83.11% · CGPA 8.32",
+      classGroup: "BTech CSE (AI & Machine Learning)",
       year: "AY 2025–2026",
       description: "Rank 3 — B.Tech CSE (AI & Machine Learning).",
+      image: "",
     },
   ],
   "department.research": [
@@ -321,54 +355,27 @@ export const DEFAULT_SCHOLARLY_RECORDS = {
         "Industry-co-created certifications and recruitment pipelines with EY, Deloitte, KPMG, Accenture, Cognizant, Capgemini, LTIMindtree, IBM, SAP, Dell, Siemens Healthineers, Mu Sigma, Amagi Labs, and Anko.",
     },
   ],
-  "department.pedagogy": [
-    {
-      id: "ped-1",
-      title: "Layered Curriculum & From-Scratch Algorithm Implementation",
-      subtitle:
-        "Core Computer Science Foundations Before High-Level Frameworks",
-      year: "AY 2025–2026",
-      description:
-        "Students master data structures, algorithms, automata, OS, and mathematical foundations by implementing models from scratch prior to adopting high-level AI frameworks.",
-    },
-    {
-      id: "ped-2",
-      title: "RAG-Driven 'Un-Googlable' Assessments & Flipped Evaluation",
-      subtitle: "Research-Grounded Synthesis & Retrieval Evaluation",
-      year: "AY 2025–2026",
-      description:
-        "Assessments grounded in proprietary departmental research corpora replace rote memorization with analytical synthesis, retrieval evaluation, and real-world case defense.",
-    },
-    {
-      id: "ped-3",
-      title:
-        "Outcome-Based Education (OBE), 4C Framework & Industry Co-Creation",
-      subtitle: "Critical Thinking, Collaboration, Communication & Creativity",
-      year: "AY 2025–2026",
-      description:
-        "Integrates CO–PO mapping, OBS Studio digital micro-credential modules, IBM Design Thinking workshops, and 1-credit summer industry certifications.",
-    },
-  ],
 };
 
-const DEFAULT_SCHOLARLY_SECTIONS = [
+const TOPPERS_CARD_META = {
+  id: "sch-toppers",
+  slug: "toppers",
+  title: "Department Toppers",
+  tag: "Academic Excellence · AY 2025–26",
+  summary:
+    "Led by Gudisa Vathsalya Reddy (90.71%, CGPA 9.01), Dhanushree D (87.75%, CGPA 8.78), and Suchak Pratik Bharat (86.27%, CGPA 8.63) across BTech CSE (DS), BTech AIML, and BTech CSE (AIML).",
+  contentKey: "department.toppers",
+};
+
+const RESEARCH_OUTCOMES_SECTIONS = [
   {
-    id: "sch-toppers",
-    slug: "toppers",
-    title: "Department Toppers",
-    tag: "Academic Excellence · AY 2025–26",
+    id: "sch-industry",
+    slug: "industry",
+    title: "Industry Collaboration",
+    tag: "MoUs & Global Certifications",
     summary:
-      "Led by Gudisa Vathsalya Reddy (90.71%, CGPA 9.01), Dhanushree D (87.75%, CGPA 8.78), and Suchak Pratik Bharat (86.27%, CGPA 8.63) across BTech CSE (DS), BTech AIML, and BTech CSE (AIML).",
-    contentKey: "department.toppers",
-  },
-  {
-    id: "sch-research",
-    slug: "research",
-    title: "Research Facilities & Labs",
-    tag: "Samsung SIC & GPU Labs",
-    summary:
-      "Samsung Innovation Campus (SIC) Lab, NVIDIA GPU computing workstations, cloud platforms (AWS, Azure, Google Cloud), and CISCO, Red Hat, MongoDB, Oracle Academy, Intel Unnati & QNu Labs setups.",
-    contentKey: "department.research",
+      "Active MoUs with Samsung R&D (PRISM & SIC), HCLTech, Tech Mahindra, QNu Labs, and BSNL Mysore alongside CISCO, Red Hat, MongoDB, Festo, and Oracle Academy certifications.",
+    contentKey: "department.industry",
   },
   {
     id: "sch-patents",
@@ -380,22 +387,13 @@ const DEFAULT_SCHOLARLY_SECTIONS = [
     contentKey: "department.patents",
   },
   {
-    id: "sch-industry",
-    slug: "industry",
-    title: "Industry Collaboration",
-    tag: "MoUs & Global Certifications",
+    id: "sch-research",
+    slug: "research",
+    title: "Research Facilities & Labs",
+    tag: "Samsung SIC & GPU Labs",
     summary:
-      "Active MoUs with Samsung R&D (PRISM & SIC), HCLTech, Tech Mahindra, QNu Labs, and BSNL Mysore alongside CISCO, Red Hat, MongoDB, Festo, and Oracle Academy certifications.",
-    contentKey: "department.industry",
-  },
-  {
-    id: "sch-pedagogy",
-    slug: "pedagogy",
-    title: "Best Practices & Methods of Teaching",
-    tag: "OBE & 4C Pedagogy",
-    summary:
-      "Layered curriculum design, RAG-driven 'un-googlable' assessments, flipped evaluation, OBE & 4C teaching framework, and industry co-created electives.",
-    contentKey: "department.pedagogy",
+      "Samsung Innovation Campus (SIC) Lab, NVIDIA GPU computing workstations, cloud platforms (AWS, Azure, Google Cloud), and CISCO, Red Hat, MongoDB, Oracle Academy, Intel Unnati & QNu Labs setups.",
+    contentKey: "department.research",
   },
 ];
 
@@ -465,34 +463,6 @@ export const DEFAULT_ALUMNI_TESTIMONIALS = [
   },
 ];
 
-const ACTIVITY_MODAL_FALLBACKS = {
-  "student-dev": {
-    title: "Student Development Programme (SDP)",
-    body: "The Department conducts hands-on workshops, coding clinics, hackathon preparation drives, and technical certification sessions in Python, TensorFlow, PyTorch, R, and Spark to keep students aligned with evolving industry standards.",
-    note: "Upcoming SDP schedules and participant rosters will be published here.",
-  },
-  mou: {
-    title: "Memorandum of Understanding (MoU)",
-    body: "Through strategic academic and industry MoUs—including collaborations with CISCO, Red Hat, MongoDB, Festo, and Oracle Academy—students gain access to certified training tracks, guest lectures, and collaborative R&D.",
-    note: "Signed MoU summaries and partner details will be updated here.",
-  },
-  publications: {
-    title: "Student Publications & Patents",
-    body: "Undergraduate and postgraduate students actively publish research findings alongside faculty mentors in Scopus-indexed journals and international AI/Data Science conferences, alongside filing utility and design patents.",
-    note: "Year-wise student publication and patent records will be added here.",
-  },
-  "curriculum-feedback": {
-    title: "Curriculum Feedback Analysis",
-    body: "To keep the BTech and MTech curricula responsive to global technological shifts, the department systematically collects and analyzes structured feedback from students, alumni, industry experts, and faculty.",
-    note: "Annual curriculum feedback action-taken reports will be uploaded here.",
-  },
-  awards: {
-    title: "Awards & Recognition",
-    body: "Celebrating academic, research, and leadership recognitions—including Dr. Michael Moses T's Chief Minister's Commendation and Dr. Mary Anita E. A.'s 100 Scopus-indexed publications milestone.",
-    note: "Additional student and faculty honours will be listed here.",
-  },
-};
-
 export default function Home() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [hodOpen, setHodOpen] = useState(false);
@@ -500,10 +470,13 @@ export default function Home() {
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const [facultyData, setFacultyData] = useState([]);
-  const [departmentEvents, setDepartmentEvents] = useState([]);
+  const [departmentEvents, setDepartmentEvents] = useState(
+    DEFAULT_DEPARTMENT_EVENTS,
+  );
   const [departmentActivities, setDepartmentActivities] = useState(
     DEFAULT_DEPARTMENT_ACTIVITIES,
   );
+  const [activitiesLoading, setActivitiesLoading] = useState(true);
   const [siteContent, setSiteContent] = useState({});
   const [filteredData, setFilteredData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -512,6 +485,9 @@ export default function Home() {
   const searchTimer = useRef(null);
 
   const [heroBgIndex, setHeroBgIndex] = useState(0);
+  const [heroBadgesVisible, setHeroBadgesVisible] = useState(true);
+  const [topperGroupIndex, setTopperGroupIndex] = useState(0);
+  const [toppersFading, setToppersFading] = useState(false);
 
   const heroBackgrounds =
     Array.isArray(siteContent?.["home.heroBackgrounds"]) &&
@@ -542,6 +518,40 @@ export default function Home() {
       ? siteContent["home.heroTicker"]
       : DEFAULT_HERO_TICKER;
 
+  const toppersRecords =
+    Array.isArray(siteContent?.["department.toppers"]) &&
+    siteContent["department.toppers"].length > 0
+      ? siteContent["department.toppers"]
+      : DEFAULT_SCHOLARLY_RECORDS["department.toppers"];
+
+  const topperSlides = [];
+  for (let i = 0; i < toppersRecords.length; i += 3) {
+    topperSlides.push(toppersRecords.slice(i, i + 3));
+  }
+
+  useEffect(() => {
+    const pulseTimer = setInterval(() => {
+      setHeroBadgesVisible((prev) => !prev);
+    }, 2000);
+    return () => clearInterval(pulseTimer);
+  }, []);
+
+  useEffect(() => {
+    if (topperSlides.length <= 1) return;
+    let fadeTimeout;
+    const cycleTimer = setInterval(() => {
+      setToppersFading(true);
+      fadeTimeout = setTimeout(() => {
+        setTopperGroupIndex((prev) => (prev + 1) % topperSlides.length);
+        setToppersFading(false);
+      }, 450);
+    }, 4000);
+    return () => {
+      clearInterval(cycleTimer);
+      clearTimeout(fadeTimeout);
+    };
+  }, [topperSlides.length]);
+
   useEffect(() => {
     if (heroBackgrounds.length <= 1) return;
     const timer = setInterval(() => {
@@ -558,29 +568,18 @@ export default function Home() {
         const res = await fetch(getApiUrl("/api/faculties"), {
           cache: "no-store",
         });
-
-        if (!res.ok) {
-          throw new Error(`Faculty API failed: HTTP ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error(`Faculty API failed: HTTP ${res.status}`);
         const payload = await res.json();
-
-        if (!Array.isArray(payload?.faculties)) {
-          throw new Error("Faculty API returned an invalid response");
-        }
-
+        if (!Array.isArray(payload?.faculties)) return;
         if (cancelled) return;
-
-        const data = payload.faculties;
-        setFacultyData(data);
-        setFilteredData(data);
+        setFacultyData(payload.faculties);
+        setFilteredData(payload.faculties);
       } catch (err) {
-        console.error("Failed to load faculty data from the database:", err);
+        console.error("Failed to load faculty data:", err);
       }
     }
 
     loadFaculty();
-
     return () => {
       cancelled = true;
     };
@@ -594,30 +593,36 @@ export default function Home() {
         const res = await fetch(getApiUrl("/api/content"), {
           cache: "no-store",
         });
-
-        if (!res.ok) {
-          throw new Error(`Content API failed: HTTP ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error(`Content API failed: HTTP ${res.status}`);
         const payload = await res.json();
         const contentMap = payload?.content || {};
         if (!cancelled) {
           setSiteContent(contentMap);
           const activities = contentMap["department.activities"];
           if (Array.isArray(activities) && activities.length > 0) {
-            const cleaned = activities.filter(
-              (a) => !/caads.*bootcamp/i.test(a?.title || ""),
+            const filtered = activities.filter(
+              (a) => !EXCLUDED_ACTIVITY_PATTERN.test(a?.title || ""),
             );
-            setDepartmentActivities(cleaned);
+            setDepartmentActivities(
+              filtered.length > 0 ? filtered : DEFAULT_DEPARTMENT_ACTIVITIES,
+            );
+          } else {
+            setDepartmentActivities(DEFAULT_DEPARTMENT_ACTIVITIES);
           }
         }
       } catch (err) {
         console.error("Failed to load Department Content:", err);
+        if (!cancelled) {
+          setDepartmentActivities(DEFAULT_DEPARTMENT_ACTIVITIES);
+        }
+      } finally {
+        if (!cancelled) {
+          setActivitiesLoading(false);
+        }
       }
     }
 
     loadDepartmentContent();
-
     return () => {
       cancelled = true;
     };
@@ -631,35 +636,22 @@ export default function Home() {
         const res = await fetch(getApiUrl("/api/events"), {
           cache: "no-store",
         });
-
-        if (!res.ok) {
-          throw new Error(`Events API failed: HTTP ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error(`Events API failed: HTTP ${res.status}`);
         const payload = await res.json();
         const allEvents = Array.isArray(payload?.events) ? payload.events : [];
 
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-
-        const featured = allEvents.filter((e) => e.isFeatured);
-        const upcoming = allEvents.filter((e) => {
-          const d = e.eventDate ? new Date(e.eventDate) : null;
-          return d && !Number.isNaN(d.getTime()) && d >= startOfToday;
-        });
-
         const combined = [];
-        const seenIds = new Set();
+        const seenTitles = new Set();
 
-        for (const ev of [...featured, ...upcoming, ...allEvents]) {
-          if (!seenIds.has(ev.id)) {
-            seenIds.add(ev.id);
+        for (const ev of [...allEvents, ...DEFAULT_DEPARTMENT_EVENTS]) {
+          const key = (ev.title || "").trim().toLowerCase();
+          if (key && !seenTitles.has(key)) {
+            seenTitles.add(key);
             combined.push(ev);
           }
-          if (combined.length >= 4) break;
         }
 
-        if (!cancelled) {
+        if (!cancelled && combined.length > 0) {
           setDepartmentEvents(combined);
         }
       } catch (err) {
@@ -668,7 +660,6 @@ export default function Home() {
     }
 
     loadDepartmentEvents();
-
     return () => {
       cancelled = true;
     };
@@ -679,11 +670,9 @@ export default function Home() {
 
     searchTimer.current = setTimeout(() => {
       const q = searchQuery.toLowerCase();
-
       const filtered = facultyData.filter((f) =>
         (f.name || "").toLowerCase().includes(q),
       );
-
       setFilteredData(filtered);
       setCurrentPage(1);
     }, 120);
@@ -718,28 +707,28 @@ export default function Home() {
   };
 
   function openActivityModal(activity) {
-    const fallback = ACTIVITY_MODAL_FALLBACKS[activity.modalKey];
     setActiveInfoModal({
       title: activity.title,
       body:
         activity.description ||
-        fallback?.body ||
         "Departmental activity details will be updated soon.",
-      note:
-        fallback?.note ||
-        "Records and updates for this section can be added via the Admin Dashboard.",
-      items: null,
+      note: "Records and updates for this section can be added via the Admin Dashboard.",
     });
   }
 
   const visibleActivities = departmentActivities.filter(
-    (a) => !/caads.*bootcamp/i.test(a?.title || ""),
+    (a) => !EXCLUDED_ACTIVITY_PATTERN.test(a?.title || ""),
   );
+
   const testimonialsList =
     Array.isArray(siteContent?.["department.testimonials"]) &&
     siteContent["department.testimonials"].length > 0
       ? siteContent["department.testimonials"]
       : DEFAULT_ALUMNI_TESTIMONIALS;
+
+  const activeTopperBatch =
+    topperSlides[topperGroupIndex % Math.max(topperSlides.length, 1)] || [];
+
   return (
     <>
       <Navbar />
@@ -811,6 +800,21 @@ export default function Home() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: HERO_EASE }}>
+              <div
+                className={`hero-pulse-buttons${heroBadgesVisible ? " is-visible" : " is-hidden"}`}>
+                <Link
+                  to="/best-practices"
+                  className="hero-pulse-btn hero-pulse-btn--primary">
+                  Best Practices
+                </Link>
+                <button
+                  type="button"
+                  className="hero-pulse-btn hero-pulse-btn--accent"
+                  onClick={() => scrollToSection("scholarly-engagements")}>
+                  Department Toppers
+                </button>
+              </div>
+
               <span className="hero-eyebrow">
                 School of Engineering and Technology · Bangalore Kengeri Campus
               </span>
@@ -822,6 +826,7 @@ export default function Home() {
                 Vision, and Big Data Analytics.
               </p>
             </motion.div>
+
             <motion.div
               className="hero-buttons"
               initial={{ opacity: 0, y: 18 }}
@@ -839,13 +844,6 @@ export default function Home() {
                 className="btn btn-outline"
                 onClick={() => scrollToSection("faculty")}>
                 Faculty Profiles
-              </button>
-
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => scrollToSection("scholarly-engagements")}>
-                Toppers &amp; Achievements
               </button>
             </motion.div>
           </div>
@@ -1064,22 +1062,7 @@ export default function Home() {
             innovation, creativity, and critical thinking. With experienced
             faculty, modern laboratories, and industry collaborations, the
             department offers a rich learning environment for research and
-            development. Students are encouraged to participate in internships,
-            real-time projects and hackathons to gain hands-on experience, while
-            promoting ethical AI practices through societal impact awareness.
-          </p>
-          <p>
-            Graduates are well-prepared for careers in data science, AI
-            research, software development, and analytics across sectors
-            including healthcare, finance, education, robotics, and emerging
-            technologies. The department conducts workshops and industry
-            hands-on sessions regularly to equip students with the latest tools
-            in AI and data science.
-          </p>
-          <h3>Overview</h3>
-          <p>
-            The Department of AI and Data Science Engineering is dedicated to
-            advancing cutting-edge technologies that are shaping the future.
+            development.
           </p>
           <h3>Key Features</h3>
           <ul>
@@ -1131,17 +1114,7 @@ export default function Home() {
             department. Our students participate in project-based learning,
             research, industry collaboration and internships as part of a
             comprehensive curriculum that is tailored to stay up with global
-            advancements. We place a strong emphasis on holistic education,
-            which promotes societal impact, interdisciplinary learning, and
-            critical thinking.
-          </p>
-          <p>
-            We take great pride in the lively learning environment we foster,
-            our committed faculty and our active student body. As we expand, we
-            want to establish ourselves as a centre for innovation and teaching
-            in the fields of artificial intelligence, machine learning and data
-            science. I encourage you to investigate the opportunities in our
-            department and work with us to create a future.
+            advancements.
           </p>
           <p>
             <strong>Dr. Michael Moses T</strong>
@@ -1164,7 +1137,24 @@ export default function Home() {
               <span>Department</span> Activities
             </h2>
 
-            {visibleActivities.length > 0 ? (
+            {activitiesLoading ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading department activities"
+                style={{ display: "grid", gap: "12px" }}>
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    style={{
+                      height: "48px",
+                      borderRadius: "10px",
+                      background: "#f1f5f9",
+                      border: "1px solid #e2e8f0",
+                    }}
+                  />
+                ))}
+              </div>
+            ) : visibleActivities.length > 0 ? (
               visibleActivities.map((activity, index) => {
                 const hasRoute =
                   activity.link &&
@@ -1198,96 +1188,74 @@ export default function Home() {
               <p>No department activities have been announced.</p>
             )}
           </div>
+
           <div className="department-events">
             <h2>
               <span>Department</span> Events
             </h2>
-            {departmentEvents.length > 0 ? (
-              departmentEvents.map((event, index) => {
-                const parsedDate = event.eventDate
-                  ? new Date(event.eventDate)
-                  : null;
+            {departmentEvents.map((event, index) => {
+              const parsedDate = event.eventDate
+                ? new Date(event.eventDate)
+                : null;
 
-                const validDate =
-                  parsedDate && !Number.isNaN(parsedDate.getTime());
+              const validDate =
+                parsedDate && !Number.isNaN(parsedDate.getTime());
 
-                const shortDate = validDate
-                  ? parsedDate.toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "2-digit",
-                    })
-                  : "TBA";
+              const shortDate = validDate
+                ? parsedDate.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "2-digit",
+                  })
+                : "TBA";
 
-                const year = validDate ? parsedDate.getFullYear() : "";
+              const year = validDate ? parsedDate.getFullYear() : "";
 
-                const fullDate = validDate
-                  ? parsedDate.toLocaleDateString("en-US", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "To be announced";
+              const fullDate = validDate
+                ? parsedDate.toLocaleDateString("en-US", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })
+                : "To be announced";
 
-                const timeRange =
-                  event.startTime && event.endTime
-                    ? `${event.startTime} – ${event.endTime}`
-                    : event.startTime || null;
+              const timeRange =
+                event.startTime && event.endTime
+                  ? `${event.startTime} – ${event.endTime}`
+                  : event.startTime || null;
 
-                return (
-                  <div className="event" key={event.id ?? index}>
-                    <div className="event-date">
-                      {shortDate}
-                      <br />
-                      <span>{year}</span>
-                    </div>
-
-                    <div className="event-details">
-                      <p>
-                        <b>{event.title}</b>
-                        <br />
-                        {event.description}
-                        <br />
-                        Date: {fullDate}
-                        {timeRange ? ` | Time: ${timeRange}` : ""}
-                        {event.venue ? ` | Venue: ${event.venue}` : ""}
-                      </p>
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        onClick={() => setSelectedEvent(event)}
-                        style={{
-                          marginTop: 8,
-                          padding: "5px 12px",
-                          fontSize: "0.8rem",
-                        }}>
-                        View Event Details
-                      </button>
-                    </div>
+              return (
+                <div className="event" key={event.id ?? index}>
+                  <div className="event-date">
+                    {shortDate}
+                    <br />
+                    <span>{year}</span>
                   </div>
-                );
-              })
-            ) : (
-              <div className="event">
-                <div className="event-date">
-                  Nov 30
-                  <br />
-                  <span>2026</span>
+
+                  <div className="event-details">
+                    <p>
+                      <b>{event.title}</b>
+                      <br />
+                      {event.description}
+                      <br />
+                      Date: {fullDate}
+                      {timeRange ? ` | Time: ${timeRange}` : ""}
+                      {event.venue ? ` | Venue: ${event.venue}` : ""}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => setSelectedEvent(event)}
+                      style={{
+                        marginTop: 8,
+                        padding: "5px 12px",
+                        fontSize: "0.8rem",
+                      }}>
+                      View Event Details
+                    </button>
+                  </div>
                 </div>
-                <div className="event-details">
-                  <p>
-                    <b>
-                      Guest Talk on &apos;Student to Entrepreneur: Leadership
-                      and Path to Building Startups&apos;
-                    </b>
-                    <br />
-                    Department of AI and Data Science Engineering seminar on
-                    entrepreneurship and startup leadership.
-                    <br />
-                    Date: 30 November 2026 | Venue: Bangalore Kengeri Campus
-                  </p>
-                </div>
-              </div>
-            )}
+              );
+            })}
 
             <Link to="/department-events" className="view-all">
               View all events →
@@ -1296,7 +1264,7 @@ export default function Home() {
         </section>
       </ScrollReveal>
 
-      {/* Scholarly & Cultural Engagements (Cards redirecting to dedicated pages) */}
+      {/* Scholarly & Cultural Engagements: 2 Sections (Department Toppers + Research & Outcomes) */}
       <section
         id="scholarly-engagements"
         style={{
@@ -1326,7 +1294,7 @@ export default function Home() {
                 fontSize: "2.25rem",
                 textAlign: "center",
                 marginBottom: "12px",
-                color: "#0f172a",
+                color: "#071936",
               }}>
               Department Toppers, Research &amp; Outcomes
             </h2>
@@ -1335,86 +1303,256 @@ export default function Home() {
                 textAlign: "center",
                 color: "#5a6577",
                 maxWidth: "740px",
-                margin: "0 auto 42px",
+                margin: "0 auto 44px",
               }}>
-              Explore academic toppers, GPU computing &amp; cloud research
-              facilities, Scopus-indexed publications, patents, global industry
-              collaborations, and teaching methodologies.
+              Explore academic toppers across classes alongside GPU computing
+              &amp; cloud research facilities, Scopus-indexed publications,
+              patents, and global industry collaborations.
             </p>
           </ScrollReveal>
 
-          <StaggerGrid className="scholarly-grid" stagger={0.06}>
-            {DEFAULT_SCHOLARLY_SECTIONS.map((sec) => {
-              const savedEntries =
-                Array.isArray(siteContent?.[sec.contentKey]) &&
-                siteContent[sec.contentKey].length > 0
-                  ? siteContent[sec.contentKey]
-                  : DEFAULT_SCHOLARLY_RECORDS[sec.contentKey] || [];
+          {/* Subsection 1: Department Toppers */}
+          <div style={{ marginBottom: "52px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "12px",
+                marginBottom: "20px",
+              }}>
+              <h3
+                style={{
+                  fontSize: "1.45rem",
+                  color: "#071936",
+                  margin: 0,
+                  fontWeight: 700,
+                }}>
+                1. Department Toppers
+              </h3>
+              {activeTopperBatch[0]?.classGroup && (
+                <span
+                  style={{
+                    fontSize: "0.8rem",
+                    fontWeight: 700,
+                    padding: "5px 14px",
+                    borderRadius: "999px",
+                    background: "#e0f2fe",
+                    color: "#0369a1",
+                  }}>
+                  Showing: {activeTopperBatch[0].classGroup} (
+                  {(topperGroupIndex % Math.max(topperSlides.length, 1)) + 1}/
+                  {topperSlides.length})
+                </span>
+              )}
+            </div>
 
-              return (
-                <StaggerItem key={sec.id} className="scholarly-card">
-                  <div>
-                    <div
+            <div className="toppers-showcase-grid">
+              <article className="scholarly-card">
+                <div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginBottom: "12px",
+                    }}>
+                    <span
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: "8px",
-                        marginBottom: "12px",
+                        fontSize: "0.75rem",
+                        fontWeight: 600,
+                        padding: "4px 12px",
+                        borderRadius: "999px",
+                        background: "#071936",
+                        color: "#fff",
                       }}>
-                      <span
+                      {TOPPERS_CARD_META.tag}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "#15803d",
+                        fontWeight: 600,
+                      }}>
+                      {toppersRecords.length} Toppers
+                    </span>
+                  </div>
+
+                  <h3
+                    style={{
+                      fontSize: "1.25rem",
+                      marginBottom: "8px",
+                      color: "#071936",
+                    }}>
+                    {TOPPERS_CARD_META.title}
+                  </h3>
+                  <p
+                    style={{
+                      color: "#475569",
+                      fontSize: "0.94rem",
+                      lineHeight: 1.6,
+                    }}>
+                    {TOPPERS_CARD_META.summary}
+                  </p>
+                </div>
+
+                <div>
+                  <Link
+                    to="/scholarly/toppers"
+                    className="btn btn-outline"
+                    style={{
+                      display: "inline-block",
+                      padding: "8px 18px",
+                      fontSize: "0.86rem",
+                    }}>
+                    View All Toppers
+                  </Link>
+                </div>
+              </article>
+
+              <div
+                className={`toppers-photos-strip${toppersFading ? " is-fading" : ""}`}>
+                {activeTopperBatch.map((student, sIdx) => {
+                  const photoSrc = student.image || student.img || "";
+                  return (
+                    <div key={student.id ?? sIdx} className="topper-photo-slot">
+                      <div className="topper-photo-frame">
+                        {photoSrc ? (
+                          <OptimizedImage
+                            src={photoSrc}
+                            alt={student.title || student.name}
+                          />
+                        ) : (
+                          <div className="topper-photo-placeholder">
+                            <svg
+                              width="44"
+                              height="44"
+                              viewBox="0 0 64 64"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg">
+                              <circle
+                                cx="32"
+                                cy="24"
+                                r="12"
+                                fill="rgba(255,255,255,0.35)"
+                              />
+                              <path
+                                d="M12 56C12 45.5 20.9 38 32 38C43.1 38 52 45.5 52 56"
+                                fill="rgba(255,255,255,0.35)"
+                              />
+                            </svg>
+                            <span>Topper Photo</span>
+                          </div>
+                        )}
+                        <span className="topper-rank-pill">
+                          Rank #{sIdx + 1}
+                        </span>
+                      </div>
+                      <div className="topper-photo-meta">
+                        <strong>
+                          {(student.title || student.name || "").split(" (")[0]}
+                        </strong>
+                        <span>{student.subtitle}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Subsection 2: Research and Outcomes */}
+          <div>
+            <h3
+              style={{
+                fontSize: "1.45rem",
+                color: "#071936",
+                margin: "0 0 20px",
+                fontWeight: 700,
+              }}>
+              2. Research and Outcomes
+            </h3>
+
+            <StaggerGrid className="scholarly-grid" stagger={0.06}>
+              {RESEARCH_OUTCOMES_SECTIONS.map((sec) => {
+                const savedEntries =
+                  Array.isArray(siteContent?.[sec.contentKey]) &&
+                  siteContent[sec.contentKey].length > 0
+                    ? siteContent[sec.contentKey]
+                    : DEFAULT_SCHOLARLY_RECORDS[sec.contentKey] || [];
+
+                return (
+                  <StaggerItem key={sec.id} className="scholarly-card">
+                    <div>
+                      <div
                         style={{
-                          fontSize: "0.75rem",
-                          fontWeight: 600,
-                          padding: "4px 12px",
-                          borderRadius: "999px",
-                          background: "#002147",
-                          color: "#fff",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          gap: "8px",
+                          marginBottom: "12px",
                         }}>
-                        {sec.tag}
-                      </span>
-                      <span
+                        <span
+                          style={{
+                            fontSize: "0.75rem",
+                            fontWeight: 600,
+                            padding: "4px 12px",
+                            borderRadius: "999px",
+                            background: "#071936",
+                            color: "#fff",
+                          }}>
+                          {sec.tag}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "0.75rem",
+                            color:
+                              savedEntries.length > 0 ? "#15803d" : "#64748b",
+                            fontWeight: 600,
+                          }}>
+                          {savedEntries.length > 0
+                            ? `${savedEntries.length} Records`
+                            : "View Highlights"}
+                        </span>
+                      </div>
+
+                      <h3
                         style={{
-                          fontSize: "0.75rem",
-                          color:
-                            savedEntries.length > 0 ? "#15803d" : "#64748b",
-                          fontWeight: 600,
+                          fontSize: "1.25rem",
+                          marginBottom: "8px",
+                          color: "#071936",
                         }}>
-                        {savedEntries.length > 0
-                          ? `${savedEntries.length} Records`
-                          : "View Highlights"}
-                      </span>
+                        {sec.title}
+                      </h3>
+                      <p
+                        style={{
+                          color: "#475569",
+                          fontSize: "0.94rem",
+                          lineHeight: 1.6,
+                        }}>
+                        {sec.summary}
+                      </p>
                     </div>
 
-                    <h3 style={{ fontSize: "1.25rem", marginBottom: "8px" }}>
-                      {sec.title}
-                    </h3>
-                    <p
-                      style={{
-                        color: "#475569",
-                        fontSize: "0.94rem",
-                        lineHeight: 1.6,
-                      }}>
-                      {sec.summary}
-                    </p>
-                  </div>
-
-                  <div>
-                    <Link
-                      to={`/scholarly/${sec.slug}`}
-                      className="btn btn-outline"
-                      style={{
-                        display: "inline-block",
-                        padding: "8px 18px",
-                        fontSize: "0.86rem",
-                      }}>
-                      View Details
-                    </Link>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGrid>
+                    <div>
+                      <Link
+                        to={`/scholarly/${sec.slug}`}
+                        className="btn btn-outline"
+                        style={{
+                          display: "inline-block",
+                          padding: "8px 18px",
+                          fontSize: "0.86rem",
+                        }}>
+                        View Details
+                      </Link>
+                    </div>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
+          </div>
         </div>
       </section>
 

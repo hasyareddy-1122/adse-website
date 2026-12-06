@@ -127,19 +127,8 @@ const SIDEBAR_FALLBACK = [
   },
 ];
 
-const FILTERS = [
-  "All",
-  "Research",
-  "Student",
-  "Faculty",
-  "Industry",
-  "General",
-];
-
 const DATE_ICON =
   "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/0a98619b487a17d682c1f56e2821a305d27bc50c?placeholderIfAbsent=true";
-const SEARCH_ICON =
-  "https://cdn.builder.io/api/v1/image/assets/5e358c269d9140e1be810ef6482a3f72/2cef4ee11033eecb4a19ef2637573b4246bf4c9b?placeholderIfAbsent=true";
 
 function toSlug(card, index) {
   if (card.slug) return card.slug;
@@ -153,8 +142,6 @@ function toSlug(card, index) {
 }
 
 export default function Newsletter() {
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [searchQuery, setSearchQuery] = useState("");
   const [savedCards, setSavedCards] = useState(null);
   const [savedSidebar, setSavedSidebar] = useState(null);
   const [savedFeatured, setSavedFeatured] = useState(null);
@@ -234,18 +221,6 @@ export default function Newsletter() {
     alt: "NCC Group with Professor Dr. Michael Moses T",
   };
 
-  const query = searchQuery.trim().toLowerCase();
-  const filteredCards = displayCards.filter((card) => {
-    const category =
-      typeof card.category === "string" ? card.category : "General";
-    const title = typeof card.title === "string" ? card.title : "";
-    const desc = typeof card.desc === "string" ? card.desc : "";
-    const matchCat = activeFilter === "All" || category === activeFilter;
-    const matchSearch =
-      title.toLowerCase().includes(query) || desc.toLowerCase().includes(query);
-    return matchCat && matchSearch;
-  });
-
   return (
     <div className="newsletter-page">
       <Navbar />
@@ -271,34 +246,6 @@ export default function Newsletter() {
           Welcome Christite
         </motion.div>
       </section>
-
-      {/* Filter */}
-      <div className="nl-filter-wrap">
-        <section className="nl-filter-section filter-bar">
-          <div className="nl-filters">
-            <span className="filter-label">Filter&nbsp;by:</span>
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                className={`filter-btn${activeFilter === f ? " active" : ""}`}
-                onClick={() => setActiveFilter(f)}>
-                {f}
-              </button>
-            ))}
-          </div>
-          <div className="search-box nl-search-box">
-            <OptimizedImage src={SEARCH_ICON} alt="Search icon" />
-            <input
-              type="text"
-              placeholder="Search newsletters…"
-              aria-label="Search newsletters"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </section>
-      </div>
 
       <main className="nl-container">
         <ScrollReveal>
@@ -414,11 +361,8 @@ export default function Newsletter() {
         </ScrollReveal>
 
         <section className="newsletter-wrapper">
-          <StaggerGrid
-            key={`${activeFilter}-${query}`}
-            className="newsletter-grid"
-            stagger={0.05}>
-            {filteredCards.map((card, index) => {
+          <StaggerGrid className="newsletter-grid" stagger={0.05}>
+            {displayCards.map((card, index) => {
               const cardSlug = toSlug(card, index);
               const entryList = Array.isArray(entriesMap?.[cardSlug])
                 ? entriesMap[cardSlug]

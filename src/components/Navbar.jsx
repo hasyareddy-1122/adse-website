@@ -6,6 +6,7 @@ import { isLoggedIn, logout, getStoredUser } from "../lib/api.js";
 const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About Us" },
+  { to: "/best-practices", label: "Best Practices" },
   { to: "/placements", label: "Placements" },
   { to: "/caads", label: "CAADS" },
   { to: "/mentor-mentee", label: "Mentor-Mentee" },
@@ -59,21 +60,21 @@ export default function Navbar() {
           max-width: 1440px;
           margin: 0 auto;
           padding: 0 24px;
-          gap: 16px;
+          gap: 14px;
         }
         .navbar-clean-menu {
           display: flex;
           align-items: center;
-          gap: 15px;
+          gap: 12px;
           flex-wrap: nowrap;
         }
         .navbar-clean-menu a {
           color: #ffffff !important;
-          font-size: 0.875rem;
+          font-size: 0.85rem;
           font-weight: 500;
           white-space: nowrap;
           text-decoration: none;
-          padding: 6px 4px;
+          padding: 6px 3px;
           border-bottom: 2px solid transparent;
           transition: opacity 0.2s ease, border-color 0.2s ease;
         }
@@ -110,7 +111,7 @@ export default function Navbar() {
         .navbar-admin-group a.account-logout:hover {
           color: #ffffff !important;
         }
-        @media (max-width: 1120px) {
+        @media (max-width: 1200px) {
           .navbar-clean-menu {
             display: none !important;
           }
