@@ -198,6 +198,109 @@ const DEFAULT_SUPPORT_PILLARS = [
   },
 ];
 
+function RecruiterCard({ recruiter }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  return (
+    <article
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "18px",
+        background: "#f8fafc",
+        border: "1px solid #dbe4ee",
+        borderLeft: "5px solid #071936",
+        borderRadius: "14px",
+        padding: "16px 20px",
+        boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+      }}>
+      {recruiter.logo && !logoFailed && (
+        <div
+          style={{
+            width: "144px",
+            height: "68px",
+            minWidth: "144px",
+            borderRadius: "10px",
+            background: "#ffffff",
+            border: "1px solid #cbd5e1",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "8px 12px",
+            overflow: "hidden",
+          }}>
+          <img
+            src={recruiter.logo}
+            alt={`${recruiter.name} logo`}
+            loading="lazy"
+            decoding="async"
+            style={{
+              maxWidth: "100%",
+              maxHeight: "100%",
+              width: "auto",
+              height: "auto",
+              objectFit: "contain",
+            }}
+            onError={() => setLogoFailed(true)}
+          />
+        </div>
+      )}
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div
+          style={{
+            fontWeight: 800,
+            fontSize: "1.08rem",
+            color: "#071936",
+            marginBottom: "4px",
+          }}>
+          {recruiter.name}
+        </div>
+        {recruiter.sector && (
+          <div
+            style={{
+              fontSize: "0.86rem",
+              color: "#475569",
+              lineHeight: 1.4,
+            }}>
+            {recruiter.sector}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+// Recursive row renderer: displays 2 recruiter cards per row until the list is exhausted
+function RecursiveRecruiterRows({ items, rowIndex = 0 }) {
+  if (!Array.isArray(items) || items.length === 0) {
+    return null;
+  }
+
+  const pair = items.slice(0, 2);
+  const remaining = items.slice(2);
+
+  return (
+    <>
+      <div
+        className="placements-recruiter-row"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          gap: "18px",
+          marginBottom: remaining.length > 0 ? "18px" : 0,
+        }}>
+        {pair.map((recruiter, idx) => (
+          <RecruiterCard
+            key={recruiter.id ?? `${recruiter.name}-${rowIndex}-${idx}`}
+            recruiter={recruiter}
+          />
+        ))}
+      </div>
+      <RecursiveRecruiterRows items={remaining} rowIndex={rowIndex + 1} />
+    </>
+  );
+}
+
 export default function Placements() {
   const [stats, setStats] = useState(DEFAULT_PLACEMENT_STATS);
   const [highlights, setHighlights] = useState(DEFAULT_PLACEMENT_HIGHLIGHTS);
@@ -259,6 +362,13 @@ export default function Placements() {
   return (
     <>
       <Navbar />
+      <style>{`
+        @media (max-width: 768px) {
+          .placements-recruiter-row {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
       <main
         style={{ background: "#f8f9fb", color: "#0f172a", minHeight: "100vh" }}>
         {/* Blue Banner with Perimeter-Only Sequential Yellow-to-Golden Word Cloud */}
@@ -552,7 +662,7 @@ export default function Placements() {
             ))}
           </div>
 
-          {/* Structured Recruiter Cards Grid with Company Logos */}
+          {/* Recursive 2-Cards-Per-Row Recruiter Directory with Clear Wordmark Logos */}
           <div
             style={{
               background: "#ffffff",
@@ -569,7 +679,7 @@ export default function Placements() {
                 alignItems: "center",
                 flexWrap: "wrap",
                 gap: "12px",
-                marginBottom: "22px",
+                marginBottom: "24px",
               }}>
               <div>
                 <h2
@@ -603,80 +713,7 @@ export default function Placements() {
               </span>
             </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(245px, 1fr))",
-                gap: "14px",
-              }}>
-              {recruiters.map((recruiter, idx) => (
-                <div
-                  key={recruiter.id ?? `${recruiter.name}-${idx}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
-                    borderLeft: "4px solid #071936",
-                    borderRadius: "12px",
-                    padding: "12px 14px",
-                  }}>
-                  {recruiter.logo && (
-                    <div
-                      style={{
-                        width: "46px",
-                        height: "46px",
-                        minWidth: "46px",
-                        borderRadius: "10px",
-                        background: "#ffffff",
-                        border: "1px solid #e2e8f0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "5px",
-                        overflow: "hidden",
-                      }}>
-                      <img
-                        src={recruiter.logo}
-                        alt={`${recruiter.name} logo`}
-                        loading="lazy"
-                        decoding="async"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "contain",
-                        }}
-                        onError={(e) => {
-                          e.currentTarget.parentElement.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  )}
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontWeight: 700,
-                        fontSize: "0.96rem",
-                        color: "#071936",
-                        marginBottom: "2px",
-                      }}>
-                      {recruiter.name}
-                    </div>
-                    {recruiter.sector && (
-                      <div
-                        style={{
-                          fontSize: "0.78rem",
-                          color: "#64748b",
-                          lineHeight: 1.35,
-                        }}>
-                        {recruiter.sector}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <RecursiveRecruiterRows items={recruiters} />
           </div>
 
           {records.length > 0 && (
