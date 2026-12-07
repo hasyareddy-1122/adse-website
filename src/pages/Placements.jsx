@@ -7,31 +7,30 @@ import { getApiUrl } from "../lib/api";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
+// Positioned strictly in the outer perimeter (top strip, bottom strip, left margin, right margin)
+// so zero bubbles ever overlap the centered hero title and subtitle.
 const HERO_BUBBLES = [
-  { text: "76 LPA Highest Package", top: "8%", left: "4%" },
-  { text: "170 Students Placed", top: "10%", left: "34%" },
-  { text: "Siemens Healthineers", top: "9%", left: "66%" },
-  { text: "KPMG · Deloitte · EY", top: "14%", left: "84%" },
-  { text: "110 Full-Time Offers", top: "24%", left: "14%" },
-  { text: "43 Visiting Companies", top: "22%", left: "50%" },
-  { text: "Capgemini & LTIMindtree", top: "26%", left: "76%" },
-  { text: "60 Industry Internships", top: "36%", left: "3%" },
-  { text: "AI & ML Engineers", top: "35%", left: "28%" },
-  { text: "Accenture & Cognizant", top: "38%", left: "62%" },
-  { text: "IBM · SAP · Dell", top: "37%", left: "86%" },
-  { text: "Data Scientists", top: "49%", left: "10%" },
-  { text: "Mu Sigma & Epsilon", top: "50%", left: "40%" },
-  { text: "CISCO & Red Hat", top: "48%", left: "72%" },
-  { text: "5 LPA Median Package", top: "61%", left: "5%" },
-  { text: "Cloud & MLOps Roles", top: "62%", left: "30%" },
-  { text: "MongoDB & Oracle", top: "60%", left: "58%" },
-  { text: "Samsung R&D PRISM", top: "63%", left: "82%" },
-  { text: "Amagi Labs & Anko", top: "74%", left: "14%" },
-  { text: "HCLTech & Tech Mahindra", top: "75%", left: "44%" },
-  { text: "IISc Research Fellowships", top: "73%", left: "74%" },
-  { text: "Cybersecurity Analysts", top: "86%", left: "6%" },
-  { text: "Festo Automation", top: "87%", left: "36%" },
-  { text: "98% Placement Momentum", top: "85%", left: "66%" },
+  { text: "76 LPA Highest Package", top: "9%", left: "4%" },
+  { text: "170 Students Placed", top: "9%", left: "78%" },
+  { text: "Siemens Healthineers", top: "24%", left: "2%" },
+  { text: "KPMG · Deloitte · EY", top: "24%", left: "80%" },
+  { text: "43 Visiting Companies", top: "10%", left: "38%" },
+  { text: "Capgemini & LTIMindtree", top: "40%", left: "2%" },
+  { text: "Accenture & Cognizant", top: "40%", left: "78%" },
+  { text: "AI & ML Engineers", top: "56%", left: "3%" },
+  { text: "IBM · SAP · Dell", top: "56%", left: "82%" },
+  { text: "Data Scientists", top: "71%", left: "2%" },
+  { text: "Mu Sigma & Epsilon", top: "71%", left: "79%" },
+  { text: "5 LPA Median Package", top: "85%", left: "4%" },
+  { text: "CISCO & Red Hat", top: "85%", left: "80%" },
+  { text: "Cloud & MLOps Roles", top: "86%", left: "34%" },
+  { text: "MongoDB & Oracle", top: "16%", left: "14%" },
+  { text: "Samsung R&D PRISM", top: "16%", left: "72%" },
+  { text: "Amagi Labs & Anko", top: "32%", left: "6%" },
+  { text: "HCLTech & Tech Mahindra", top: "32%", left: "75%" },
+  { text: "IISc Research Fellowships", top: "64%", left: "5%" },
+  { text: "Festo Automation", top: "64%", left: "76%" },
+  { text: "Cybersecurity Analysts", top: "86%", left: "56%" },
 ];
 
 const DEFAULT_PLACEMENT_STATS = [
@@ -204,14 +203,14 @@ export default function Placements() {
   const [highlights, setHighlights] = useState(DEFAULT_PLACEMENT_HIGHLIGHTS);
   const [recruiters, setRecruiters] = useState(DEFAULT_RECRUITER_DIRECTORY);
   const [records, setRecords] = useState([]);
-  const [visibleBubbleCount, setVisibleBubbleCount] = useState(6);
+  const [visibleBubbleCount, setVisibleBubbleCount] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setVisibleBubbleCount((prev) =>
-        prev >= HERO_BUBBLES.length ? 6 : prev + 2,
+        prev >= HERO_BUBBLES.length ? 0 : prev + 1,
       );
-    }, 1500);
+    }, 650);
     return () => clearInterval(timer);
   }, []);
 
@@ -262,17 +261,17 @@ export default function Placements() {
       <Navbar />
       <main
         style={{ background: "#f8f9fb", color: "#0f172a", minHeight: "100vh" }}>
-        {/* Blue Banner with High-Visibility Yellow-to-Golden Bubbling Word Cloud */}
+        {/* Blue Banner with Perimeter-Only Sequential Yellow-to-Golden Word Cloud */}
         <section
           style={{
             position: "relative",
             overflow: "hidden",
             background: "linear-gradient(135deg, #071936 0%, #0f294a 100%)",
             color: "#ffffff",
-            padding: "144px 8% 92px",
+            padding: "164px 22% 112px",
             textAlign: "center",
           }}>
-          {/* Full-Background Yellow-to-Golden Keyword Bubbles */}
+          {/* Perimeter Keyword Bubbles (One-by-One Reveal, Clear Center Safe-Zone) */}
           <div
             aria-hidden="true"
             style={{
@@ -288,7 +287,7 @@ export default function Placements() {
                   <motion.span
                     key={bubble.text}
                     initial={{ opacity: 0, scale: 0.45 }}
-                    animate={{ opacity: 0.72, scale: 1 }}
+                    animate={{ opacity: 0.78, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.6 }}
                     transition={{
                       type: "spring",
@@ -299,7 +298,7 @@ export default function Placements() {
                       position: "absolute",
                       top: bubble.top,
                       left: bubble.left,
-                      padding: "7px 16px",
+                      padding: "7px 15px",
                       borderRadius: "999px",
                       background: isDeepGold
                         ? "linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(217, 119, 6, 0.28))"
@@ -310,7 +309,7 @@ export default function Placements() {
                       color: isDeepGold ? "#fde68a" : "#fef9c3",
                       textShadow: "0 1px 6px rgba(7, 25, 54, 0.75)",
                       boxShadow: "0 4px 20px rgba(245, 158, 11, 0.24)",
-                      fontSize: "0.84rem",
+                      fontSize: "0.82rem",
                       fontWeight: 700,
                       letterSpacing: "0.02em",
                       whiteSpace: "nowrap",
@@ -330,7 +329,7 @@ export default function Placements() {
             style={{
               position: "relative",
               zIndex: 2,
-              maxWidth: "840px",
+              maxWidth: "680px",
               margin: "0 auto",
             }}>
             <span
