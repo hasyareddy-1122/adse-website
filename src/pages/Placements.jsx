@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import {
-  ScrollReveal,
-  StaggerGrid,
-  StaggerItem,
-} from "../components/MotionPrimitives";
+import { ScrollReveal } from "../components/MotionPrimitives";
 import { getApiUrl } from "../lib/api";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
@@ -38,10 +34,8 @@ const HERO_BUBBLES = [
   { text: "98% Placement Momentum", top: "85%", left: "66%" },
 ];
 
-const PLACEMENT_STATS = [
+const DEFAULT_PLACEMENT_STATS = [
   { label: "Total Students Placed", value: "170", note: "AY 2025–2026" },
-  { label: "Full-Time Offers", value: "110", note: "Core & Software Roles" },
-  { label: "Internships", value: "60", note: "Industry & R&D Tracks" },
   {
     label: "Highest Package",
     value: "76 LPA",
@@ -55,52 +49,136 @@ const PLACEMENT_STATS = [
   },
 ];
 
-const PLACEMENT_HIGHLIGHTS = [
+const DEFAULT_PLACEMENT_HIGHLIGHTS = [
   {
     badge: "76 LPA · Highest Package",
     name: "George Bobby",
     className: "8TCS AIML B",
     role: "Top Placement Achiever (AY 2025–2026)",
   },
-  {
-    badge: "110 Full-Time Offers",
-    name: "Full-Time Placement Cohort",
-    className: "BTech AIML · CSE (DS) · CSE (AIML)",
-    role: "AI Engineers, Data Scientists & Software Developers",
-  },
-  {
-    badge: "60 Internships Secured",
-    name: "Industry Internship Cohort",
-    className: "Pre-Final & Final Year Batches",
-    role: "Enterprise Analytics, Cloud & R&D Internships",
-  },
 ];
 
-const RECRUITER_DIRECTORY = [
-  { name: "Siemens Healthineers", sector: "Healthcare AI & MedTech" },
-  { name: "KPMG", sector: "AI Consulting & Cybersecurity" },
-  { name: "Deloitte", sector: "Enterprise Data & Analytics" },
-  { name: "EY", sector: "AI Strategy & Digital Transformation" },
-  { name: "Capgemini", sector: "Cloud & Software Engineering" },
-  { name: "LTIMindtree", sector: "Enterprise AI & Platform Engineering" },
-  { name: "Accenture", sector: "Applied Intelligence & Cloud" },
-  { name: "Cognizant", sector: "Data Engineering & AI Solutions" },
-  { name: "IBM", sector: "Hybrid Cloud & Watson AI" },
-  { name: "SAP", sector: "Enterprise Software & Analytics" },
-  { name: "Dell Technologies", sector: "Infrastructure & AI Systems" },
-  { name: "Mu Sigma", sector: "Decision Sciences & Big Data" },
-  { name: "Epsilon", sector: "Data-Driven Marketing & Cloud" },
-  { name: "Amagi Labs", sector: "Cloud Broadcast & Media AI" },
-  { name: "Anko", sector: "Retail Data Science & Analytics" },
-  { name: "CISCO", sector: "Networking & Security Engineering" },
-  { name: "Red Hat", sector: "Open Source & Cloud Platforms" },
-  { name: "MongoDB", sector: "Modern Data Platforms" },
-  { name: "Oracle", sector: "Cloud Infrastructure & Database" },
-  { name: "Festo", sector: "Industrial Automation & Robotics" },
-  { name: "Samsung R&D", sector: "PRISM & Innovation Campus" },
-  { name: "HCLTech", sector: "Digital & Engineering Services" },
-  { name: "Tech Mahindra", sector: "Next-Gen AI & Telecom" },
-  { name: "IISc (Research)", sector: "Data Science Research Fellowships" },
+const DEFAULT_RECRUITER_DIRECTORY = [
+  {
+    name: "Siemens Healthineers",
+    sector: "Healthcare AI & MedTech",
+    logo: "/assets/recruiters/siemens-healthineers.png",
+  },
+  {
+    name: "KPMG",
+    sector: "AI Consulting & Cybersecurity",
+    logo: "/assets/recruiters/kpmg.png",
+  },
+  {
+    name: "Deloitte",
+    sector: "Enterprise Data & Analytics",
+    logo: "/assets/recruiters/Deloitte-Logo.jpg",
+  },
+  {
+    name: "EY",
+    sector: "AI Strategy & Digital Transformation",
+    logo: "/assets/recruiters/ey_logo.png",
+  },
+  {
+    name: "Capgemini",
+    sector: "Cloud & Software Engineering",
+    logo: "/assets/recruiters/capgemini.png",
+  },
+  {
+    name: "LTIMindtree",
+    sector: "Enterprise AI & Platform Engineering",
+    logo: "/assets/recruiters/ltimindtree.png",
+  },
+  {
+    name: "Accenture",
+    sector: "Applied Intelligence & Cloud",
+    logo: "/assets/recruiters/accenture.png",
+  },
+  {
+    name: "Cognizant",
+    sector: "Data Engineering & AI Solutions",
+    logo: "/assets/recruiters/cognizant.png",
+  },
+  {
+    name: "IBM",
+    sector: "Hybrid Cloud & Watson AI",
+    logo: "/assets/recruiters/ibm.png",
+  },
+  {
+    name: "SAP",
+    sector: "Enterprise Software & Analytics",
+    logo: "/assets/recruiters/sap.png",
+  },
+  {
+    name: "Dell Technologies",
+    sector: "Infrastructure & AI Systems",
+    logo: "/assets/recruiters/dell.png",
+  },
+  {
+    name: "Mu Sigma",
+    sector: "Decision Sciences & Big Data",
+    logo: "/assets/recruiters/Mu-Sigma.png",
+  },
+  {
+    name: "Epsilon",
+    sector: "Data-Driven Marketing & Cloud",
+    logo: "/assets/recruiters/epsilon.png",
+  },
+  {
+    name: "Amagi Labs",
+    sector: "Cloud Broadcast & Media AI",
+    logo: "/assets/recruiters/amagi.png",
+  },
+  {
+    name: "Anko",
+    sector: "Retail Data Science & Analytics",
+    logo: "/assets/recruiters/anko.png",
+  },
+  {
+    name: "CISCO",
+    sector: "Networking & Security Engineering",
+    logo: "/assets/recruiters/cisco.png",
+  },
+  {
+    name: "Red Hat",
+    sector: "Open Source & Cloud Platforms",
+    logo: "/assets/recruiters/red-hat.png",
+  },
+  {
+    name: "MongoDB",
+    sector: "Modern Data Platforms",
+    logo: "/assets/recruiters/mongodb.png",
+  },
+  {
+    name: "Oracle",
+    sector: "Cloud Infrastructure & Database",
+    logo: "/assets/recruiters/oracle.png",
+  },
+  {
+    name: "Festo",
+    sector: "Industrial Automation & Robotics",
+    logo: "/assets/recruiters/festo.png",
+  },
+  {
+    name: "Samsung R&D",
+    sector: "PRISM & Innovation Campus",
+    logo: "/assets/recruiters/samsung.png",
+  },
+  {
+    name: "HCLTech",
+    sector: "Digital & Engineering Services",
+    logo: "/assets/recruiters/hcl.png",
+  },
+  {
+    name: "Tech Mahindra",
+    sector: "Next-Gen AI & Telecom",
+    logo: "/assets/recruiters/tech-mahindra.png",
+  },
+  {
+    name: "IISc (Research)",
+    sector: "Data Science Research Fellowships",
+    logo: "/assets/recruiters/iisc.png",
+  },
 ];
 
 const DEFAULT_SUPPORT_PILLARS = [
@@ -122,6 +200,9 @@ const DEFAULT_SUPPORT_PILLARS = [
 ];
 
 export default function Placements() {
+  const [stats, setStats] = useState(DEFAULT_PLACEMENT_STATS);
+  const [highlights, setHighlights] = useState(DEFAULT_PLACEMENT_HIGHLIGHTS);
+  const [recruiters, setRecruiters] = useState(DEFAULT_RECRUITER_DIRECTORY);
   const [records, setRecords] = useState([]);
   const [visibleBubbleCount, setVisibleBubbleCount] = useState(6);
 
@@ -140,7 +221,30 @@ export default function Placements() {
       .then((r) => r.json())
       .then((payload) => {
         if (!active) return;
-        const saved = payload?.content?.["department.placements"];
+        const c = payload?.content ?? {};
+
+        if (
+          Array.isArray(c["placements.stats"]) &&
+          c["placements.stats"].length > 0
+        ) {
+          setStats(c["placements.stats"]);
+        }
+
+        if (
+          Array.isArray(c["placements.highlights"]) &&
+          c["placements.highlights"].length > 0
+        ) {
+          setHighlights(c["placements.highlights"]);
+        }
+
+        if (
+          Array.isArray(c["placements.recruiters"]) &&
+          c["placements.recruiters"].length > 0
+        ) {
+          setRecruiters(c["placements.recruiters"]);
+        }
+
+        const saved = c["department.placements"];
         if (Array.isArray(saved)) setRecords(saved);
       })
       .catch(() => {});
@@ -149,12 +253,16 @@ export default function Placements() {
     };
   }, []);
 
+  const totalCompaniesStat = stats.find((s) =>
+    /compan/i.test(s.label || ""),
+  )?.value;
+
   return (
     <>
       <Navbar />
       <main
         style={{ background: "#f8f9fb", color: "#0f172a", minHeight: "100vh" }}>
-        {/* Blue Banner with Full-Bleed Yellow-to-Golden Bubbling Word Cloud */}
+        {/* Blue Banner with High-Visibility Yellow-to-Golden Bubbling Word Cloud */}
         <section
           style={{
             position: "relative",
@@ -180,7 +288,7 @@ export default function Placements() {
                   <motion.span
                     key={bubble.text}
                     initial={{ opacity: 0, scale: 0.45 }}
-                    animate={{ opacity: 0.34, scale: 1 }}
+                    animate={{ opacity: 0.72, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.6 }}
                     transition={{
                       type: "spring",
@@ -194,18 +302,19 @@ export default function Placements() {
                       padding: "7px 16px",
                       borderRadius: "999px",
                       background: isDeepGold
-                        ? "linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.16))"
-                        : "linear-gradient(135deg, rgba(253, 224, 71, 0.24), rgba(251, 191, 36, 0.16))",
+                        ? "linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(217, 119, 6, 0.28))"
+                        : "linear-gradient(135deg, rgba(253, 224, 71, 0.34), rgba(251, 191, 36, 0.26))",
                       border: isDeepGold
-                        ? "1px solid rgba(245, 158, 11, 0.48)"
-                        : "1px solid rgba(253, 224, 71, 0.48)",
-                      color: isDeepGold ? "#fbbf24" : "#fef08a",
-                      boxShadow: "0 4px 18px rgba(245, 158, 11, 0.14)",
-                      fontSize: "0.82rem",
+                        ? "1.5px solid rgba(251, 191, 36, 0.75)"
+                        : "1.5px solid rgba(254, 240, 138, 0.75)",
+                      color: isDeepGold ? "#fde68a" : "#fef9c3",
+                      textShadow: "0 1px 6px rgba(7, 25, 54, 0.75)",
+                      boxShadow: "0 4px 20px rgba(245, 158, 11, 0.24)",
+                      fontSize: "0.84rem",
                       fontWeight: 700,
                       letterSpacing: "0.02em",
                       whiteSpace: "nowrap",
-                      backdropFilter: "blur(2px)",
+                      backdropFilter: "blur(3px)",
                     }}>
                     {bubble.text}
                   </motion.span>
@@ -247,7 +356,8 @@ export default function Placements() {
               }}>
               Empowering graduates of the Department of AI and Data Science
               Engineering with industry-aligned skills, internships, and
-              high-impact placements across 43 leading recruiters.
+              high-impact placements across {totalCompaniesStat || "43"} leading
+              recruiters.
             </p>
           </motion.div>
         </section>
@@ -281,9 +391,9 @@ export default function Placements() {
                 gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
                 gap: "20px",
               }}>
-              {PLACEMENT_STATS.map((stat) => (
+              {stats.map((stat, idx) => (
                 <article
-                  key={stat.label}
+                  key={stat.id ?? `${stat.label}-${idx}`}
                   style={{
                     background: "#ffffff",
                     padding: "26px 24px",
@@ -324,83 +434,91 @@ export default function Placements() {
             </div>
           </div>
 
-          {/* Placement Highlights & Achievers (Clean Cards, No Placeholders) */}
-          <div style={{ marginBottom: "52px" }}>
-            <ScrollReveal>
-              <h2
-                style={{
-                  fontSize: "1.75rem",
-                  color: "#071936",
-                  marginBottom: "6px",
-                }}>
-                Placement Highlights &amp; Achievers
-              </h2>
-              <p style={{ color: "#475569", marginBottom: "24px" }}>
-                Celebrating top offers, full-time career launches, and industry
-                internships across graduating cohorts.
-              </p>
-            </ScrollReveal>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-                gap: "22px",
-              }}>
-              {PLACEMENT_HIGHLIGHTS.map((item) => (
-                <article
-                  key={item.name}
+          {/* Placement Highlights & Achievers */}
+          {highlights.length > 0 && (
+            <div style={{ marginBottom: "52px" }}>
+              <ScrollReveal>
+                <h2
                   style={{
-                    background: "#ffffff",
-                    borderRadius: "18px",
-                    padding: "26px",
-                    border: "1px solid rgba(15, 23, 42, 0.08)",
-                    borderLeft: "5px solid #071936",
-                    boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
+                    fontSize: "1.75rem",
+                    color: "#071936",
+                    marginBottom: "6px",
                   }}>
-                  <span
+                  Placement Highlights &amp; Achievers
+                </h2>
+                <p style={{ color: "#475569", marginBottom: "24px" }}>
+                  Celebrating top offers and standout student placement
+                  achievements across graduating cohorts.
+                </p>
+              </ScrollReveal>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+                  gap: "22px",
+                }}>
+                {highlights.map((item, idx) => (
+                  <article
+                    key={item.id ?? `${item.name}-${idx}`}
                     style={{
-                      display: "inline-block",
-                      background: "#fef3c7",
-                      color: "#92400e",
-                      fontSize: "0.78rem",
-                      fontWeight: 800,
-                      padding: "4px 12px",
-                      borderRadius: "999px",
-                      marginBottom: "12px",
+                      background: "#ffffff",
+                      borderRadius: "18px",
+                      padding: "26px",
+                      border: "1px solid rgba(15, 23, 42, 0.08)",
+                      borderLeft: "5px solid #071936",
+                      boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
                     }}>
-                    {item.badge}
-                  </span>
-                  <h3
-                    style={{
-                      fontSize: "1.25rem",
-                      color: "#071936",
-                      marginBottom: "4px",
-                    }}>
-                    {item.name}
-                  </h3>
-                  <div
-                    style={{
-                      fontSize: "0.86rem",
-                      fontWeight: 700,
-                      color: "#0077cc",
-                      marginBottom: "8px",
-                    }}>
-                    {item.className}
-                  </div>
-                  <p
-                    style={{
-                      color: "#475569",
-                      margin: 0,
-                      fontSize: "0.94rem",
-                      lineHeight: 1.55,
-                    }}>
-                    {item.role}
-                  </p>
-                </article>
-              ))}
+                    {item.badge && (
+                      <span
+                        style={{
+                          display: "inline-block",
+                          background: "#fef3c7",
+                          color: "#92400e",
+                          fontSize: "0.78rem",
+                          fontWeight: 800,
+                          padding: "4px 12px",
+                          borderRadius: "999px",
+                          marginBottom: "12px",
+                        }}>
+                        {item.badge}
+                      </span>
+                    )}
+                    <h3
+                      style={{
+                        fontSize: "1.25rem",
+                        color: "#071936",
+                        marginBottom: "4px",
+                      }}>
+                      {item.name}
+                    </h3>
+                    {item.className && (
+                      <div
+                        style={{
+                          fontSize: "0.86rem",
+                          fontWeight: 700,
+                          color: "#0077cc",
+                          marginBottom: "8px",
+                        }}>
+                        {item.className}
+                      </div>
+                    )}
+                    {item.role && (
+                      <p
+                        style={{
+                          color: "#475569",
+                          margin: 0,
+                          fontSize: "0.94rem",
+                          lineHeight: 1.55,
+                        }}>
+                        {item.role}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* 3 Career Support Pillars */}
           <div
@@ -435,94 +553,135 @@ export default function Placements() {
             ))}
           </div>
 
-          {/* Structured Recruiter Cards Grid */}
-          <ScrollReveal>
+          {/* Structured Recruiter Cards Grid with Company Logos */}
+          <div
+            style={{
+              background: "#ffffff",
+              padding: "32px",
+              borderRadius: "18px",
+              border: "1px solid rgba(15, 23, 42, 0.08)",
+              boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
+              marginBottom: "40px",
+            }}>
             <div
               style={{
-                background: "#ffffff",
-                padding: "32px",
-                borderRadius: "18px",
-                border: "1px solid rgba(15, 23, 42, 0.08)",
-                boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-                marginBottom: "40px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "12px",
+                marginBottom: "22px",
               }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: "12px",
-                  marginBottom: "20px",
-                }}>
-                <div>
-                  <h2
-                    style={{
-                      fontSize: "1.6rem",
-                      margin: "0 0 4px",
-                      color: "#071936",
-                    }}>
-                    Key Recruiters &amp; Hiring Partners
-                  </h2>
-                  <p
-                    style={{
-                      color: "#475569",
-                      margin: 0,
-                      fontSize: "0.94rem",
-                    }}>
-                    Part of the 43 companies visiting the department for
-                    full-time and internship recruitment.
-                  </p>
-                </div>
-                <span
+              <div>
+                <h2
                   style={{
-                    background: "#e0f2fe",
-                    color: "#0369a1",
-                    fontWeight: 700,
-                    fontSize: "0.82rem",
-                    padding: "6px 14px",
-                    borderRadius: "999px",
+                    fontSize: "1.6rem",
+                    margin: "0 0 4px",
+                    color: "#071936",
                   }}>
-                  43 Total Companies Visited
-                </span>
+                  Key Recruiters &amp; Hiring Partners
+                </h2>
+                <p
+                  style={{
+                    color: "#475569",
+                    margin: 0,
+                    fontSize: "0.94rem",
+                  }}>
+                  Part of the {totalCompaniesStat || "43"} companies visiting
+                  the department for full-time and internship recruitment.
+                </p>
               </div>
-
-              <div
+              <span
                 style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))",
-                  gap: "14px",
+                  background: "#e0f2fe",
+                  color: "#0369a1",
+                  fontWeight: 700,
+                  fontSize: "0.82rem",
+                  padding: "6px 14px",
+                  borderRadius: "999px",
                 }}>
-                {RECRUITER_DIRECTORY.map((recruiter) => (
-                  <div
-                    key={recruiter.name}
-                    style={{
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderLeft: "4px solid #071936",
-                      borderRadius: "12px",
-                      padding: "14px 16px",
-                    }}>
+                {totalCompaniesStat || "43"} Total Companies Visited
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(245px, 1fr))",
+                gap: "14px",
+              }}>
+              {recruiters.map((recruiter, idx) => (
+                <div
+                  key={recruiter.id ?? `${recruiter.name}-${idx}`}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                    borderLeft: "4px solid #071936",
+                    borderRadius: "12px",
+                    padding: "12px 14px",
+                  }}>
+                  {recruiter.logo && (
+                    <div
+                      style={{
+                        width: "46px",
+                        height: "46px",
+                        minWidth: "46px",
+                        borderRadius: "10px",
+                        background: "#ffffff",
+                        border: "1px solid #e2e8f0",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "5px",
+                        overflow: "hidden",
+                      }}>
+                      <img
+                        src={recruiter.logo}
+                        alt={`${recruiter.name} logo`}
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.parentElement.style.display = "none";
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div style={{ minWidth: 0 }}>
                     <div
                       style={{
                         fontWeight: 700,
-                        fontSize: "0.98rem",
+                        fontSize: "0.96rem",
                         color: "#071936",
-                        marginBottom: "3px",
+                        marginBottom: "2px",
                       }}>
                       {recruiter.name}
                     </div>
-                    <div style={{ fontSize: "0.8rem", color: "#64748b" }}>
-                      {recruiter.sector}
-                    </div>
+                    {recruiter.sector && (
+                      <div
+                        style={{
+                          fontSize: "0.78rem",
+                          color: "#64748b",
+                          lineHeight: 1.35,
+                        }}>
+                        {recruiter.sector}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
-          </ScrollReveal>
+          </div>
 
           {records.length > 0 && (
-            <ScrollReveal>
+            <div>
               <h2
                 style={{
                   fontSize: "1.6rem",
@@ -550,7 +709,7 @@ export default function Placements() {
                   </article>
                 ))}
               </div>
-            </ScrollReveal>
+            </div>
           )}
         </section>
       </main>

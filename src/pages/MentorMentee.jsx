@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { ScrollReveal } from "../components/MotionPrimitives";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
+const PORTAL_URL = "https://www.adse-mentoring.com";
 
 const PILLARS = [
   {
@@ -78,7 +78,7 @@ export default function MentorMentee() {
               Department of AI and Data Science Engineering.
             </p>
             <a
-              href="http://www.adse-mentoring.com"
+              href={PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -144,57 +144,55 @@ export default function MentorMentee() {
             ))}
           </div>
 
-          <ScrollReveal>
-            <div
-              style={{
-                background: "#ffffff",
-                padding: "32px",
-                borderRadius: "18px",
-                border: "1px solid rgba(15, 23, 42, 0.08)",
-                boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "20px",
-              }}>
-              <div style={{ maxWidth: "740px" }}>
-                <h2
-                  style={{
-                    fontSize: "1.55rem",
-                    marginBottom: "10px",
-                    color: "#071936",
-                  }}>
-                  Mentoring Schedule &amp; Digital Portal
-                </h2>
-                <p style={{ color: "#475569", lineHeight: 1.75, margin: 0 }}>
-                  Mentoring meetings are conducted periodically across every
-                  semester to review attendance, continuous internal assessment
-                  (CIA) performance, co-curricular achievements, and personal
-                  goals. Log in to the ADSE Mentoring Dashboard to track SGPA
-                  trends, attendance, documents, and upcoming mentor reviews.
-                </p>
-              </div>
-              <a
-                href="http://www.adse-mentoring.com"
-                target="_blank"
-                rel="noopener noreferrer"
+          <div
+            style={{
+              background: "#ffffff",
+              padding: "32px",
+              borderRadius: "18px",
+              border: "1px solid rgba(15, 23, 42, 0.08)",
+              boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: "20px",
+            }}>
+            <div style={{ maxWidth: "740px" }}>
+              <h2
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  background: "#071936",
-                  color: "#ffffff",
-                  fontWeight: 700,
-                  fontSize: "0.92rem",
-                  padding: "13px 22px",
-                  borderRadius: "12px",
-                  textDecoration: "none",
+                  fontSize: "1.55rem",
+                  marginBottom: "10px",
+                  color: "#071936",
                 }}>
-                Go to Mentor-Mentee Portal ↗
-              </a>
+                Mentoring Schedule &amp; Digital Portal
+              </h2>
+              <p style={{ color: "#475569", lineHeight: 1.75, margin: 0 }}>
+                Mentoring meetings are conducted periodically across every
+                semester to review attendance, continuous internal assessment
+                (CIA) performance, co-curricular achievements, and personal
+                goals. Log in to the ADSE Mentoring Dashboard to track SGPA
+                trends, attendance, documents, and upcoming mentor reviews.
+              </p>
             </div>
-          </ScrollReveal>
+            <a
+              href={PORTAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                background: "#071936",
+                color: "#ffffff",
+                fontWeight: 700,
+                fontSize: "0.92rem",
+                padding: "13px 22px",
+                borderRadius: "12px",
+                textDecoration: "none",
+              }}>
+              Go to Mentor-Mentee Portal ↗
+            </a>
+          </div>
         </section>
       </main>
       <Footer />

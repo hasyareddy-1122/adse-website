@@ -16,7 +16,7 @@ const HERO_EASE = [0.22, 1, 0.36, 1];
 const POLAROID_PHOTOS = [
   {
     id: "caads-pol-1",
-    src: "/assets/caads/inaugration1.JPG",
+    src: "/assets/caads/inaugration1.webp",
     caption: "CAADS Inauguration",
     tilt: -9,
     x: 2,
@@ -24,7 +24,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-2",
-    src: "/assets/caads/inaugration2.JPG",
+    src: "/assets/caads/inaugration2.webp",
     caption: "Lamp Lighting Ceremony",
     tilt: 7,
     x: 24,
@@ -32,7 +32,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-3",
-    src: "/assets/caads/inaugration3.JPG",
+    src: "/assets/caads/inaugration3.webp",
     caption: "Leadership Address",
     tilt: -5,
     x: 44,
@@ -40,7 +40,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-4",
-    src: "/assets/caads/inaugration4.JPG",
+    src: "/assets/caads/inaugration4.webp",
     caption: "Office Bearers Investiture",
     tilt: 8,
     x: 8,
@@ -48,7 +48,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-5",
-    src: "/assets/caads/inaugration5.JPG",
+    src: "/assets/caads/inaugration5.webp",
     caption: "CAADS Core Committee",
     tilt: -7,
     x: 32,
@@ -56,7 +56,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-6",
-    src: "/assets/caads/inaugration6.JPG",
+    src: "/assets/caads/inaugration6.webp",
     caption: "Student Cohort Assembly",
     tilt: 6,
     x: 50,
@@ -64,7 +64,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-7",
-    src: "/assets/caads/bootcamp5.jpg",
+    src: "/assets/caads/bootcamp5.webp",
     caption: "Peer Developer Bootcamp",
     tilt: -8,
     x: 4,
@@ -72,7 +72,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-8",
-    src: "/assets/caads/nexus1.JPG",
+    src: "/assets/caads/nexus1.webp",
     caption: "NEXUS Flagship Launch",
     tilt: 5,
     x: 26,
@@ -80,7 +80,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-9",
-    src: "/assets/caads/nexus2.JPG",
+    src: "/assets/caads/nexus2.webp",
     caption: "Technical Track Briefing",
     tilt: -6,
     x: 46,
@@ -88,7 +88,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-10",
-    src: "/assets/caads/nexus7.jpg",
+    src: "/assets/caads/nexus7.webp",
     caption: "CAADS Student Innovators",
     tilt: 9,
     x: 10,
@@ -96,7 +96,7 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-11",
-    src: "/assets/caads/nexus9.JPG",
+    src: "/assets/caads/nexus9.webp",
     caption: "Department Fellowship",
     tilt: -4,
     x: 32,
@@ -104,13 +104,21 @@ const POLAROID_PHOTOS = [
   },
   {
     id: "caads-pol-12",
-    src: "/assets/caads/nexus13.JPG",
+    src: "/assets/caads/nexus13.webp",
     caption: "CAADS AY 2026–27",
     tilt: 7,
     x: 48,
     y: 55,
   },
 ];
+
+function normalizeCaadsAsset(src) {
+  if (!src) return "";
+  if (src.startsWith("/assets/caads/")) {
+    return src.replace(/\.(png|jpe?g)$/i, ".webp");
+  }
+  return src;
+}
 
 function FallingPolaroidStack({ photos }) {
   const [visibleCount, setVisibleCount] = useState(2);
@@ -173,9 +181,12 @@ function FallingPolaroidStack({ photos }) {
               }}>
               <div className="caads-polaroid-img-wrap">
                 <img
-                  src={photo.src}
+                  src={normalizeCaadsAsset(photo.src)}
                   alt={photo.caption || "CAADS Moment"}
-                  loading="eager"
+                  width="260"
+                  height="200"
+                  loading={idx < 2 ? "eager" : "lazy"}
+                  fetchPriority={idx < 2 ? "high" : "low"}
                   decoding="async"
                 />
               </div>
@@ -219,7 +230,7 @@ export default function Caads() {
           setPolaroids(
             content["caads.polaroids"].map((item, idx) => ({
               id: item.id ?? `caads-api-${idx}`,
-              src: item.src || item.image,
+              src: normalizeCaadsAsset(item.src || item.image),
               caption: item.caption || item.title || "CAADS",
               tilt:
                 typeof item.tilt === "number"
@@ -242,14 +253,21 @@ export default function Caads() {
           typeof content["caads.coordinator"] === "object" &&
           content["caads.coordinator"].name
         ) {
-          setCoordinator(content["caads.coordinator"]);
+          setCoordinator({
+            ...content["caads.coordinator"],
+            image: normalizeCaadsAsset(content["caads.coordinator"].image),
+          });
         }
 
         if (Array.isArray(content["caads.bearers"])) {
-          setOfficeBearers(content["caads.bearers"]);
+          setOfficeBearers(
+            content["caads.bearers"].map((member) => ({
+              ...member,
+              image: normalizeCaadsAsset(member.image),
+            })),
+          );
         }
 
-        // Dashboard saves CAADS events under content["department.activityItems"].caads
         const activityCaads = Array.isArray(
           content["department.activityItems"]?.caads,
         )
@@ -395,6 +413,8 @@ export default function Caads() {
                         <img
                           src={coordinator.image}
                           alt={coordinator.name}
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.style.display = "none";
                           }}
@@ -419,7 +439,15 @@ export default function Caads() {
                       <article className="caads-member-card">
                         {member.image && (
                           <div className="caads-member-photo caads-coordinator-photo">
-                            <img src={member.image} alt={member.name} />
+                            <img
+                              src={member.image}
+                              alt={member.name}
+                              loading="lazy"
+                              decoding="async"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
                           </div>
                         )}
                         {member.role && (

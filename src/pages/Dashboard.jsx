@@ -1906,6 +1906,626 @@ function CaadsBearersSection({
   );
 }
 
+const INITIAL_STATS_PRESET = [
+  { id: 1, label: "Total Students Placed", value: "170", note: "AY 2025–2026" },
+  {
+    id: 2,
+    label: "Highest Package",
+    value: "76 LPA",
+    note: "George Bobby · 8TCS AIML B",
+  },
+  {
+    id: 3,
+    label: "Median Package",
+    value: "5 LPA",
+    note: "Consistent Batch Median",
+  },
+  {
+    id: 4,
+    label: "Total Companies Visited",
+    value: "43",
+    note: "Global & Enterprise Recruiters",
+  },
+];
+
+const INITIAL_HIGHLIGHTS_PRESET = [
+  {
+    id: 1,
+    badge: "76 LPA · Highest Package",
+    name: "George Bobby",
+    className: "8TCS AIML B",
+    role: "Top Placement Achiever (AY 2025–2026)",
+  },
+];
+
+const INITIAL_RECRUITERS_PRESET = [
+  {
+    id: 1,
+    name: "Siemens Healthineers",
+    sector: "Healthcare AI & MedTech",
+    logo: "/assets/recruiters/siemens-healthineers.png",
+  },
+  {
+    id: 2,
+    name: "KPMG",
+    sector: "AI Consulting & Cybersecurity",
+    logo: "/assets/recruiters/kpmg.png",
+  },
+  {
+    id: 3,
+    name: "Deloitte",
+    sector: "Enterprise Data & Analytics",
+    logo: "/assets/recruiters/Deloitte-Logo.jpg",
+  },
+  {
+    id: 4,
+    name: "EY",
+    sector: "AI Strategy & Digital Transformation",
+    logo: "/assets/recruiters/ey_logo.png",
+  },
+  {
+    id: 5,
+    name: "Capgemini",
+    sector: "Cloud & Software Engineering",
+    logo: "/assets/recruiters/capgemini.png",
+  },
+  {
+    id: 6,
+    name: "LTIMindtree",
+    sector: "Enterprise AI & Platform Engineering",
+    logo: "/assets/recruiters/ltimindtree.png",
+  },
+  {
+    id: 7,
+    name: "Accenture",
+    sector: "Applied Intelligence & Cloud",
+    logo: "/assets/recruiters/accenture.png",
+  },
+  {
+    id: 8,
+    name: "Cognizant",
+    sector: "Data Engineering & AI Solutions",
+    logo: "/assets/recruiters/cognizant.png",
+  },
+  {
+    id: 9,
+    name: "IBM",
+    sector: "Hybrid Cloud & Watson AI",
+    logo: "/assets/recruiters/ibm.png",
+  },
+  {
+    id: 10,
+    name: "SAP",
+    sector: "Enterprise Software & Analytics",
+    logo: "/assets/recruiters/sap.png",
+  },
+  {
+    id: 11,
+    name: "Dell Technologies",
+    sector: "Infrastructure & AI Systems",
+    logo: "/assets/recruiters/dell.png",
+  },
+  {
+    id: 12,
+    name: "Mu Sigma",
+    sector: "Decision Sciences & Big Data",
+    logo: "/assets/recruiters/Mu-Sigma.png",
+  },
+  {
+    id: 13,
+    name: "Epsilon",
+    sector: "Data-Driven Marketing & Cloud",
+    logo: "/assets/recruiters/epsilon.png",
+  },
+  {
+    id: 14,
+    name: "Amagi Labs",
+    sector: "Cloud Broadcast & Media AI",
+    logo: "/assets/recruiters/amagi.png",
+  },
+  {
+    id: 15,
+    name: "Anko",
+    sector: "Retail Data Science & Analytics",
+    logo: "/assets/recruiters/anko.png",
+  },
+  {
+    id: 16,
+    name: "CISCO",
+    sector: "Networking & Security Engineering",
+    logo: "/assets/recruiters/cisco.png",
+  },
+  {
+    id: 17,
+    name: "Red Hat",
+    sector: "Open Source & Cloud Platforms",
+    logo: "/assets/recruiters/red-hat.png",
+  },
+  {
+    id: 18,
+    name: "MongoDB",
+    sector: "Modern Data Platforms",
+    logo: "/assets/recruiters/mongodb.png",
+  },
+  {
+    id: 19,
+    name: "Oracle",
+    sector: "Cloud Infrastructure & Database",
+    logo: "/assets/recruiters/oracle.png",
+  },
+  {
+    id: 20,
+    name: "Festo",
+    sector: "Industrial Automation & Robotics",
+    logo: "/assets/recruiters/festo.png",
+  },
+  {
+    id: 21,
+    name: "Samsung R&D",
+    sector: "PRISM & Innovation Campus",
+    logo: "/assets/recruiters/samsung.png",
+  },
+  {
+    id: 22,
+    name: "HCLTech",
+    sector: "Digital & Engineering Services",
+    logo: "/assets/recruiters/hcl.png",
+  },
+  {
+    id: 23,
+    name: "Tech Mahindra",
+    sector: "Next-Gen AI & Telecom",
+    logo: "/assets/recruiters/tech-mahindra.png",
+  },
+  {
+    id: 24,
+    name: "IISc (Research)",
+    sector: "Data Science Research Fellowships",
+    logo: "/assets/recruiters/iisc.png",
+  },
+];
+
+function PlacementsManagerSection({
+  statsRaw,
+  highlightsRaw,
+  recruitersRaw,
+  onUpdateKey,
+  onSaveSection,
+  savingKey,
+}) {
+  const { items: savedStats } = parseJsonArraySafe(statsRaw || "[]");
+  const { items: savedHighlights } = parseJsonArraySafe(highlightsRaw || "[]");
+  const { items: savedRecruiters } = parseJsonArraySafe(recruitersRaw || "[]");
+
+  const statsList = savedStats.length > 0 ? savedStats : INITIAL_STATS_PRESET;
+  const highlightsList =
+    savedHighlights.length > 0 ? savedHighlights : INITIAL_HIGHLIGHTS_PRESET;
+  const recruitersList =
+    savedRecruiters.length > 0 ? savedRecruiters : INITIAL_RECRUITERS_PRESET;
+
+  const [statForm, setStatForm] = useState({
+    id: null,
+    label: "",
+    value: "",
+    note: "",
+  });
+  const [editStatIdx, setEditStatIdx] = useState(null);
+
+  const [hlForm, setHlForm] = useState({
+    id: null,
+    badge: "",
+    name: "",
+    className: "",
+    role: "",
+  });
+  const [editHlIdx, setEditHlIdx] = useState(null);
+
+  const [recForm, setRecForm] = useState({
+    id: null,
+    name: "",
+    sector: "",
+    logo: "",
+  });
+  const [editRecIdx, setEditRecIdx] = useState(null);
+
+  async function saveStat(e) {
+    e.preventDefault();
+    if (!statForm.label.trim() || !statForm.value.trim()) return;
+    const item = {
+      id: statForm.id ?? Date.now(),
+      label: statForm.label.trim(),
+      value: statForm.value.trim(),
+      note: statForm.note.trim(),
+    };
+    const next =
+      editStatIdx !== null
+        ? statsList.map((s, i) => (i === editStatIdx ? item : s))
+        : [...statsList, item];
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.stats", serialized);
+    setStatForm({ id: null, label: "", value: "", note: "" });
+    setEditStatIdx(null);
+    await onSaveSection("placements.stats", serialized);
+  }
+
+  async function deleteStat(idx) {
+    const next = statsList.filter((_, i) => i !== idx);
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.stats", serialized);
+    await onSaveSection("placements.stats", serialized);
+  }
+
+  async function saveHighlight(e) {
+    e.preventDefault();
+    if (!hlForm.name.trim()) return;
+    const item = {
+      id: hlForm.id ?? Date.now(),
+      badge: hlForm.badge.trim(),
+      name: hlForm.name.trim(),
+      className: hlForm.className.trim(),
+      role: hlForm.role.trim(),
+    };
+    const next =
+      editHlIdx !== null
+        ? highlightsList.map((h, i) => (i === editHlIdx ? item : h))
+        : [...highlightsList, item];
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.highlights", serialized);
+    setHlForm({ id: null, badge: "", name: "", className: "", role: "" });
+    setEditHlIdx(null);
+    await onSaveSection("placements.highlights", serialized);
+  }
+
+  async function deleteHighlight(idx) {
+    const next = highlightsList.filter((_, i) => i !== idx);
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.highlights", serialized);
+    await onSaveSection("placements.highlights", serialized);
+  }
+
+  async function saveRecruiter(e) {
+    e.preventDefault();
+    if (!recForm.name.trim()) return;
+    const item = {
+      id: recForm.id ?? Date.now(),
+      name: recForm.name.trim(),
+      sector: recForm.sector.trim(),
+      logo: recForm.logo.trim(),
+    };
+    const next =
+      editRecIdx !== null
+        ? recruitersList.map((r, i) => (i === editRecIdx ? item : r))
+        : [...recruitersList, item];
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.recruiters", serialized);
+    setRecForm({ id: null, name: "", sector: "", logo: "" });
+    setEditRecIdx(null);
+    await onSaveSection("placements.recruiters", serialized);
+  }
+
+  async function deleteRecruiter(idx) {
+    const next = recruitersList.filter((_, i) => i !== idx);
+    const serialized = JSON.stringify(next, null, 2);
+    onUpdateKey("placements.recruiters", serialized);
+    await onSaveSection("placements.recruiters", serialized);
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">
+          placements.stats · placements.highlights · placements.recruiters
+        </code>
+      </header>
+      <p className="muted">
+        Manage Placement Statistics cards, Top Achiever Highlights, and
+        Recruiting Partners with company logos.
+      </p>
+
+      {/* 1. Placement Statistics */}
+      <h3 style={{ marginTop: 18 }}>
+        1. Placement Statistics Cards ({statsList.length})
+      </h3>
+      <form onSubmit={saveStat} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label>Metric Label *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Total Students Placed"
+              value={statForm.label}
+              onChange={(e) =>
+                setStatForm({ ...statForm, label: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Value *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. 170 or 76 LPA"
+              value={statForm.value}
+              onChange={(e) =>
+                setStatForm({ ...statForm, value: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Sub-note</label>
+            <input
+              type="text"
+              placeholder="e.g. AY 2025–2026"
+              value={statForm.note}
+              onChange={(e) =>
+                setStatForm({ ...statForm, note: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "placements.stats"}>
+            {editStatIdx !== null ? "Update Stat" : "Add Stat"}
+          </button>
+          {editStatIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditStatIdx(null);
+                setStatForm({ id: null, label: "", value: "", note: "" });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+      <table className="data" style={{ marginTop: 10 }}>
+        <tbody>
+          {statsList.map((s, idx) => (
+            <tr key={s.id ?? idx}>
+              <td>
+                <strong>{s.value}</strong> — {s.label}
+              </td>
+              <td className="muted">{s.note || "—"}</td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setEditStatIdx(idx);
+                    setStatForm({
+                      id: s.id ?? Date.now() + idx,
+                      label: s.label || "",
+                      value: s.value || "",
+                      note: s.note || "",
+                    });
+                  }}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => deleteStat(idx)}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* 2. Placement Highlights & Achievers */}
+      <h3 style={{ marginTop: 26 }}>
+        2. Placement Highlights &amp; Achievers ({highlightsList.length})
+      </h3>
+      <form onSubmit={saveHighlight} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label>Badge</label>
+            <input
+              type="text"
+              placeholder="e.g. 76 LPA · Highest Package"
+              value={hlForm.badge}
+              onChange={(e) => setHlForm({ ...hlForm, badge: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label>Student / Cohort Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. George Bobby"
+              value={hlForm.name}
+              onChange={(e) => setHlForm({ ...hlForm, name: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label>Class / Batch</label>
+            <input
+              type="text"
+              placeholder="e.g. 8TCS AIML B"
+              value={hlForm.className}
+              onChange={(e) =>
+                setHlForm({ ...hlForm, className: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Role / Company / Description</label>
+            <input
+              type="text"
+              placeholder="e.g. Software Engineer · Siemens Healthineers"
+              value={hlForm.role}
+              onChange={(e) => setHlForm({ ...hlForm, role: e.target.value })}
+            />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "placements.highlights"}>
+            {editHlIdx !== null ? "Update Highlight" : "Add Highlight"}
+          </button>
+          {editHlIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditHlIdx(null);
+                setHlForm({
+                  id: null,
+                  badge: "",
+                  name: "",
+                  className: "",
+                  role: "",
+                });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+      <table className="data" style={{ marginTop: 10 }}>
+        <tbody>
+          {highlightsList.map((h, idx) => (
+            <tr key={h.id ?? idx}>
+              <td>
+                <strong>{h.name}</strong>{" "}
+                {h.badge ? <span className="muted">({h.badge})</span> : null}
+              </td>
+              <td className="muted">
+                {h.className} {h.role ? `· ${h.role}` : ""}
+              </td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setEditHlIdx(idx);
+                    setHlForm({
+                      id: h.id ?? Date.now() + idx,
+                      badge: h.badge || "",
+                      name: h.name || "",
+                      className: h.className || "",
+                      role: h.role || "",
+                    });
+                  }}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => deleteHighlight(idx)}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* 3. Key Recruiters & Logos */}
+      <h3 style={{ marginTop: 26 }}>
+        3. Key Recruiters &amp; Logos ({recruitersList.length})
+      </h3>
+      <form onSubmit={saveRecruiter} className="inline">
+        <div className="grid-2">
+          <div className="field">
+            <label>Company Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Siemens Healthineers"
+              value={recForm.name}
+              onChange={(e) => setRecForm({ ...recForm, name: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label>Domain / Sector</label>
+            <input
+              type="text"
+              placeholder="e.g. Healthcare AI & MedTech"
+              value={recForm.sector}
+              onChange={(e) =>
+                setRecForm({ ...recForm, sector: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Logo URL</label>
+            <input
+              type="text"
+              placeholder="/assets/recruiters/siemens-healthineers.png"
+              value={recForm.logo}
+              onChange={(e) => setRecForm({ ...recForm, logo: e.target.value })}
+            />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "placements.recruiters"}>
+            {editRecIdx !== null ? "Update Recruiter" : "Add Recruiter"}
+          </button>
+          {editRecIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditRecIdx(null);
+                setRecForm({ id: null, name: "", sector: "", logo: "" });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+      <table className="data" style={{ marginTop: 10 }}>
+        <tbody>
+          {recruitersList.map((r, idx) => (
+            <tr key={r.id ?? idx}>
+              <td>
+                <strong>{r.name}</strong>
+              </td>
+              <td className="muted">{r.sector || "—"}</td>
+              <td className="muted">{r.logo || "—"}</td>
+              <td className="actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setEditRecIdx(idx);
+                    setRecForm({
+                      id: r.id ?? Date.now() + idx,
+                      name: r.name || "",
+                      sector: r.sector || "",
+                      logo: r.logo || "",
+                    });
+                  }}>
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => deleteRecruiter(idx)}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /* ─── Key Section: Home Page Scholarly Cards (department.toppers, etc.) ───── */
 
 function ScholarlyRecordsSection({
@@ -3558,280 +4178,174 @@ function HeroShowcaseEditorSection({
 
 /* ─── 4. Site Content Keys + "Create a New Key" at the Very End ───────────── */
 
-function ContentEditor({ onErr, flashFn, userRole }) {
-  const [content, setContent] = useState(null);
+function ContentEditor({ token }) {
+  const [content, setContent] = useState({});
   const [drafts, setDrafts] = useState({});
   const [newKey, setNewKey] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [jsonError, setJsonError] = useState("");
+  const [newValue, setNewValue] = useState("{}");
+  const [status, setStatus] = useState({ type: "", msg: "" });
   const [savingKey, setSavingKey] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const refreshContent = useCallback(async () => {
-    setLoading(true);
-    setLoadError("");
-    try {
-      const d = await onErr(apiRequest("/api/content"));
-      setContent(d.content);
-      setDrafts(
-        Object.fromEntries(
-          Object.entries(d.content).map(([k, v]) => [
-            k,
-            typeof v === "string" ? v : JSON.stringify(v, null, 2),
-          ]),
-        ),
-      );
-    } catch (err) {
-      setLoadError(err?.message || "Failed to load site content.");
-    } finally {
-      setLoading(false);
-    }
-  }, [onErr]);
+  const DEDICATED_KEYS = new Set([
+    "department.activityItems",
+    "caads.coordinator",
+    "caads.bearers",
+    "placements.stats",
+    "placements.highlights",
+    "placements.recruiters",
+  ]);
 
   useEffect(() => {
-    refreshContent();
-  }, [refreshContent]);
-
-  function getContentFieldType(key, value) {
-    const normalizedKey = key.toLowerCase();
-
-    if (normalizedKey.includes("title")) return "title";
-    if (
-      normalizedKey.includes("description") ||
-      normalizedKey.includes("subtitle")
-    ) {
-      return "description";
-    }
-
-    if (typeof value === "string") return "text";
-
-    return "json";
-  }
-
-  async function persistKeyValue(key, rawValue) {
-    setJsonError("");
-    let value;
-    const trimmedValue = (rawValue ?? "").trim();
-
-    if (trimmedValue.startsWith("{") || trimmedValue.startsWith("[")) {
-      try {
-        value = JSON.parse(trimmedValue);
-      } catch {
-        setJsonError(`Invalid JSON for key "${key}". Please check syntax.`);
-        return false;
-      }
-
-      if (key === "service-learning.projects" && Array.isArray(value)) {
-        const hasBlankTitle = value.some(
-          (item) => !item || !String(item.title || "").trim(),
-        );
-        if (hasBlankTitle) {
-          setJsonError(
-            "Each Service Learning project must have a Partner / Project Title before saving.",
-          );
-          return false;
+    let active = true;
+    setLoading(true);
+    fetch(getApiUrl("/api/content"), {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        const loaded = data?.content ?? {};
+        setContent(loaded);
+        const initialDrafts = {};
+        for (const [k, v] of Object.entries(loaded)) {
+          initialDrafts[k] = JSON.stringify(v, null, 2);
         }
-      }
-    } else {
-      value = rawValue ?? "";
-    }
+        setDrafts(initialDrafts);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setStatus({
+          type: "error",
+          msg: err.message || "Failed to load content keys.",
+        });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  async function persistKeyValue(key, rawJson) {
     setSavingKey(key);
+    setStatus({ type: "", msg: "" });
     try {
-      await onErr(
-        apiRequest(`/api/content/${encodeURIComponent(key)}`, {
+      const parsed = JSON.parse(rawJson);
+      const res = await fetch(
+        getApiUrl(`/api/content/${encodeURIComponent(key)}`),
+        {
           method: "PUT",
-          body: { value },
-        }),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ value: parsed }),
+        },
       );
-      flashFn(`Saved "${key}".`);
-      await refreshContent();
-      return true;
-    } catch {
-      return false;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Failed to save ${key}`);
+      }
+      setContent((prev) => ({ ...prev, [key]: parsed }));
+      setDrafts((prev) => ({
+        ...prev,
+        [key]: JSON.stringify(parsed, null, 2),
+      }));
+      setStatus({ type: "ok", msg: `Saved "${key}" successfully.` });
+    } catch (err) {
+      setStatus({
+        type: "error",
+        msg: err.message || `Invalid JSON or save error for "${key}".`,
+      });
     } finally {
       setSavingKey("");
     }
   }
 
-  async function saveKey(key) {
-    await persistKeyValue(key, drafts[key]);
-  }
-
   async function deleteKey(key) {
-    if (!confirm(`Delete content key "${key}"?`)) return;
+    if (!window.confirm(`Delete content key "${key}"?`)) return;
+    setSavingKey(key);
+    setStatus({ type: "", msg: "" });
     try {
-      await onErr(
-        apiRequest(`/api/content/${encodeURIComponent(key)}`, {
+      const res = await fetch(
+        getApiUrl(`/api/content/${encodeURIComponent(key)}`),
+        {
           method: "DELETE",
-        }),
+          headers: { Authorization: `Bearer ${token}` },
+        },
       );
-      flashFn(`Deleted "${key}".`);
-      await refreshContent();
-    } catch {
-      /* handled */
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Failed to delete ${key}`);
+      }
+      setContent((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      setStatus({ type: "ok", msg: `Deleted "${key}".` });
+    } catch (err) {
+      setStatus({
+        type: "error",
+        msg: err.message || `Failed to delete "${key}".`,
+      });
+    } finally {
+      setSavingKey("");
     }
   }
 
   async function addKey(e) {
     e.preventDefault();
-    const key = newKey.trim();
-
-    if (!key) return;
-
-    if (
-      userRole !== "SUPER_ADMIN" &&
-      !key.startsWith("newsletter.") &&
-      !key.startsWith("service-learning.") &&
-      !key.startsWith("department.") &&
-      !key.startsWith("caads.")
-    ) {
-      setJsonError(
-        "Admins can create only newsletter.*, service-learning.*, department.*, and caads.* keys.",
-      );
-      return;
-    }
-
-    const defaultValue =
-      key === "department.activities" ||
-      key === "service-learning.projects" ||
-      key === "newsletter.cards" ||
-      key === "newsletter.sidebar" ||
-      key === "caads.bearers" ||
-      Boolean(SCHOLARLY_KEY_META[key])
-        ? []
-        : key === "newsletter.entries" ||
-            key === "department.activityItems" ||
-            key === "caads.coordinator"
-          ? {}
-          : key === "newsletter.featured" ||
-              key === "newsletters.featured" ||
-              key === "newsletter.features"
-            ? { title: "", paragraphs: [], img: "", alt: "" }
-            : "";
-
-    setJsonError("");
-    try {
-      await onErr(
-        apiRequest(`/api/content/${encodeURIComponent(key)}`, {
-          method: "PUT",
-          body: { value: defaultValue },
-        }),
-      );
-      flashFn(`Key "${key}" created.`);
-      setNewKey("");
-      await refreshContent();
-    } catch {
-      /* handled */
-    }
+    const trimmed = newKey.trim();
+    if (!trimmed) return;
+    await persistKeyValue(trimmed, newValue);
+    setNewKey("");
+    setNewValue("{}");
   }
 
-  if (loading)
-    return (
-      <section className="panel" style={SECTION_BOX_STYLE}>
-        <h2>Site Content Keys</h2>
-        <p className="empty">Loading…</p>
-      </section>
-    );
+  const genericKeys = Object.keys(drafts)
+    .filter((k) => !DEDICATED_KEYS.has(k))
+    .sort();
 
-  if (loadError)
-    return (
-      <section className="panel" style={SECTION_BOX_STYLE}>
-        <h2>Site Content Keys</h2>
-        <div className="alert error">{loadError}</div>
-        <button type="button" className="btn" onClick={refreshContent}>
-          Retry
-        </button>
-      </section>
-    );
-
-  const allKeys = Object.keys(content || {}).filter(
-    (key) =>
-      !key.startsWith("department.events") &&
-      key !== "newsletter.entries" &&
-      key !== "department.activityItems" &&
-      key !== "department.testimonials" &&
-      key !== "home.heroBackgrounds" &&
-      key !== "home.heroReels" &&
-      key !== "home.heroTicker" &&
-      key !== "caads.coordinator" &&
-      key !== "caads.bearers",
-  );
-
-  const keys =
-    userRole === "SUPER_ADMIN"
-      ? allKeys
-      : allKeys.filter(
-          (key) =>
-            key.startsWith("newsletter.") ||
-            key.startsWith("newsletters.") ||
-            key.startsWith("service-learning.") ||
-            key.startsWith("department.") ||
-            key.startsWith("caads."),
-        );
+  if (loading) {
+    return <p className="muted">Loading site content sections...</p>;
+  }
 
   return (
-    <>
-      {jsonError && (
-        <div className="alert error" role="alert" style={{ marginTop: 24 }}>
-          {jsonError}
+    <div className="content-editor">
+      {status.msg && (
+        <div
+          className={`banner ${status.type === "error" ? "error" : "ok"}`}
+          style={{ marginBottom: 18 }}>
+          {status.msg}
         </div>
       )}
 
-      {/* 1. department.events key block (SUPER_ADMIN) */}
-      {userRole === "SUPER_ADMIN" && (
-        <DepartmentEventsKeySection onErr={onErr} flashFn={flashFn} />
-      )}
-      {userRole === "SUPER_ADMIN" && (
-        <HeroShowcaseEditorSection
-          bgRaw={drafts["home.heroBackgrounds"] ?? "[]"}
-          reelsRaw={drafts["home.heroReels"] ?? "{}"}
-          tickerRaw={drafts["home.heroTicker"] ?? "[]"}
-          savingKey={savingKey}
-          onSaveSection={persistKeyValue}
-          onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
-        />
-      )}
+      {/* 1. Department Activities & CAADS Events */}
+      <DepartmentActivitiesSection
+        raw={drafts["department.activityItems"] ?? "{}"}
+        saving={savingKey === "department.activityItems"}
+        onChange={(val) =>
+          setDrafts((prev) => ({ ...prev, "department.activityItems": val }))
+        }
+        onSave={() =>
+          persistKeyValue(
+            "department.activityItems",
+            drafts["department.activityItems"] ?? "{}",
+          )
+        }
+      />
 
-      {/* 2. Grouped Department Activity Items (CAADS, Industrial Visits, Workshops & Seminars, Hackathons, Clubs) */}
-      <div className="content-key" style={SECTION_BOX_STYLE}>
-        <header>
-          <code className="keyname">department.activityItems</code>
-          <span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={savingKey === "department.activityItems"}
-              onClick={() =>
-                persistKeyValue(
-                  "department.activityItems",
-                  drafts["department.activityItems"] ?? "{}",
-                )
-              }>
-              {savingKey === "department.activityItems" ? "Saving…" : "Save"}
-            </button>{" "}
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              onClick={() => deleteKey("department.activityItems")}>
-              Delete
-            </button>
-          </span>
-        </header>
-        <ActivityCategoryItemsSection
-          value={drafts["department.activityItems"] ?? "{}"}
-          savingKey={savingKey}
-          onSaveSection={persistKeyValue}
-          onChange={(nextValue) =>
-            setDrafts((prev) => ({
-              ...prev,
-              "department.activityItems": nextValue,
-            }))
-          }
-        />
-      </div>
-
-      {/* 2b. CAADS Leadership & Office Bearers */}
+      {/* 2. CAADS Faculty Coordinator & Office Bearers */}
       <CaadsBearersSection
         coordinatorRaw={drafts["caads.coordinator"] ?? "{}"}
         bearersRaw={drafts["caads.bearers"] ?? "[]"}
@@ -3840,241 +4354,99 @@ function ContentEditor({ onErr, flashFn, userRole }) {
         onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
       />
 
-      {/* 3. All database content keys in consistent, separated blocks */}
-      {keys.map((k) => (
-        <div className="content-key" key={k} style={SECTION_BOX_STYLE}>
-          <header>
-            <code className="keyname">{k}</code>
-            <span>
-              <button
-                type="button"
-                className="btn btn-sm"
-                disabled={savingKey === k}
-                onClick={() => saveKey(k)}>
-                {savingKey === k ? "Saving…" : "Save"}
-              </button>{" "}
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                onClick={() => deleteKey(k)}>
-                Delete
-              </button>
-            </span>
-          </header>
+      {/* 3. Placements Statistics, Highlights & Recruiting Companies */}
+      <PlacementsManagerSection
+        statsRaw={drafts["placements.stats"] ?? "[]"}
+        highlightsRaw={drafts["placements.highlights"] ?? "[]"}
+        recruitersRaw={drafts["placements.recruiters"] ?? "[]"}
+        savingKey={savingKey}
+        onSaveSection={persistKeyValue}
+        onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
+      />
 
-          {k === "newsletter.cards" || k === "newsletter.sidebar" ? (
-            <NewsletterCollectionSection
-              contentKey={k}
-              value={drafts[k] ?? "[]"}
-              entriesRaw={drafts["newsletter.entries"] ?? "{}"}
-              itemLabel={
-                k === "newsletter.sidebar" ? "Sidebar Item" : "Newsletter Card"
-              }
-              savingKey={savingKey}
-              onSaveSection={persistKeyValue}
-              onChange={(nextValue) =>
-                setDrafts((prev) => ({ ...prev, [k]: nextValue }))
-              }
-              onChangeEntries={(nextEntries) =>
-                setDrafts((prev) => ({
-                  ...prev,
-                  "newsletter.entries": nextEntries,
-                }))
-              }
-            />
-          ) : k === "newsletter.featured" ||
-            k === "newsletters.featured" ||
-            k === "newsletter.features" ? (
-            <NewsletterFeaturedSection
-              contentKey={k}
-              value={
-                drafts[k] && drafts[k].trim().startsWith("{") ? drafts[k] : "{}"
-              }
-              savingKey={savingKey}
-              onSaveSection={persistKeyValue}
-              onChange={(nextValue) =>
-                setDrafts((prev) => ({ ...prev, [k]: nextValue }))
-              }
-            />
-          ) : k === "department.activities" ? (
-            <ActivityCategoryItemsSection
-              value={drafts["department.activityItems"] ?? "{}"}
-              savingKey={savingKey}
-              onSaveSection={persistKeyValue}
-              onChange={(nextValue) =>
-                setDrafts((prev) => ({
-                  ...prev,
-                  "department.activityItems": nextValue,
-                }))
-              }
-            />
-          ) : SCHOLARLY_KEY_META[k] ? (
-            <ScholarlyRecordsSection
-              contentKey={k}
-              value={
-                drafts[k] && drafts[k].trim().startsWith("[") ? drafts[k] : "[]"
-              }
-              savingKey={savingKey}
-              onSaveSection={persistKeyValue}
-              onChange={(nextValue) =>
-                setDrafts((prev) => ({ ...prev, [k]: nextValue }))
-              }
-            />
-          ) : k === "service-learning.projects" ? (
-            <ServiceLearningProjectsSection
-              value={drafts[k] ?? "[]"}
-              savingKey={savingKey}
-              onSaveSection={persistKeyValue}
-              onChange={(nextValue) =>
-                setDrafts((prev) => ({ ...prev, [k]: nextValue }))
-              }
-            />
-          ) : getContentFieldType(k, content[k]) === "title" ? (
-            <div className="field">
-              <label htmlFor={`content-${k}`}>Title</label>
-              <input
-                id={`content-${k}`}
-                type="text"
-                value={drafts[k] ?? ""}
-                onChange={(e) => setDrafts({ ...drafts, [k]: e.target.value })}
-              />
-            </div>
-          ) : getContentFieldType(k, content[k]) === "description" ? (
-            <div className="field">
-              <label htmlFor={`content-${k}`}>Description</label>
-              <textarea
-                id={`content-${k}`}
-                rows={5}
-                value={drafts[k] ?? ""}
-                onChange={(e) => setDrafts({ ...drafts, [k]: e.target.value })}
-              />
-            </div>
-          ) : getContentFieldType(k, content[k]) === "json" ? (
+      {/* 4. Remaining Content Keys (Raw JSON Editors) */}
+      {genericKeys.map((key) => {
+        const isDirty =
+          drafts[key] !== JSON.stringify(content[key] ?? null, null, 2);
+        return (
+          <div key={key} className="content-key" style={SECTION_BOX_STYLE}>
+            <header
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 12,
+                marginBottom: 10,
+              }}>
+              <code className="keyname">{key}</code>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={savingKey === key || !isDirty}
+                  onClick={() => persistKeyValue(key, drafts[key])}>
+                  {savingKey === key ? "Saving..." : "Save"}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  disabled={savingKey === key}
+                  onClick={() => deleteKey(key)}>
+                  Delete
+                </button>
+              </div>
+            </header>
             <textarea
-              aria-label={`JSON content for ${k}`}
-              value={drafts[k] ?? ""}
-              onChange={(e) => setDrafts({ ...drafts, [k]: e.target.value })}
+              rows={8}
+              style={{
+                width: "100%",
+                fontFamily: "monospace",
+                fontSize: "0.86rem",
+              }}
+              value={drafts[key] ?? ""}
+              onChange={(e) =>
+                setDrafts((prev) => ({ ...prev, [key]: e.target.value }))
+              }
             />
-          ) : (
-            <div className="field">
-              <label htmlFor={`content-${k}`}>Text</label>
-              <input
-                id={`content-${k}`}
-                type="text"
-                value={drafts[k] ?? ""}
-                onChange={(e) => setDrafts({ ...drafts, [k]: e.target.value })}
-              />
-            </div>
-          )}
+          </div>
+        );
+      })}
+
+      {/* 5. Add New Content Key */}
+      <form onSubmit={addKey} className="content-key" style={SECTION_BOX_STYLE}>
+        <header style={{ marginBottom: 10 }}>
+          <strong>Add New Content Key</strong>
+        </header>
+        <div className="grid-2">
+          <div className="field">
+            <label>Key Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. department.announcements"
+              value={newKey}
+              onChange={(e) => setNewKey(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label>Initial JSON Value *</label>
+            <input
+              type="text"
+              required
+              placeholder='e.g. [] or {"title": "..."}'
+              value={newValue}
+              onChange={(e) => setNewValue(e.target.value)}
+            />
+          </div>
         </div>
-      ))}
-
-      {/* 3b. Alumni Testimonials key block */}
-      <div className="content-key" style={SECTION_BOX_STYLE}>
-        <header>
-          <code className="keyname">department.testimonials</code>
-          <span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={savingKey === "department.testimonials"}
-              onClick={() =>
-                persistKeyValue(
-                  "department.testimonials",
-                  drafts["department.testimonials"] ?? "[]",
-                )
-              }>
-              {savingKey === "department.testimonials" ? "Saving…" : "Save"}
-            </button>{" "}
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              onClick={() => deleteKey("department.testimonials")}>
-              Delete
-            </button>
-          </span>
-        </header>
-        <ScholarlyRecordsSection
-          contentKey="department.testimonials"
-          value={
-            drafts["department.testimonials"] &&
-            drafts["department.testimonials"].trim().startsWith("[")
-              ? drafts["department.testimonials"]
-              : "[]"
-          }
-          savingKey={savingKey}
-          onSaveSection={persistKeyValue}
-          onChange={(nextValue) =>
-            setDrafts((prev) => ({
-              ...prev,
-              "department.testimonials": nextValue,
-            }))
-          }
-        />
-      </div>
-
-      {/* 4. newsletter.entries key block */}
-      <div className="content-key" style={SECTION_BOX_STYLE}>
-        <header>
-          <code className="keyname">newsletter.entries</code>
-          <span>
-            <button
-              type="button"
-              className="btn btn-sm"
-              disabled={savingKey === "newsletter.entries"}
-              onClick={() =>
-                persistKeyValue(
-                  "newsletter.entries",
-                  drafts["newsletter.entries"] ?? "{}",
-                )
-              }>
-              {savingKey === "newsletter.entries" ? "Saving…" : "Save"}
-            </button>{" "}
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              onClick={() => deleteKey("newsletter.entries")}>
-              Delete
-            </button>
-          </span>
-        </header>
-        <NewsletterSectionEntriesManager
-          entriesRaw={drafts["newsletter.entries"] ?? "{}"}
-          cardsRaw={drafts["newsletter.cards"] ?? "[]"}
-          savingKey={savingKey}
-          onSaveSection={persistKeyValue}
-          onChangeEntries={(nextValue) =>
-            setDrafts((prev) => ({ ...prev, "newsletter.entries": nextValue }))
-          }
-        />
-      </div>
-
-      {/* 5. Create a New Key — placed at the very end after all key sections */}
-      {userRole === "SUPER_ADMIN" && (
-        <section className="panel" style={SECTION_BOX_STYLE}>
-          <h2>Create a New Key</h2>
-          <p className="muted">
-            Add a new site content key to configure additional public page
-            sections.
-          </p>
-          <form onSubmit={addKey} className="inline cols">
-            <div className="field">
-              <label htmlFor="new-content-key">New key</label>
-              <input
-                id="new-content-key"
-                type="text"
-                placeholder="department.toppers"
-                value={newKey}
-                onChange={(e) => setNewKey(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn">
-              Add key
-            </button>
-          </form>
-        </section>
-      )}
-    </>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={Boolean(savingKey)}>
+          Create Key
+        </button>
+      </form>
+    </div>
   );
 }
 
