@@ -15,7 +15,6 @@ import {
   getApiUrl,
 } from "../lib/api.js";
 import Navbar from "../components/Navbar.jsx";
-import { DEFAULT_NEWSLETTER_CARDS } from "./Newsletter.jsx";
 import "./Dashboard.css";
 
 const ALLOWED_ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN"]);
@@ -1607,6 +1606,306 @@ function ActivityCategoryItemsSection({
   );
 }
 
+/* ─── Key Section: CAADS Leadership & Office Bearers ──────────────────────── */
+
+function CaadsBearersSection({
+  coordinatorRaw,
+  bearersRaw,
+  onUpdateKey,
+  onSaveSection,
+  savingKey,
+}) {
+  const { data: coordObj } = parseJsonObjectSafe(coordinatorRaw || "{}");
+  const { items: bearersList } = parseJsonArraySafe(bearersRaw || "[]");
+
+  const [coordForm, setCoordForm] = useState({
+    name: coordObj.name || "",
+    role: coordObj.role || "Faculty Coordinator",
+    department:
+      coordObj.department || "Department of AI & Data Science Engineering",
+    image: coordObj.image || "",
+  });
+
+  const [bearerForm, setBearerForm] = useState({
+    id: null,
+    name: "",
+    role: "",
+    department: "",
+    image: "",
+  });
+  const [editingIdx, setEditingIdx] = useState(null);
+
+  useEffect(() => {
+    setCoordForm({
+      name: coordObj.name || "",
+      role: coordObj.role || "Faculty Coordinator",
+      department:
+        coordObj.department || "Department of AI & Data Science Engineering",
+      image: coordObj.image || "",
+    });
+  }, [
+    coordinatorRaw,
+    coordObj.name,
+    coordObj.role,
+    coordObj.department,
+    coordObj.image,
+  ]);
+
+  async function saveCoordinator(e) {
+    e.preventDefault();
+    if (!coordForm.name.trim()) return;
+    const serialized = JSON.stringify(
+      {
+        name: coordForm.name.trim(),
+        role: coordForm.role.trim(),
+        department: coordForm.department.trim(),
+        image: coordForm.image.trim(),
+      },
+      null,
+      2,
+    );
+    onUpdateKey("caads.coordinator", serialized);
+    await onSaveSection("caads.coordinator", serialized);
+  }
+
+  async function saveBearer(e) {
+    e.preventDefault();
+    if (!bearerForm.name.trim()) return;
+    const nextItem = {
+      id: bearerForm.id ?? Date.now(),
+      name: bearerForm.name.trim(),
+      role: bearerForm.role.trim(),
+      department: bearerForm.department.trim(),
+      image: bearerForm.image.trim(),
+    };
+    const nextList =
+      editingIdx !== null
+        ? bearersList.map((b, i) => (i === editingIdx ? nextItem : b))
+        : [...bearersList, nextItem];
+    const serialized = JSON.stringify(nextList, null, 2);
+    onUpdateKey("caads.bearers", serialized);
+    setBearerForm({ id: null, name: "", role: "", department: "", image: "" });
+    setEditingIdx(null);
+    await onSaveSection("caads.bearers", serialized);
+  }
+
+  async function removeBearer(idx) {
+    if (!confirm("Remove this office bearer?")) return;
+    const nextList = bearersList.filter((_, i) => i !== idx);
+    const serialized = JSON.stringify(nextList, null, 2);
+    onUpdateKey("caads.bearers", serialized);
+    await onSaveSection("caads.bearers", serialized);
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">caads.coordinator &amp; caads.bearers</code>
+      </header>
+      <p className="muted">
+        Manage the CAADS Faculty Coordinator and Student Office Bearers shown on
+        the public CAADS page.
+      </p>
+
+      <form onSubmit={saveCoordinator} className="inline">
+        <h3>Faculty Coordinator</h3>
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="caads-coord-name">Name *</label>
+            <input
+              id="caads-coord-name"
+              type="text"
+              required
+              placeholder="e.g. Dr. Santhrupth B C"
+              value={coordForm.name}
+              onChange={(e) =>
+                setCoordForm({ ...coordForm, name: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-coord-role">Role</label>
+            <input
+              id="caads-coord-role"
+              type="text"
+              placeholder="Faculty Coordinator"
+              value={coordForm.role}
+              onChange={(e) =>
+                setCoordForm({ ...coordForm, role: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-coord-dept">Department / Subtitle</label>
+            <input
+              id="caads-coord-dept"
+              type="text"
+              value={coordForm.department}
+              onChange={(e) =>
+                setCoordForm({ ...coordForm, department: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-coord-img">Photo URL (optional)</label>
+            <input
+              id="caads-coord-img"
+              type="text"
+              placeholder="/assets/... or https://..."
+              value={coordForm.image}
+              onChange={(e) =>
+                setCoordForm({ ...coordForm, image: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={savingKey === "caads.coordinator"}>
+          {savingKey === "caads.coordinator" ? "Saving…" : "Save Coordinator"}
+        </button>
+      </form>
+
+      <form onSubmit={saveBearer} className="inline" style={{ marginTop: 22 }}>
+        <h3>
+          {editingIdx !== null
+            ? `Edit Office Bearer #${editingIdx + 1}`
+            : "Add Student Office Bearer"}
+        </h3>
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="caads-bearer-name">Full Name *</label>
+            <input
+              id="caads-bearer-name"
+              type="text"
+              required
+              placeholder="e.g. Gudisa Hasya Reddy"
+              value={bearerForm.name}
+              onChange={(e) =>
+                setBearerForm({ ...bearerForm, name: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-bearer-role">Position / Role *</label>
+            <input
+              id="caads-bearer-role"
+              type="text"
+              required
+              placeholder="e.g. President / Technical Head"
+              value={bearerForm.role}
+              onChange={(e) =>
+                setBearerForm({ ...bearerForm, role: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-bearer-dept">Class / Programme</label>
+            <input
+              id="caads-bearer-dept"
+              type="text"
+              placeholder="e.g. 5BTCS DS"
+              value={bearerForm.department}
+              onChange={(e) =>
+                setBearerForm({ ...bearerForm, department: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="caads-bearer-img">Photo URL (optional)</label>
+            <input
+              id="caads-bearer-img"
+              type="text"
+              placeholder="/assets/... or https://..."
+              value={bearerForm.image}
+              onChange={(e) =>
+                setBearerForm({ ...bearerForm, image: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "caads.bearers"}>
+            {savingKey === "caads.bearers"
+              ? "Saving…"
+              : editingIdx !== null
+                ? "Update Office Bearer"
+                : "Add Office Bearer"}
+          </button>
+          {editingIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditingIdx(null);
+                setBearerForm({
+                  id: null,
+                  name: "",
+                  role: "",
+                  department: "",
+                  image: "",
+                });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {bearersList.length > 0 && (
+        <table className="data" style={{ marginTop: 14 }}>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Class</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {bearersList.map((b, idx) => (
+              <tr key={b.id ?? idx}>
+                <td>
+                  <strong>{b.name}</strong>
+                </td>
+                <td>{b.role || "—"}</td>
+                <td className="muted">{b.department || "—"}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      setEditingIdx(idx);
+                      setBearerForm({
+                        id: b.id ?? Date.now() + idx,
+                        name: b.name || "",
+                        role: b.role || "",
+                        department: b.department || "",
+                        image: b.image || "",
+                      });
+                    }}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => removeBearer(idx)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 /* ─── Key Section: Home Page Scholarly Cards (department.toppers, etc.) ───── */
 
 function ScholarlyRecordsSection({
@@ -2125,18 +2424,18 @@ function NewsletterSectionEntriesManager({
   const { data: entriesMap, invalidJson } = parseJsonObjectSafe(entriesRaw);
   const { items: savedCards } = parseJsonArraySafe(cardsRaw);
 
-  const sectionCards =
-    savedCards.length > 0 ? savedCards : DEFAULT_NEWSLETTER_CARDS;
-  const sectionOptions = sectionCards.map((c, idx) => ({
+  const sectionOptions = savedCards.map((c, idx) => ({
     slug: cardToSlug(c, idx),
     title: c.title || `Section ${idx + 1}`,
     category: c.category || "General",
   }));
 
-  const [selectedSlug, setSelectedSlug] = useState("student-achievements");
+  const [selectedSlug, setSelectedSlug] = useState(
+    sectionOptions[0]?.slug || "department-newsletter",
+  );
   const [form, setForm] = useState({
     ...EMPTY_NEWSLETTER_ENTRY,
-    sectionSlug: "student-achievements",
+    sectionSlug: sectionOptions[0]?.slug || "department-newsletter",
   });
   const [editingIndex, setEditingIndex] = useState(null);
   const [localError, setLocalError] = useState("");
@@ -2265,8 +2564,7 @@ function NewsletterSectionEntriesManager({
   return (
     <div className="structured-manager">
       <p className="muted">
-        Add bullet-point updates inside the Newsletter cards. Clicking that card
-        on the public Newsletter page opens its full list of entries.
+        Add bullet-point updates inside Newsletter sections.
       </p>
 
       {localError && (
@@ -2279,27 +2577,23 @@ function NewsletterSectionEntriesManager({
         <h3>
           {editingIndex !== null
             ? `Edit Entry #${editingIndex + 1} in ${activeSectionMeta?.title || selectedSlug}`
-            : "Add Bullet-Point Entry to Newsletter Card"}
+            : "Add Bullet-Point Entry"}
         </h3>
 
         <div className="grid-2">
           <div className="field">
-            <label htmlFor="nl-entry-section">Target Newsletter Card *</label>
-            <select
+            <label htmlFor="nl-entry-section">Target Section *</label>
+            <input
               id="nl-entry-section"
+              type="text"
+              required
               value={form.sectionSlug}
               onChange={(e) => {
                 const next = e.target.value;
                 setSelectedSlug(next);
-                setEditingIndex(null);
                 setForm((prev) => ({ ...prev, sectionSlug: next }));
-              }}>
-              {sectionOptions.map((opt) => (
-                <option key={opt.slug} value={opt.slug}>
-                  {opt.title} ({opt.category})
-                </option>
-              ))}
-            </select>
+              }}
+            />
           </div>
 
           <div className="field">
@@ -2375,52 +2669,7 @@ function NewsletterSectionEntriesManager({
         </div>
       </form>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 10,
-          marginTop: 24,
-        }}>
-        <h3 style={{ margin: 0 }}>
-          Entries in &ldquo;{activeSectionMeta?.title || selectedSlug}&rdquo; (
-          {activeList.length})
-        </h3>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <label
-            htmlFor="nl-filter-section-view"
-            style={{ fontSize: "0.85rem", fontWeight: 600 }}>
-            View card:
-          </label>
-          <select
-            id="nl-filter-section-view"
-            value={selectedSlug}
-            onChange={(e) => {
-              const next = e.target.value;
-              setSelectedSlug(next);
-              resetForm(next);
-            }}>
-            {sectionOptions.map((opt) => (
-              <option key={opt.slug} value={opt.slug}>
-                {opt.title} (
-                {Array.isArray(entriesMap[opt.slug])
-                  ? entriesMap[opt.slug].length
-                  : 0}
-                )
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {activeList.length === 0 ? (
-        <p className="empty">
-          No bullet-point entries in this card yet. Use the form above to add
-          one.
-        </p>
-      ) : (
+      {activeList.length > 0 && (
         <table className="data" style={{ marginTop: 12 }}>
           <thead>
             <tr>
@@ -2569,8 +2818,8 @@ function NewsletterFeaturedSection({
   return (
     <div className="structured-manager">
       <p className="muted">
-        Edit the Featured Newsletter spotlight shown at the bottom of the
-        Newsletter page. Separate multiple paragraphs with a blank line.
+        Edit the Featured Newsletter spotlight. Separate multiple paragraphs
+        with a blank line.
       </p>
 
       {localError && (
@@ -2688,11 +2937,6 @@ function NewsletterCollectionSection({
   }
 
   const isMainCards = contentKey === "newsletter.cards";
-  const sectionCards = items.length > 0 ? items : DEFAULT_NEWSLETTER_CARDS;
-  const sectionOptions = sectionCards.map((c, idx) => ({
-    slug: cardToSlug(c, idx),
-    title: c.title || `Section ${idx + 1}`,
-  }));
 
   function resetForm() {
     setEditingIndex(null);
@@ -2818,9 +3062,7 @@ function NewsletterCollectionSection({
   return (
     <div className="structured-manager">
       <p className="muted">
-        {isMainCards
-          ? "Adding a new newsletter item publishes it straight into the selected section card. Click Edit on a card below to update its cover image or description."
-          : "Add, edit, and remove entries displayed on the Newsletter page."}
+        Add, edit, and remove entries displayed on the Newsletter page.
       </p>
 
       {localError && (
@@ -2833,31 +3075,9 @@ function NewsletterCollectionSection({
         <h3>
           {editingIndex !== null
             ? `Edit ${itemLabel} #${editingIndex + 1}`
-            : isMainCards
-              ? "Add Entry into Chosen Newsletter Card"
-              : `Add New ${itemLabel}`}
+            : `Add New ${itemLabel}`}
         </h3>
         <div className="grid-2">
-          {isMainCards && editingIndex === null && (
-            <div className="field">
-              <label htmlFor={`${contentKey}-form-target-card`}>
-                Target Section Card *
-              </label>
-              <select
-                id={`${contentKey}-form-target-card`}
-                value={form.sectionSlug}
-                onChange={(e) =>
-                  setForm({ ...form, sectionSlug: e.target.value })
-                }>
-                {sectionOptions.map((opt) => (
-                  <option key={opt.slug} value={opt.slug}>
-                    {opt.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
           <div className="field">
             <label htmlFor={`${contentKey}-form-title`}>Title *</label>
             <input
@@ -2881,18 +3101,16 @@ function NewsletterCollectionSection({
             />
           </div>
 
-          {(!isMainCards || editingIndex !== null) && (
-            <div className="field">
-              <label htmlFor={`${contentKey}-form-category`}>Section</label>
-              <input
-                id={`${contentKey}-form-category`}
-                type="text"
-                placeholder="Research, Student, Faculty, Industry, General"
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
-            </div>
-          )}
+          <div className="field">
+            <label htmlFor={`${contentKey}-form-category`}>Section</label>
+            <input
+              id={`${contentKey}-form-category`}
+              type="text"
+              placeholder="Research, Student, Faculty, Industry, General"
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+            />
+          </div>
 
           <div className="field">
             <label htmlFor={`${contentKey}-form-subtitle`}>Subtitle</label>
@@ -2905,31 +3123,27 @@ function NewsletterCollectionSection({
             />
           </div>
 
-          {(!isMainCards || editingIndex !== null) && (
-            <>
-              <div className="field">
-                <label htmlFor={`${contentKey}-form-img`}>Image URL</label>
-                <input
-                  id={`${contentKey}-form-img`}
-                  type="text"
-                  placeholder="https://... or /assets/..."
-                  value={form.img}
-                  onChange={(e) => setForm({ ...form, img: e.target.value })}
-                />
-              </div>
+          <div className="field">
+            <label htmlFor={`${contentKey}-form-img`}>Image URL</label>
+            <input
+              id={`${contentKey}-form-img`}
+              type="text"
+              placeholder="https://... or /assets/..."
+              value={form.img}
+              onChange={(e) => setForm({ ...form, img: e.target.value })}
+            />
+          </div>
 
-              <div className="field">
-                <label htmlFor={`${contentKey}-form-alt`}>Image alt text</label>
-                <input
-                  id={`${contentKey}-form-alt`}
-                  type="text"
-                  placeholder="Descriptive alt text"
-                  value={form.alt}
-                  onChange={(e) => setForm({ ...form, alt: e.target.value })}
-                />
-              </div>
-            </>
-          )}
+          <div className="field">
+            <label htmlFor={`${contentKey}-form-alt`}>Image alt text</label>
+            <input
+              id={`${contentKey}-form-alt`}
+              type="text"
+              placeholder="Descriptive alt text"
+              value={form.alt}
+              onChange={(e) => setForm({ ...form, alt: e.target.value })}
+            />
+          </div>
 
           <div className="field">
             <label htmlFor={`${contentKey}-form-readmore`}>
@@ -2945,36 +3159,12 @@ function NewsletterCollectionSection({
           </div>
         </div>
 
-        {form.img && (
-          <div style={{ margin: "10px 0" }}>
-            <OptimizedImage
-              src={resolvePreviewUrl(form.img)}
-              alt={form.alt || form.title || ""}
-              style={{
-                maxWidth: 220,
-                maxHeight: 140,
-                objectFit: "contain",
-                borderRadius: 6,
-                border: "1px solid #d4d4d4",
-              }}
-            />
-          </div>
-        )}
-
         <div className="field">
-          <label htmlFor={`${contentKey}-form-desc`}>
-            {isMainCards && editingIndex === null
-              ? "Points / Details (one point per line)"
-              : "Description"}
-          </label>
+          <label htmlFor={`${contentKey}-form-desc`}>Description</label>
           <textarea
             id={`${contentKey}-form-desc`}
             rows={4}
-            placeholder={
-              isMainCards && editingIndex === null
-                ? "Enter newsletter points (each line becomes a bullet point)..."
-                : "Summary of the newsletter item"
-            }
+            placeholder="Summary of the newsletter item"
             value={form.desc}
             onChange={(e) => setForm({ ...form, desc: e.target.value })}
           />
@@ -2991,9 +3181,7 @@ function NewsletterCollectionSection({
               ? "Publishing…"
               : editingIndex !== null
                 ? `Update & Publish ${itemLabel}`
-                : isMainCards
-                  ? "Publish to Section Card"
-                  : `Publish ${itemLabel}`}
+                : `Publish ${itemLabel}`}
           </button>
           {editingIndex !== null && (
             <button type="button" className="btn btn-ghost" onClick={resetForm}>
@@ -3022,13 +3210,6 @@ function NewsletterCollectionSection({
             {items.map((item, idx) => (
               <tr key={item.id ?? idx}>
                 <td>
-                  {item.img && (
-                    <OptimizedImage
-                      className="thumb"
-                      src={resolvePreviewUrl(item.img)}
-                      alt=""
-                    />
-                  )}
                   <strong>{item.title || "Untitled item"}</strong>
                   {item.subtitle ? (
                     <>
@@ -3502,10 +3683,11 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       userRole !== "SUPER_ADMIN" &&
       !key.startsWith("newsletter.") &&
       !key.startsWith("service-learning.") &&
-      !key.startsWith("department.")
+      !key.startsWith("department.") &&
+      !key.startsWith("caads.")
     ) {
       setJsonError(
-        "Admins can create only newsletter.*, service-learning.*, and department.* keys.",
+        "Admins can create only newsletter.*, service-learning.*, department.*, and caads.* keys.",
       );
       return;
     }
@@ -3515,9 +3697,12 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       key === "service-learning.projects" ||
       key === "newsletter.cards" ||
       key === "newsletter.sidebar" ||
+      key === "caads.bearers" ||
       Boolean(SCHOLARLY_KEY_META[key])
         ? []
-        : key === "newsletter.entries" || key === "department.activityItems"
+        : key === "newsletter.entries" ||
+            key === "department.activityItems" ||
+            key === "caads.coordinator"
           ? {}
           : key === "newsletter.featured" ||
               key === "newsletters.featured" ||
@@ -3568,7 +3753,9 @@ function ContentEditor({ onErr, flashFn, userRole }) {
       key !== "department.testimonials" &&
       key !== "home.heroBackgrounds" &&
       key !== "home.heroReels" &&
-      key !== "home.heroTicker",
+      key !== "home.heroTicker" &&
+      key !== "caads.coordinator" &&
+      key !== "caads.bearers",
   );
 
   const keys =
@@ -3579,7 +3766,8 @@ function ContentEditor({ onErr, flashFn, userRole }) {
             key.startsWith("newsletter.") ||
             key.startsWith("newsletters.") ||
             key.startsWith("service-learning.") ||
-            key.startsWith("department."),
+            key.startsWith("department.") ||
+            key.startsWith("caads."),
         );
 
   return (
@@ -3604,6 +3792,7 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
         />
       )}
+
       {/* 2. Grouped Department Activity Items (CAADS, Industrial Visits, Workshops & Seminars, Hackathons, Clubs) */}
       <div className="content-key" style={SECTION_BOX_STYLE}>
         <header>
@@ -3641,6 +3830,15 @@ function ContentEditor({ onErr, flashFn, userRole }) {
           }
         />
       </div>
+
+      {/* 2b. CAADS Leadership & Office Bearers */}
+      <CaadsBearersSection
+        coordinatorRaw={drafts["caads.coordinator"] ?? "{}"}
+        bearersRaw={drafts["caads.bearers"] ?? "[]"}
+        savingKey={savingKey}
+        onSaveSection={persistKeyValue}
+        onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
+      />
 
       {/* 3. All database content keys in consistent, separated blocks */}
       {keys.map((k) => (

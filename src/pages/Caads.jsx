@@ -172,7 +172,12 @@ function FallingPolaroidStack({ photos }) {
                 zIndex: idx + 1,
               }}>
               <div className="caads-polaroid-img-wrap">
-                <img src={photo.src} alt={photo.caption || "CAADS Moment"} />
+                <img
+                  src={photo.src}
+                  alt={photo.caption || "CAADS Moment"}
+                  loading="eager"
+                  decoding="async"
+                />
               </div>
               <span className="caads-polaroid-caption">
                 {photo.caption || "CAADS"}
@@ -202,10 +207,7 @@ export default function Caads() {
         const res = await fetch(getApiUrl("/api/content"), {
           cache: "no-store",
         });
-        if (!res.ok) {
-          console.error("CAADS /api/content status:", res.status);
-          return;
-        }
+        if (!res.ok) return;
         const data = await res.json();
         const content = data?.content ?? {};
         if (cancelled) return;
@@ -237,7 +239,8 @@ export default function Caads() {
 
         if (
           content["caads.coordinator"] &&
-          typeof content["caads.coordinator"] === "object"
+          typeof content["caads.coordinator"] === "object" &&
+          content["caads.coordinator"].name
         ) {
           setCoordinator(content["caads.coordinator"]);
         }
@@ -246,9 +249,19 @@ export default function Caads() {
           setOfficeBearers(content["caads.bearers"]);
         }
 
-        if (Array.isArray(content["caads.events"])) {
-          setEventsList(content["caads.events"]);
-        }
+        // Dashboard saves CAADS events under content["department.activityItems"].caads
+        const activityCaads = Array.isArray(
+          content["department.activityItems"]?.caads,
+        )
+          ? content["department.activityItems"].caads
+          : [];
+        const directCaadsEvents = Array.isArray(content["caads.events"])
+          ? content["caads.events"]
+          : [];
+
+        const mergedEvents =
+          directCaadsEvents.length > 0 ? directCaadsEvents : activityCaads;
+        setEventsList(mergedEvents);
       } catch (err) {
         console.error("Failed to load CAADS content:", err);
       } finally {
