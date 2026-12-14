@@ -1,9 +1,11 @@
 import express from "express";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
-import { requireAdmin } from "../auth.js";
+import { requireRole } from "../auth.js";
 
 const router = express.Router();
+const requireAdmin = requireRole("ADMIN", "SUPER_ADMIN");
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },

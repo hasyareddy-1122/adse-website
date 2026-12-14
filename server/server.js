@@ -16,9 +16,7 @@ import documentsRoutes from './routes/documents.routes.js';
 import contentRoutes from './routes/content.routes.js';
 import statusesRoutes from './routes/statuses.routes.js';
 import eventsRoutes from './routes/events.routes.js';
-import uploadRoutes from "./routes/upload.routes.js";
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
-app.use("/api/upload", uploadRoutes);
+import uploadRoutes from './routes/upload.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,7 +28,6 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 app.disable('x-powered-by');
 
-
 const allowedOrigins = new Set([
   'https://adse-website.vercel.app',
   'https://adse-website.onrender.com',
@@ -41,7 +38,6 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:5173',
   'http://127.0.0.1:3000',
 ]);
-
 
 function addOrigin(url) {
   if (!url) return;
@@ -62,7 +58,6 @@ if (process.env.FRONTEND_URL) {
 if (process.env.APP_URL) {
   process.env.APP_URL.split(',').forEach(addOrigin);
 }
-
 
 function isOriginAllowed(origin) {
   if (!origin) return true;
@@ -101,7 +96,6 @@ function isOriginAllowed(origin) {
   return false;
 }
 
-
 const corsOptions = {
   origin: (origin, callback) => {
     if (isOriginAllowed(origin)) {
@@ -137,7 +131,14 @@ app.use((req, _res, next) => {
 });
 
 // Public health check endpoint (no auth required)
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', ok: true, uptime: process.uptime(), timestamp: new Date().toISOString() }));
+app.get('/api/health', (_req, res) =>
+  res.json({
+    status: 'ok',
+    ok: true,
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  }),
+);
 
 // Attach req.user when a valid Bearer token is present (never blocks GETs)
 app.use('/api', authenticate);
@@ -150,6 +151,7 @@ app.use('/api/documents', documentsRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/statuses', statusesRoutes);
 app.use('/api/events', eventsRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Unknown API routes -> JSON 404
 app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
