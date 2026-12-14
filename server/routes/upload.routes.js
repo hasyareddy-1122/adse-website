@@ -1,7 +1,7 @@
 import express from "express";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
-import { requireAdmin } from "../middleware/auth.js";
+import { requireAdmin } from "../auth.js";
 
 const router = express.Router();
 const upload = multer({
