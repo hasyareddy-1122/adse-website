@@ -1,37 +1,13 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import RecruiterSphere from "../components/RecruiterSphere";
 import { ScrollReveal } from "../components/MotionPrimitives";
 import { getApiUrl } from "../lib/api";
+import "./Placements.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
-
-// Positioned strictly in the outer perimeter (top strip, bottom strip, left margin, right margin)
-// so zero bubbles ever overlap the centered hero title and subtitle.
-const HERO_BUBBLES = [
-  { text: "76 LPA Highest Package", top: "9%", left: "4%" },
-  { text: "170 Students Placed", top: "9%", left: "78%" },
-  { text: "Siemens Healthineers", top: "24%", left: "2%" },
-  { text: "KPMG · Deloitte · EY", top: "24%", left: "80%" },
-  { text: "43 Visiting Companies", top: "10%", left: "38%" },
-  { text: "Capgemini & LTIMindtree", top: "40%", left: "2%" },
-  { text: "Accenture & Cognizant", top: "40%", left: "78%" },
-  { text: "AI & ML Engineers", top: "56%", left: "3%" },
-  { text: "IBM · SAP · Dell", top: "56%", left: "82%" },
-  { text: "Data Scientists", top: "71%", left: "2%" },
-  { text: "Mu Sigma & Epsilon", top: "71%", left: "79%" },
-  { text: "5 LPA Median Package", top: "85%", left: "4%" },
-  { text: "CISCO & Red Hat", top: "85%", left: "80%" },
-  { text: "Cloud & MLOps Roles", top: "86%", left: "34%" },
-  { text: "MongoDB & Oracle", top: "16%", left: "14%" },
-  { text: "Samsung R&D PRISM", top: "16%", left: "72%" },
-  { text: "Amagi Labs & Anko", top: "32%", left: "6%" },
-  { text: "HCLTech & Tech Mahindra", top: "32%", left: "75%" },
-  { text: "IISc Research Fellowships", top: "64%", left: "5%" },
-  { text: "Festo Automation", top: "64%", left: "76%" },
-  { text: "Cybersecurity Analysts", top: "86%", left: "56%" },
-];
 
 const DEFAULT_PLACEMENT_STATS = [
   { label: "Total Students Placed", value: "170", note: "AY 2025–2026" },
@@ -198,6 +174,67 @@ const DEFAULT_SUPPORT_PILLARS = [
   },
 ];
 
+function AnimatedStatValue({ targetNumber, suffix = "", inView }) {
+  const [displayNum, setDisplayNum] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setDisplayNum(targetNumber);
+      return;
+    }
+
+    let rafId = 0;
+    const durationMs = 1400;
+    const startTime = performance.now();
+
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayNum(Math.round(eased * targetNumber));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [inView, targetNumber]);
+
+  return (
+    <>
+      {displayNum}
+      {suffix}
+    </>
+  );
+}
+
+function MarqueeChip({ recruiter }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  return (
+    <div className="pl-marquee-item">
+      {recruiter.logo && !imgFailed && (
+        <span className="pl-marquee-logo-pill">
+          <img
+            src={recruiter.logo}
+            alt={recruiter.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+          />
+        </span>
+      )}
+      <span className="pl-marquee-name">{recruiter.name}</span>
+    </div>
+  );
+}
+
 function RecruiterCard({ recruiter }) {
   const [logoFailed, setLogoFailed] = useState(false);
 
@@ -301,21 +338,20 @@ function RecursiveRecruiterRows({ items, rowIndex = 0 }) {
   );
 }
 
+function parseNumericMetric(rawValue, fallbackNum, fallbackSuffix) {
+  const match = String(rawValue ?? "").match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!match) return { num: fallbackNum, suffix: fallbackSuffix };
+  return { num: Number(match[1]), suffix: match[2] ? ` ${match[2]}` : "" };
+}
+
 export default function Placements() {
   const [stats, setStats] = useState(DEFAULT_PLACEMENT_STATS);
   const [highlights, setHighlights] = useState(DEFAULT_PLACEMENT_HIGHLIGHTS);
   const [recruiters, setRecruiters] = useState(DEFAULT_RECRUITER_DIRECTORY);
   const [records, setRecords] = useState([]);
-  const [visibleBubbleCount, setVisibleBubbleCount] = useState(0);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setVisibleBubbleCount((prev) =>
-        prev >= HERO_BUBBLES.length ? 0 : prev + 1,
-      );
-    }, 650);
-    return () => clearInterval(timer);
-  }, []);
+  const metricsRef = useRef(null);
+  const metricsInView = useInView(metricsRef, { once: true, amount: 0.25 });
 
   useEffect(() => {
     let active = true;
@@ -355,9 +391,47 @@ export default function Placements() {
     };
   }, []);
 
+  const highestRaw = stats.find((s) => /highest/i.test(s.label || ""))?.value;
+  const medianRaw = stats.find((s) => /median/i.test(s.label || ""))?.value;
+  const placedRaw = stats.find((s) => /placed/i.test(s.label || ""))?.value;
   const totalCompaniesStat = stats.find((s) =>
     /compan/i.test(s.label || ""),
   )?.value;
+
+  const highestParsed = parseNumericMetric(highestRaw, 76, " LPA");
+  const medianParsed = parseNumericMetric(medianRaw, 5, " LPA");
+  const placedParsed = parseNumericMetric(placedRaw, 170, "+");
+  const companiesParsed = parseNumericMetric(totalCompaniesStat, 43, "");
+
+  const heroMetrics = [
+    {
+      num: highestParsed.num,
+      suffix: highestParsed.suffix || " LPA",
+      label: "Highest Package",
+    },
+    {
+      num: medianParsed.num,
+      suffix: medianParsed.suffix || " LPA",
+      label: "Median Package",
+    },
+    {
+      num: placedParsed.num,
+      suffix: placedParsed.suffix || "+",
+      label: "Students Placed",
+    },
+    {
+      num: companiesParsed.num,
+      suffix: companiesParsed.suffix,
+      label: "Recruiting Companies",
+    },
+  ];
+
+  const halfLen = Math.ceil(recruiters.length / 2);
+  const topMarqueeItems = recruiters.slice(0, halfLen);
+  const bottomMarqueeItems =
+    recruiters.slice(halfLen).length > 0
+      ? recruiters.slice(halfLen)
+      : recruiters;
 
   return (
     <>
@@ -371,106 +445,129 @@ export default function Placements() {
       `}</style>
       <main
         style={{ background: "#f8f9fb", color: "#0f172a", minHeight: "100vh" }}>
-        {/* Blue Banner with Perimeter-Only Sequential Yellow-to-Golden Word Cloud */}
-        <section
-          style={{
-            position: "relative",
-            overflow: "hidden",
-            background: "linear-gradient(135deg, #071936 0%, #0f294a 100%)",
-            color: "#ffffff",
-            padding: "164px 22% 112px",
-            textAlign: "center",
-          }}>
-          {/* Perimeter Keyword Bubbles (One-by-One Reveal, Clear Center Safe-Zone) */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              zIndex: 1,
-            }}>
-            <AnimatePresence>
-              {HERO_BUBBLES.slice(0, visibleBubbleCount).map((bubble, idx) => {
-                const isDeepGold = idx % 2 === 1;
-                return (
-                  <motion.span
-                    key={bubble.text}
-                    initial={{ opacity: 0, scale: 0.45 }}
-                    animate={{ opacity: 0.78, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.6 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 240,
-                      damping: 18,
-                    }}
-                    style={{
-                      position: "absolute",
-                      top: bubble.top,
-                      left: bubble.left,
-                      padding: "7px 15px",
-                      borderRadius: "999px",
-                      background: isDeepGold
-                        ? "linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(217, 119, 6, 0.28))"
-                        : "linear-gradient(135deg, rgba(253, 224, 71, 0.34), rgba(251, 191, 36, 0.26))",
-                      border: isDeepGold
-                        ? "1.5px solid rgba(251, 191, 36, 0.75)"
-                        : "1.5px solid rgba(254, 240, 138, 0.75)",
-                      color: isDeepGold ? "#fde68a" : "#fef9c3",
-                      textShadow: "0 1px 6px rgba(7, 25, 54, 0.75)",
-                      boxShadow: "0 4px 20px rgba(245, 158, 11, 0.24)",
-                      fontSize: "0.82rem",
-                      fontWeight: 700,
-                      letterSpacing: "0.02em",
-                      whiteSpace: "nowrap",
-                      backdropFilter: "blur(3px)",
-                    }}>
-                    {bubble.text}
-                  </motion.span>
-                );
-              })}
-            </AnimatePresence>
+        {/* Midnight Navy & Metallic Gold Placements Hero Section */}
+        <section className="pl-hero">
+          {/* Subtle Golden Wave Lines Background */}
+          <svg
+            className="pl-hero-waves"
+            viewBox="0 0 1440 680"
+            preserveAspectRatio="none"
+            aria-hidden="true">
+            <defs>
+              <linearGradient
+                id="plGoldWaveGrad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%">
+                <stop offset="0%" stopColor="rgba(251, 191, 36, 0.04)" />
+                <stop offset="35%" stopColor="rgba(253, 230, 138, 0.34)" />
+                <stop offset="70%" stopColor="rgba(245, 158, 11, 0.42)" />
+                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.04)" />
+              </linearGradient>
+            </defs>
+            <path
+              className="pl-wave-path--solid"
+              d="M -60 560 C 260 470, 520 620, 880 540 C 1140 480, 1320 530, 1500 490"
+            />
+            <path
+              className="pl-wave-path"
+              d="M -60 595 C 300 510, 580 650, 940 570 C 1180 515, 1340 565, 1500 525"
+            />
+            <path
+              className="pl-wave-path--solid"
+              d="M -40 40 C 210 135, 420 110, 620 20"
+            />
+          </svg>
+
+          <div className="pl-hero-inner">
+            {/* Left Side: Editorial Heading + Count-Up Statistics */}
+            <motion.div
+              className="pl-hero-left"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: HERO_EASE }}>
+              <div className="pl-eyebrow-row">
+                <span className="pl-eyebrow-line" aria-hidden="true" />
+                <span className="pl-eyebrow">
+                  CAREER DEVELOPMENT &amp; OUTCOMES · AY 2025–2026
+                </span>
+                <span
+                  className="pl-eyebrow-line pl-eyebrow-line--right"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <h1 className="pl-hero-title">
+                Placements &amp;
+                <span className="pl-hero-title-gold">Career Outcomes</span>
+              </h1>
+
+              <p className="pl-hero-subtitle">
+                Empowering graduates of the Department of AI and Data Science
+                Engineering with industry-aligned skills, internships, and
+                high-impact placements across leading recruiters.
+              </p>
+
+              {/* 4 Bottom-Left Placement Statistics */}
+              <div ref={metricsRef} className="pl-hero-metrics">
+                {heroMetrics.map((item) => (
+                  <div key={item.label} className="pl-metric-item">
+                    <div className="pl-metric-value">
+                      <AnimatedStatValue
+                        targetNumber={item.num}
+                        suffix={item.suffix}
+                        inView={metricsInView}
+                      />
+                    </div>
+                    <div className="pl-metric-label">{item.label}</div>
+                    <div className="pl-metric-glow-bar" aria-hidden="true" />
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Right Side: Interactive 3D Recruiting Partners Word Sphere */}
+            <motion.div
+              className="pl-hero-right"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.12, ease: HERO_EASE }}>
+              <RecruiterSphere recruiters={recruiters} />
+            </motion.div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: HERO_EASE }}
-            style={{
-              position: "relative",
-              zIndex: 2,
-              maxWidth: "680px",
-              margin: "0 auto",
-            }}>
-            <span
-              style={{
-                display: "inline-block",
-                fontSize: "0.8rem",
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: "#fbbf24",
-                marginBottom: "10px",
-              }}>
-              Career Development &amp; Outcomes · AY 2025–2026
-            </span>
-            <h1 style={{ fontSize: "2.75rem", marginBottom: "14px" }}>
-              Placements &amp; Career Outcomes
-            </h1>
-            <p
-              style={{
-                color: "#e2e8f0",
-                fontSize: "1.05rem",
-                lineHeight: 1.7,
-              }}>
-              Empowering graduates of the Department of AI and Data Science
-              Engineering with industry-aligned skills, internships, and
-              high-impact placements across {totalCompaniesStat || "43"} leading
-              recruiters.
-            </p>
-          </motion.div>
+          {/* Bottom Infinite Dual-Row Recruiter Logo Carousel */}
+          <div
+            className="pl-marquee-zone"
+            aria-label="Recruiting Partners Showcase">
+            <div className="pl-marquee-row">
+              <div className="pl-marquee-track">
+                {[...topMarqueeItems, ...topMarqueeItems].map((rec, idx) => (
+                  <MarqueeChip
+                    key={`top-${rec.name}-${idx}`}
+                    recruiter={rec}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="pl-marquee-row">
+              <div className="pl-marquee-track pl-marquee-track--reverse">
+                {[...bottomMarqueeItems, ...bottomMarqueeItems].map(
+                  (rec, idx) => (
+                    <MarqueeChip
+                      key={`bot-${rec.name}-${idx}`}
+                      recruiter={rec}
+                    />
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
         </section>
 
+        {/* Below-the-Fold Existing Sections (Preserved Intact) */}
         <section
           style={{
             maxWidth: "1180px",
