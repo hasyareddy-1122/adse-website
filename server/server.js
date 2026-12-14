@@ -16,7 +16,7 @@ import documentsRoutes from './routes/documents.routes.js';
 import contentRoutes from './routes/content.routes.js';
 import statusesRoutes from './routes/statuses.routes.js';
 import eventsRoutes from './routes/events.routes.js';
-import uploadRoutes from "./routes/upload.js";
+import uploadRoutes from "./routes/upload.routes.js";
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/upload", uploadRoutes);
 
