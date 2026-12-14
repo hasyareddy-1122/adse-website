@@ -1,15 +1,15 @@
-import OptimizedImage from "../components/OptimizedImage.jsx";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import OptimizedImage from "../components/OptimizedImage.jsx";
 import {
   ScrollReveal,
   StaggerGrid,
   StaggerItem,
 } from "../components/MotionPrimitives";
-import { getApiUrl } from "../lib/api";
+import { fetchWithTimeout, getApiUrl } from "../lib/api";
 import "./Home.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
@@ -177,6 +177,15 @@ const DEFAULT_DEPARTMENT_EVENTS = [
     venue: "ADSE Seminar Hall, Kengeri Campus",
   },
 ];
+
+function getEventSortTimestamp(ev) {
+  const rawDate = ev?.eventDate || ev?.date || ev?.createdAt;
+  if (rawDate) {
+    const parsed = Date.parse(rawDate);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return Number(ev?.id) || 0;
+}
 
 export const DEFAULT_SCHOLARLY_RECORDS = {
   "department.toppers": [
@@ -470,8 +479,10 @@ export default function Home() {
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   const [facultyData, setFacultyData] = useState([]);
-  const [departmentEvents, setDepartmentEvents] = useState(
-    DEFAULT_DEPARTMENT_EVENTS,
+  const [departmentEvents, setDepartmentEvents] = useState(() =>
+    [...DEFAULT_DEPARTMENT_EVENTS]
+      .sort((a, b) => getEventSortTimestamp(b) - getEventSortTimestamp(a))
+      .slice(0, 5),
   );
   const [departmentActivities, setDepartmentActivities] = useState(
     DEFAULT_DEPARTMENT_ACTIVITIES,
@@ -565,7 +576,7 @@ export default function Home() {
 
     async function loadFaculty() {
       try {
-        const res = await fetch(getApiUrl("/api/faculties"), {
+        const res = await fetchWithTimeout(getApiUrl("/api/faculties"), {
           cache: "no-store",
         });
         if (!res.ok) throw new Error(`Faculty API failed: HTTP ${res.status}`);
@@ -590,7 +601,7 @@ export default function Home() {
 
     async function loadDepartmentContent() {
       try {
-        const res = await fetch(getApiUrl("/api/content"), {
+        const res = await fetchWithTimeout(getApiUrl("/api/content"), {
           cache: "no-store",
         });
         if (!res.ok) throw new Error(`Content API failed: HTTP ${res.status}`);
@@ -633,7 +644,7 @@ export default function Home() {
 
     async function loadDepartmentEvents() {
       try {
-        const res = await fetch(getApiUrl("/api/events"), {
+        const res = await fetchWithTimeout(getApiUrl("/api/events"), {
           cache: "no-store",
         });
         if (!res.ok) throw new Error(`Events API failed: HTTP ${res.status}`);
@@ -651,8 +662,12 @@ export default function Home() {
           }
         }
 
-        if (!cancelled && combined.length > 0) {
-          setDepartmentEvents(combined);
+        const topFiveLatest = combined
+          .sort((a, b) => getEventSortTimestamp(b) - getEventSortTimestamp(a))
+          .slice(0, 5);
+
+        if (!cancelled && topFiveLatest.length > 0) {
+          setDepartmentEvents(topFiveLatest);
         }
       } catch (err) {
         console.error("Failed to load Department Events:", err);
@@ -716,9 +731,9 @@ export default function Home() {
     });
   }
 
-  const visibleActivities = departmentActivities.filter(
-    (a) => !EXCLUDED_ACTIVITY_PATTERN.test(a?.title || ""),
-  );
+  const visibleActivities = departmentActivities
+    .filter((a) => !EXCLUDED_ACTIVITY_PATTERN.test(a?.title || ""))
+    .slice(0, 5);
 
   const testimonialsList =
     Array.isArray(siteContent?.["department.testimonials"]) &&
@@ -1129,7 +1144,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Department Activities & Events */}
+      {/* Department Activities & Latest 5 Events */}
       <ScrollReveal>
         <section id="department-activities" className="department-section">
           <div className="department-activities">

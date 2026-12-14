@@ -5,7 +5,7 @@ import { requireRole } from '../auth.js';
 const router = Router();
 
 // Super Admin can manage all content.
-// HoD (ADMIN) can manage Newsletter, Service Learning and Department Activities.
+// HoD (ADMIN) can manage Newsletter, Service Learning, Department Activities, CAADS, Placements, Toppers, and Gallery.
 // Event management (department.events* and /api/events) is restricted to SUPER_ADMIN only.
 function canManageContentKey(user, key) {
   if (user?.role === 'SUPER_ADMIN') {
@@ -19,7 +19,12 @@ function canManageContentKey(user, key) {
   return (
     key.startsWith('newsletter.') ||
     key.startsWith('service-learning.') ||
-    key.startsWith('department.activities')
+    key.startsWith('department.activities') ||
+    key.startsWith('department.activityItems') ||
+    key.startsWith('caads.') ||
+    key.startsWith('placements.') ||
+    key.startsWith('academics.') ||
+    key.startsWith('gallery.')
   );
 }
 
@@ -80,8 +85,6 @@ router.get('/:key', async (req, res, next) => {
 });
 
 // PUT /api/content/:key
-// SUPER_ADMIN: any key.
-// ADMIN (HoD): newsletter.*, service-learning.*, and department.activities*.
 router.put(
   '/:key',
   requireRole('ADMIN', 'SUPER_ADMIN'),
@@ -130,8 +133,6 @@ router.put(
 );
 
 // DELETE /api/content/:key
-// SUPER_ADMIN: any key.
-// ADMIN (HoD): newsletter.*, service-learning.*, and department.activities*.
 router.delete(
   '/:key',
   requireRole('ADMIN', 'SUPER_ADMIN'),

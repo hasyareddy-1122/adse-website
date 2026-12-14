@@ -1,15 +1,16 @@
-import OptimizedImage from "../components/OptimizedImage.jsx";
-import { useEffect, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import FlipbookCarousel from "../components/FlipbookCarousel";
+import OptimizedImage from "../components/OptimizedImage.jsx";
 import {
   ScrollReveal,
   StaggerGrid,
   StaggerItem,
 } from "../components/MotionPrimitives";
+import { fetchWithTimeout, getApiUrl } from "../lib/api.js";
 import "./ServiceLearning.css";
-import { getApiUrl } from "../lib/api.js";
 
 import service1Img from "../assets/service1.png";
 import service2Img from "../assets/service2.png";
@@ -27,270 +28,120 @@ const HERO_EASE = [0.22, 1, 0.36, 1];
 const JOURNAL_PAGES = [
   {
     id: "service-1",
-    image: service1Img,
-    title: "Rural Digital Literacy & AI Awareness",
-    tag: "Page 01 · Community Outreach",
+    src: service1Img,
+    caption: "Page 01 · Community Outreach — Rural Digital Literacy & AI Awareness",
   },
   {
     id: "service-2",
-    image: service2Img,
-    title: "Collaborative Student Field Immersion",
-    tag: "Page 02 · Civic Engagement",
+    src: service2Img,
+    caption: "Page 02 · Civic Engagement — Collaborative Student Field Immersion",
   },
   {
     id: "service-3",
-    image: service3Img,
-    title: "Hands-On Coding & Computational Thinking",
-    tag: "Page 03 · STEM Mentorship",
+    src: service3Img,
+    caption: "Page 03 · STEM Mentorship — Hands-On Coding & Computational Thinking",
   },
   {
     id: "service-4",
-    image: service4Img,
-    title: "Interactive School Workshops",
-    tag: "Page 04 · Inclusive Education",
+    src: service4Img,
+    caption: "Page 04 · Inclusive Education — Interactive School Workshops",
   },
   {
     id: "service-5",
-    image: service5Img,
-    title: "Data-Driven Community Problem Solving",
-    tag: "Page 05 · Social Impact",
+    src: service5Img,
+    caption: "Page 05 · Social Impact — Data-Driven Community Problem Solving",
   },
   {
     id: "service-6",
-    image: service6Img,
-    title: "Environmental & Civic Sensitization",
-    tag: "Page 06 · Sustainability",
+    src: service6Img,
+    caption: "Page 06 · Sustainability — Environmental & Civic Sensitization",
   },
   {
     id: "service-7",
-    image: service7Img,
-    title: "Participatory Needs Assessment",
-    tag: "Page 07 · Field Documentation",
+    src: service7Img,
+    caption: "Page 07 · Field Documentation — Participatory Needs Assessment",
   },
   {
     id: "service-banner",
-    image: serviceBannerImg,
-    title: "Community AI & Digital Literacy Initiative",
-    tag: "Page 08 · Departmental Showcase",
+    src: serviceBannerImg,
+    caption: "Page 08 · Departmental Showcase — Community AI & Digital Literacy Initiative",
   },
   {
     id: "service-banner-1",
-    image: serviceBanner1Img,
-    title: "Bridging Technology & Society",
-    tag: "Page 09 · Youth Empowerment",
+    src: serviceBanner1Img,
+    caption: "Page 09 · Youth Empowerment — Bridging Technology & Society",
   },
   {
     id: "service-banner-2",
-    image: serviceBanner2Img,
-    title: "Technology Solutions for Local Nonprofits",
-    tag: "Page 10 · Impact & Innovation",
+    src: serviceBanner2Img,
+    caption: "Page 10 · Impact & Innovation — Technology Solutions for Local Nonprofits",
   },
 ];
 
-function ServiceLearningJournalFlipbook({ spreads }) {
-  const pages = spreads && spreads.length > 0 ? spreads : JOURNAL_PAGES;
-  const [[currentIndex, direction], setPageState] = useState([0, 1]);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const total = pages.length;
-  const safeIndex = ((currentIndex % total) + total) % total;
-  const leftPage = pages[safeIndex];
-  const rightPage = pages[(safeIndex + 1) % total];
-
-  const handleNext = useCallback(() => {
-    setPageState(([prev]) => [(prev + 1) % total, 1]);
-  }, [total]);
-
-  const handlePrev = useCallback(() => {
-    setPageState(([prev]) => [(prev - 1 + total) % total, -1]);
-  }, [total]);
-
-  const handleSelect = (idx) => {
-    if (idx === safeIndex) return;
-    setPageState([idx, idx > safeIndex ? 1 : -1]);
-  };
-
-  useEffect(() => {
-    if (isPaused || total <= 1) return;
-    const timer = setInterval(() => {
-      handleNext();
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [isPaused, total, handleNext]);
-
-  const leftFanLayers = [4, 3, 2, 1];
-  const rightFanLayers = [4, 3, 2, 1];
-
-  return (
-    <div
-      className="sl-journal-book"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}>
-      {/* Journal Header */}
-      <div className="sl-journal-meta-top">
-        <span className="sl-journal-label">Service Learning Journal</span>
-        <span className="sl-journal-pages-badge">{total} Pages</span>
-      </div>
-
-      {/* Notebook Stage with Fanned Left/Right Page Edges + Open Two-Page Spread */}
-      <div className="sl-journal-stage">
-        {/* Left Fanned Stack of Pages */}
-        {leftFanLayers.map((depth) => {
-          const stackItem = pages[(safeIndex - depth + total) % total];
-          return (
-            <div
-              key={`fan-left-${depth}`}
-              aria-hidden="true"
-              className="sl-journal-fan sl-journal-fan--left"
-              style={{
-                transform: `translateX(${-depth * 9}px) scaleY(${1 - depth * 0.032})`,
-                zIndex: 10 - depth,
-              }}>
-              <img src={stackItem.image} alt="" />
-            </div>
-          );
-        })}
-
-        {/* Right Fanned Stack of Pages */}
-        {rightFanLayers.map((depth) => {
-          const stackItem = pages[(safeIndex + 1 + depth) % total];
-          return (
-            <div
-              key={`fan-right-${depth}`}
-              aria-hidden="true"
-              className="sl-journal-fan sl-journal-fan--right"
-              style={{
-                transform: `translateX(${depth * 9}px) scaleY(${1 - depth * 0.032})`,
-                zIndex: 10 - depth,
-              }}>
-              <img src={stackItem.image} alt="" />
-            </div>
-          );
-        })}
-
-        {/* Open Two-Page Notebook Spread */}
-        <div className="sl-journal-spread">
-          {/* Left Notebook Leaf */}
-          <div className="sl-journal-leaf sl-journal-leaf--left">
-            <AnimatePresence initial={false} custom={direction} mode="wait">
-              <motion.div
-                key={`left-leaf-${leftPage.id ?? safeIndex}`}
-                className="sl-journal-leaf-inner"
-                initial={{
-                  rotateY: direction < 0 ? -82 : 0,
-                  opacity: direction < 0 ? 0.35 : 1,
-                }}
-                animate={{
-                  rotateY: 0,
-                  opacity: 1,
-                }}
-                exit={{
-                  rotateY: direction < 0 ? -82 : 0,
-                  opacity: direction < 0 ? 0.35 : 1,
-                }}
-                transition={{
-                  duration: 0.5,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                style={{ transformOrigin: "right center" }}>
-                <img
-                  src={leftPage.image}
-                  alt={leftPage.title}
-                  className="sl-journal-leaf-img"
-                />
-                <div className="sl-journal-leaf-caption">
-                  <span className="sl-journal-leaf-tag">
-                    {leftPage.tag || `Page 0${safeIndex + 1}`}
-                  </span>
-                  <div className="sl-journal-leaf-title">{leftPage.title}</div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Center Spine Fold Shadow */}
-          <div className="sl-journal-spine" aria-hidden="true" />
-
-          {/* Right Notebook Leaf (Turns over the spine like a real notebook page) */}
-          <div className="sl-journal-leaf sl-journal-leaf--right">
-            <AnimatePresence initial={false} custom={direction} mode="wait">
-              <motion.div
-                key={`right-leaf-${rightPage.id ?? (safeIndex + 1) % total}`}
-                className="sl-journal-leaf-inner"
-                initial={{
-                  rotateY: direction > 0 ? 85 : -12,
-                  opacity: 0.35,
-                }}
-                animate={{
-                  rotateY: 0,
-                  opacity: 1,
-                }}
-                exit={{
-                  rotateY: direction > 0 ? -85 : 80,
-                  opacity: 0.25,
-                }}
-                transition={{
-                  duration: 0.54,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                style={{ transformOrigin: "left center" }}>
-                <img
-                  src={rightPage.image}
-                  alt={rightPage.title}
-                  className="sl-journal-leaf-img"
-                />
-                <div className="sl-journal-leaf-caption sl-journal-leaf-caption--right">
-                  <span className="sl-journal-counter">
-                    {safeIndex + 1} / {total}
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-
-      {/* Controls: Previous, Indicator Dots, Next */}
-      <div className="sl-journal-controls">
-        <button
-          type="button"
-          className="sl-journal-btn"
-          onClick={handlePrev}
-          aria-label="Previous journal page">
-          ← Previous
-        </button>
-
-        <div className="sl-journal-dots">
-          {pages.map((p, idx) => {
-            const active = idx === safeIndex;
-            return (
-              <button
-                key={p.id ?? idx}
-                type="button"
-                aria-label={`Go to page ${idx + 1}`}
-                onClick={() => handleSelect(idx)}
-                className={`sl-journal-dot${active ? " active" : ""}`}
-              />
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          className="sl-journal-btn"
-          onClick={handleNext}
-          aria-label="Next journal page">
-          Next →
-        </button>
-      </div>
-    </div>
-  );
-}
+const DEFAULT_SERVICE_PROJECTS = [
+  {
+    id: "sl-proj-1",
+    title: "Ecocare – Smart E-Waste Management and Intelligent System",
+    subtitle: "Ecoparadigm · Vijaya Bank Layout, Bilekahalli, Bengaluru",
+    image: service1Img,
+    description:
+      "An intelligent e-waste tracking, sorting, and recycling management system developed in collaboration with Ecoparadigm to streamline electronic waste collection and awareness in Bengaluru.",
+  },
+  {
+    id: "sl-proj-2",
+    title: "DFI Center Management System",
+    subtitle: "Debora Foundation India · Kothnur Narayanapura / Doddaballapur",
+    image: service2Img,
+    description:
+      "A centralized center operations, beneficiary record tracking, and resource coordination platform engineered for Debora Foundation India.",
+  },
+  {
+    id: "sl-proj-3",
+    title: "Digital Product Catalog & E-Commerce Platform",
+    subtitle: "Kusuri Mane (Laghu Udyog Bharati) · J.P. Nagar 1st Phase, Bengaluru",
+    image: service3Img,
+    description:
+      "An online product catalog and e-commerce storefront empowering women entrepreneurs and local artisans associated with Kusuri Mane.",
+  },
+  {
+    id: "sl-proj-4",
+    title: "E-Library Management System",
+    subtitle: "Janapada Loka · Doddamannugudde Forest, Ramanagara",
+    image: service4Img,
+    description:
+      "A digital archival and library catalog management system preserving folk heritage literature and research collections at Janapada Loka.",
+  },
+  {
+    id: "sl-proj-5",
+    title: "Rural Digital Literacy & AI Awareness Portal",
+    subtitle: "Government Higher Primary Schools · Kengeri & Ramanagara",
+    image: service5Img,
+    description:
+      "Interactive learning modules and hands-on computer literacy workshops introducing rural school students to foundational computing and safe AI tools.",
+  },
+  {
+    id: "sl-proj-6",
+    title: "Community Health & Wellness Outreach Tracker",
+    subtitle: "Primary Health & Civic NGO Partners · South Bengaluru",
+    image: service6Img,
+    description:
+      "A lightweight field data-collection and follow-up scheduling dashboard supporting community health drives and maternal wellness camps.",
+  },
+  {
+    id: "sl-proj-7",
+    title: "NGO Volunteer & Donor Coordination Platform",
+    subtitle: "Local Social Welfare Trusts · Bengaluru",
+    image: service7Img,
+    description:
+      "A web-based volunteer shift scheduler, inventory tracker, and impact reporting system designed for grassroots nonprofit organizations.",
+  },
+];
 
 export default function ServiceLearning() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [savedProjects, setSavedProjects] = useState(null);
+  const [flipbookSlides, setFlipbookSlides] = useState(JOURNAL_PAGES);
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [selectedProject, setSelectedProject] = useState(null);
   const itemsPerPage = 16;
@@ -298,9 +149,11 @@ export default function ServiceLearning() {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadProjects() {
+    async function loadServiceLearningContent() {
       try {
-        const response = await fetch(getApiUrl("/api/content"));
+        const response = await fetchWithTimeout(getApiUrl("/api/content"), {
+          cache: "no-store",
+        });
 
         if (!response.ok) {
           throw new Error(
@@ -309,13 +162,29 @@ export default function ServiceLearning() {
         }
 
         const data = await response.json();
-        const projects = data?.content?.["service-learning.projects"];
+        const content = data?.content ?? {};
+        if (cancelled) return;
 
-        if (!cancelled && Array.isArray(projects)) {
-          setSavedProjects(projects);
+        if (
+          Array.isArray(content["service-learning.projects"]) &&
+          content["service-learning.projects"].length > 0
+        ) {
+          setSavedProjects(content["service-learning.projects"]);
+        }
+
+        const savedSlides =
+          content["service-learning.flipbook"] || content["gallery.flipbook"];
+        if (Array.isArray(savedSlides) && savedSlides.length > 0) {
+          setFlipbookSlides(
+            savedSlides.map((s, idx) => ({
+              id: s.id ?? `sl-slide-${idx}`,
+              src: s.src || s.image,
+              caption: s.caption || s.title || `Service Learning · ${idx + 1}`,
+            })),
+          );
         }
       } catch (error) {
-        console.error("Failed to load Service Learning projects:", error);
+        console.error("Failed to load Service Learning content:", error);
       } finally {
         if (!cancelled) {
           setProjectsLoading(false);
@@ -323,7 +192,7 @@ export default function ServiceLearning() {
       }
     }
 
-    loadProjects();
+    loadServiceLearningContent();
 
     return () => {
       cancelled = true;
@@ -343,13 +212,20 @@ export default function ServiceLearning() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedProject]);
 
-  const displayProjects = savedProjects ?? [];
+  const displayProjects =
+    Array.isArray(savedProjects) && savedProjects.length > 0
+      ? savedProjects
+      : DEFAULT_SERVICE_PROJECTS;
 
-  const filteredList = displayProjects.filter((project) =>
-    (project.title || "")
-      .toLowerCase()
-      .includes(searchQuery.trim().toLowerCase()),
-  );
+  const filteredList = displayProjects.filter((project) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (project.title || "").toLowerCase().includes(q) ||
+      (project.subtitle || "").toLowerCase().includes(q) ||
+      (project.description || "").toLowerCase().includes(q)
+    );
+  });
 
   const totalPages = Math.ceil(filteredList.length / itemsPerPage);
   const start = (currentPage - 1) * itemsPerPage;
@@ -359,7 +235,7 @@ export default function ServiceLearning() {
     <div className="sl-page">
       <Navbar />
 
-      {/* Hero Section */}
+      {/* Hero Section with 3D Stacked Journal Flipbook */}
       <section className="sl-hero-section">
         <div className="sl-hero-inner">
           <div className="sl-hero-content">
@@ -373,7 +249,7 @@ export default function ServiceLearning() {
           </div>
           <div className="sl-hero-spline-wrapper">
             <div className="sl-hero-spline">
-              <ServiceLearningJournalFlipbook spreads={JOURNAL_PAGES} />
+              <FlipbookCarousel slides={flipbookSlides} />
             </div>
           </div>
         </div>
@@ -452,7 +328,7 @@ export default function ServiceLearning() {
         </ScrollReveal>
 
         <section className="sl-newsletter-wrapper">
-          {projectsLoading ? (
+          {projectsLoading && !savedProjects ? (
             <div className="sl-newsletter-grid">
               <p>Loading Service Learning projects...</p>
             </div>

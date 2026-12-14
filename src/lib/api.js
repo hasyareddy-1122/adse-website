@@ -99,3 +99,40 @@ export function fmtDate(iso) {
   if (!iso) return ''
   return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 }
+
+export async function fetchWithTimeout(
+  url,
+  options = {},
+  { timeoutMs = 25000, retries = 1 } = {},
+) {
+  let lastError
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      const res = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+      })
+      clearTimeout(timer)
+      return res
+    } catch (err) {
+      clearTimeout(timer)
+      lastError =
+        err.name === 'AbortError'
+          ? new Error('Server is waking up (timeout). Please retry.')
+          : err
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 1500))
+      }
+    }
+  }
+  throw lastError
+}
+
+export function toCloudinaryOptimized(url, { width = 900, format = 'auto' } = {}) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) {
+    return url
+  }
+  return url.replace('/upload/', `/upload/f_${format},q_auto,w_${width},c_limit/`)
+}
