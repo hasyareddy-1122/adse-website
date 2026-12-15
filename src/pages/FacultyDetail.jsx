@@ -28,6 +28,14 @@ function formatColumnHeader(col) {
   return col.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+function resolveFacultyImage(rawImg) {
+  if (!rawImg) return "/assets/faculty/default.jpg";
+  if (/^https?:\/\//i.test(rawImg)) return rawImg;
+  const normalized = rawImg.startsWith("/") ? rawImg : `/${rawImg}`;
+  if (normalized.startsWith("/assets/")) return normalized;
+  return getApiUrl(normalized);
+}
+
 export default function FacultyDetail() {
   const [searchParams] = useSearchParams();
   const rawId = searchParams.get("id");
@@ -132,11 +140,7 @@ export default function FacultyDetail() {
               <div className="fd-faculty-left">
                 {faculty.image && (
                   <OptimizedImage
-                    src={
-                      faculty.image.startsWith("http")
-                        ? faculty.image
-                        : `/${faculty.image.replace(/^\/+/, "")}`
-                    }
+                    src={resolveFacultyImage(faculty.image)}
                     alt={faculty.name || "Faculty"}
                   />
                 )}
