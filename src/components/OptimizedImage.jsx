@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { toCloudinaryOptimized } from "../lib/api";
 
 const OptimizedImage = forwardRef(function OptimizedImage(
@@ -18,23 +18,22 @@ const OptimizedImage = forwardRef(function OptimizedImage(
   ref,
 ) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const activeSrc = failed || !src ? fallbackSrc : src;
 
   const isCloudinary = activeSrc.includes("res.cloudinary.com");
-  const isLocalAsset =
-    activeSrc.startsWith("/assets/") && /\.(png|jpe?g|webp)$/i.test(activeSrc);
 
   const avifSrc = isCloudinary
     ? toCloudinaryOptimized(activeSrc, { format: "avif" })
-    : isLocalAsset
-      ? activeSrc.replace(/\.(png|jpe?g|webp)$/i, ".avif")
-      : null;
+    : null;
 
   const webpSrc = isCloudinary
     ? toCloudinaryOptimized(activeSrc, { format: "webp" })
-    : isLocalAsset
-      ? activeSrc.replace(/\.(png|jpe?g|webp)$/i, ".webp")
-      : null;
+    : null;
 
   const resolvedLoading = loading ?? (priority ? "eager" : "lazy");
 

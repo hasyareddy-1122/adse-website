@@ -73,7 +73,19 @@ const RESEARCH_OUTCOMES_SECTIONS = [
 ];
 
 function isFacultyAsset(url) {
-  return typeof url === "string" && /\/assets\/faculty\//i.test(url);
+  return typeof url === "string" && /\/?assets\/faculty\//i.test(url);
+}
+
+function resolveFacultyImage(rawImg) {
+  if (!rawImg || typeof rawImg !== "string") {
+    return "/assets/Table-discussion.png";
+  }
+  const trimmed = rawImg.trim();
+  if (!trimmed) return "/assets/Table-discussion.png";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  if (normalized.startsWith("/assets/")) return normalized;
+  return getApiUrl(normalized);
 }
 
 function getEventSortTimestamp(ev) {
@@ -1348,7 +1360,10 @@ export default function Home() {
             stagger={0.04}>
             {pageItems.map((f) => (
               <StaggerItem className="faculty-card" key={f.id}>
-                <OptimizedImage src={`/${f.image}`} alt={f.name} />
+                <OptimizedImage
+                  src={resolveFacultyImage(f.image)}
+                  alt={f.name}
+                />
                 <h3>{f.name}</h3>
                 <h4>{f.department}</h4>
                 <p>Specialization: {f.specialization}</p>
