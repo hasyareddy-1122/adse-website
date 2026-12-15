@@ -77,11 +77,9 @@ function isFacultyAsset(url) {
 }
 
 function resolveFacultyImage(rawImg) {
-  if (!rawImg || typeof rawImg !== "string") {
-    return "/assets/Table-discussion.png";
-  }
+  if (!rawImg || typeof rawImg !== "string") return "";
   const trimmed = rawImg.trim();
-  if (!trimmed) return "/assets/Table-discussion.png";
+  if (!trimmed) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   if (normalized.startsWith("/assets/")) return normalized;
@@ -1363,6 +1361,7 @@ export default function Home() {
                 <OptimizedImage
                   src={resolveFacultyImage(f.image)}
                   alt={f.name}
+                  fallbackText={f.name}
                 />
                 <h3>{f.name}</h3>
                 <h4>{f.department}</h4>

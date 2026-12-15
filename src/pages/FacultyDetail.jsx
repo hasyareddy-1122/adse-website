@@ -29,9 +29,11 @@ function formatColumnHeader(col) {
 }
 
 function resolveFacultyImage(rawImg) {
-  if (!rawImg) return "/assets/faculty/default.jpg";
-  if (/^https?:\/\//i.test(rawImg)) return rawImg;
-  const normalized = rawImg.startsWith("/") ? rawImg : `/${rawImg}`;
+  if (!rawImg || typeof rawImg !== "string") return "";
+  const trimmed = rawImg.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
   if (normalized.startsWith("/assets/")) return normalized;
   return getApiUrl(normalized);
 }
@@ -138,12 +140,11 @@ export default function FacultyDetail() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: CARD_EASE }}>
               <div className="fd-faculty-left">
-                {faculty.image && (
-                  <OptimizedImage
-                    src={resolveFacultyImage(faculty.image)}
-                    alt={faculty.name || "Faculty"}
-                  />
-                )}
+                <OptimizedImage
+                  src={resolveFacultyImage(faculty.image)}
+                  alt={faculty.name || "Faculty"}
+                  fallbackText={faculty.name}
+                />
 
                 <h2>{faculty.name}</h2>
                 {faculty.designation && <p>{faculty.designation}</p>}
