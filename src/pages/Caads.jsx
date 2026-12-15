@@ -112,12 +112,51 @@ const POLAROID_PHOTOS = [
   },
 ];
 
-function normalizeCaadsAsset(src) {
+function ensureLeadingSlash(src) {
   if (!src) return "";
-  if (src.startsWith("/assets/caads/")) {
-    return src.replace(/\.(png|jpe?g)$/i, ".webp");
+  const trimmed = src.trim();
+  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith("data:")) {
+    return trimmed;
   }
-  return src;
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+}
+
+function normalizeCaadsAsset(src) {
+  const withSlash = ensureLeadingSlash(src);
+  if (!withSlash) return "";
+  if (
+    withSlash.startsWith("/assets/caads/") ||
+    withSlash.startsWith("/assets/faculty/")
+  ) {
+    return withSlash.replace(/\.(png|jpe?g)$/i, ".webp");
+  }
+  return withSlash;
+}
+
+function handleMemberImageError(e, rawSrc) {
+  const img = e.currentTarget;
+  const original = ensureLeadingSlash(rawSrc);
+
+  if (!img.dataset.triedOriginal && original) {
+    img.dataset.triedOriginal = "true";
+    const resolvedOriginal = new URL(original, window.location.origin).href;
+    if (img.src !== resolvedOriginal) {
+      img.src = original;
+      return;
+    }
+  }
+
+  if (!img.dataset.triedJpg && original) {
+    img.dataset.triedJpg = "true";
+    const jpgFallback = original.replace(/\.(webp|png|jpeg)$/i, ".jpg");
+    const resolvedJpg = new URL(jpgFallback, window.location.origin).href;
+    if (img.src !== resolvedJpg) {
+      img.src = jpgFallback;
+      return;
+    }
+  }
+
+  img.style.display = "none";
 }
 
 function FallingPolaroidStack({ photos }) {
@@ -188,6 +227,7 @@ function FallingPolaroidStack({ photos }) {
                   loading={idx < 2 ? "eager" : "lazy"}
                   fetchPriority={idx < 2 ? "high" : "low"}
                   decoding="async"
+                  onError={(e) => handleMemberImageError(e, photo.src)}
                 />
               </div>
               <span className="caads-polaroid-caption">
@@ -230,7 +270,7 @@ export default function Caads() {
           setPolaroids(
             content["caads.polaroids"].map((item, idx) => ({
               id: item.id ?? `caads-api-${idx}`,
-              src: normalizeCaadsAsset(item.src || item.image),
+              src: item.src || item.image || "",
               caption: item.caption || item.title || "CAADS",
               tilt:
                 typeof item.tilt === "number"
@@ -255,6 +295,7 @@ export default function Caads() {
         ) {
           setCoordinator({
             ...content["caads.coordinator"],
+            rawImage: content["caads.coordinator"].image || "",
             image: normalizeCaadsAsset(content["caads.coordinator"].image),
           });
         }
@@ -263,6 +304,7 @@ export default function Caads() {
           setOfficeBearers(
             content["caads.bearers"].map((member) => ({
               ...member,
+              rawImage: member.image || "",
               image: normalizeCaadsAsset(member.image),
             })),
           );
@@ -415,9 +457,9 @@ export default function Caads() {
                           alt={coordinator.name}
                           loading="lazy"
                           decoding="async"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
+                          onError={(e) =>
+                            handleMemberImageError(e, coordinator.rawImage)
+                          }
                         />
                       </div>
                     )}
@@ -444,9 +486,9 @@ export default function Caads() {
                               alt={member.name}
                               loading="lazy"
                               decoding="async"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
+                              onError={(e) =>
+                                handleMemberImageError(e, member.rawImage)
+                              }
                             />
                           </div>
                         )}

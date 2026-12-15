@@ -1,7 +1,7 @@
 import OptimizedImage from "../components/OptimizedImage.jsx";
 /* Role-adaptive admin dashboard.
 -  ADMIN (HOD) → manage admin invites, users, directory,
--                newsletter, service-learning, toppers, flipbook & department activities
+-                newsletter PDFs, service-learning, toppers, flipbook & department activities
 -  SUPER_ADMIN → everything above + full event management + site content editor */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -63,59 +63,6 @@ const ACTIVITY_CATEGORIES = [
   { slug: "clubs", label: "Student Technical Clubs & Chapters" },
 ];
 
-const SCHOLARLY_KEY_META = {
-  "department.toppers": {
-    label: "Department Topper",
-    titlePlaceholder: "e.g. Gudisa Vathsalya Reddy (Reg. No: 2262219)",
-    subtitlePlaceholder: "e.g. 8BTCSDS · 90.71% · CGPA 9.01",
-    yearPlaceholder: "e.g. AY 2025–2026",
-  },
-  "department.placements": {
-    label: "Placement / Internship Outcome",
-    titlePlaceholder: "e.g. Siemens Healthineers – Graduate Engineer",
-    subtitlePlaceholder: "e.g. 12 Students Selected / 5BTCS DS",
-    yearPlaceholder: "e.g. 2026",
-  },
-  "department.research": {
-    label: "Research Facility / Lab Record",
-    titlePlaceholder: "e.g. Samsung Innovation Campus (SIC) Lab",
-    subtitlePlaceholder: "e.g. AI, Data Science, IoT & Coding Lab",
-    yearPlaceholder: "e.g. 2025–2026",
-  },
-  "department.patents": {
-    label: "Publication / Grant / Patent Record",
-    titlePlaceholder: "e.g. KSCST 49th Series State Project Selection",
-    subtitlePlaceholder: "e.g. Dr. Manjunatha Swamy C & Team",
-    yearPlaceholder: "e.g. AY 2025–2026",
-  },
-  "department.industry": {
-    label: "Industry Collaboration Record",
-    titlePlaceholder: "e.g. MoU with HCLTech & Tech Mahindra",
-    subtitlePlaceholder: "e.g. Joint Research & Live Industry Projects",
-    yearPlaceholder: "e.g. 2025–2026",
-  },
-  "department.pedagogy": {
-    label: "Best Practice / Teaching Method",
-    titlePlaceholder: "e.g. RAG-Driven 'Un-Googlable' Assessments",
-    subtitlePlaceholder: "e.g. Outcome-Based Education & 4C Framework",
-    yearPlaceholder: "e.g. AY 2025–2026",
-  },
-  "department.testimonials": {
-    label: "Alumni Testimonial",
-    titlePlaceholder: "e.g. Anmol Singh",
-    subtitlePlaceholder: "e.g. B.Tech AIML · Batch 2022–2026",
-    yearPlaceholder: "e.g. AI Analyst, KPMG",
-  },
-};
-
-const EMPTY_SCHOLARLY_ITEM = {
-  id: null,
-  title: "",
-  subtitle: "",
-  year: "",
-  description: "",
-};
-
 const EMPTY_CATEGORY_ACTIVITY_ITEM = {
   id: null,
   categorySlug: "caads",
@@ -131,29 +78,6 @@ const EMPTY_SERVICE_PROJECT = {
   subtitle: "",
   description: "",
   image: "",
-};
-
-const EMPTY_NEWSLETTER_ITEM = {
-  id: null,
-  sectionSlug: "department-newsletter",
-  category: "General",
-  img: "",
-  alt: "",
-  date: "",
-  title: "",
-  subtitle: "",
-  desc: "",
-  readMore: "",
-  downloadPdf: "",
-};
-
-const EMPTY_NEWSLETTER_ENTRY = {
-  id: null,
-  sectionSlug: "department-newsletter",
-  title: "",
-  date: "",
-  pointsText: "",
-  link: "",
 };
 
 function toDateInputValue(rawDate) {
@@ -195,18 +119,7 @@ function parseJsonObjectSafe(raw) {
   }
 }
 
-function cardToSlug(card, index = 0) {
-  if (card?.slug) return card.slug;
-  if (card?.title) {
-    return card.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-  }
-  return String(card?.id ?? index);
-}
-
-/* ─── Reusable Cloudinary / Image Uploader ────────────────────────────────── */
+/* ─── Reusable Cloudinary / Image & PDF Uploaders ─────────────────────────── */
 
 function CloudinaryImageInput({
   label = "Image",
@@ -248,7 +161,13 @@ function CloudinaryImageInput({
   return (
     <div className="field">
       <label>{label}</label>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}>
         <input
           type="text"
           style={{ flex: "1 1 220px" }}
@@ -286,6 +205,102 @@ function CloudinaryImageInput({
               border: "1px solid rgba(255,255,255,0.2)",
             }}
           />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CloudinaryPdfInput({
+  value,
+  onChange,
+  label = "Newsletter PDF *",
+  folder = "adse/newsletters",
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState("");
+  const inputRef = useRef(null);
+
+  async function handleFileChange(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setErr("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", folder);
+      formData.append(
+        "upload_preset",
+        import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || "adse_uploads",
+      );
+      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+      if (!cloudName) {
+        throw new Error(
+          "VITE_CLOUDINARY_CLOUD_NAME is not configured. Paste a direct PDF URL instead.",
+        );
+      }
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
+        { method: "POST", body: formData },
+      );
+      const data = await res.json();
+      if (data?.secure_url) {
+        onChange(data.secure_url);
+      } else {
+        throw new Error(data?.error?.message || "PDF upload failed.");
+      }
+    } catch (uploadErr) {
+      setErr(uploadErr?.message || "Failed to upload PDF.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  return (
+    <div className="field">
+      <label>{label}</label>
+      <div
+        style={{
+          display: "flex",
+          gap: 8,
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}>
+        <input
+          type="text"
+          style={{ flex: "1 1 240px" }}
+          value={value || ""}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Paste PDF URL (/assets/... or https://...) or upload a PDF"
+        />
+        <input
+          ref={inputRef}
+          type="file"
+          accept="application/pdf"
+          onChange={handleFileChange}
+          disabled={uploading}
+          style={{ maxWidth: 220 }}
+        />
+      </div>
+      {uploading && (
+        <span className="muted" style={{ fontSize: "0.82rem" }}>
+          Uploading PDF…
+        </span>
+      )}
+      {err && (
+        <span style={{ color: "#f87171", fontSize: "0.82rem" }}>{err}</span>
+      )}
+      {value && (
+        <div style={{ marginTop: 6 }}>
+          <a
+            href={resolvePreviewUrl(value)}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ fontSize: "0.84rem", textDecoration: "underline" }}>
+            Preview PDF ↗
+          </a>
         </div>
       )}
     </div>
@@ -1372,6 +1387,259 @@ function DepartmentEventsKeySection({ onErr, flashFn }) {
   );
 }
 
+/* ─── Key Section: department.activities (Structured Text Fields) ────────── */
+
+function DepartmentActivitiesSection({
+  value,
+  onChange,
+  onSaveSection,
+  savingKey,
+}) {
+  const { items, invalidJson } = parseJsonArraySafe(value);
+  const [form, setForm] = useState({
+    id: null,
+    title: "",
+    slug: "",
+    path: "",
+    description: "",
+  });
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [localError, setLocalError] = useState("");
+
+  if (invalidJson) {
+    return (
+      <p className="alert error" role="alert">
+        The saved department activities data is invalid JSON.
+      </p>
+    );
+  }
+
+  function resetForm() {
+    setEditingIndex(null);
+    setLocalError("");
+    setForm({ id: null, title: "", slug: "", path: "", description: "" });
+  }
+
+  function startEdit(index) {
+    const target = items[index];
+    const isStr = typeof target === "string";
+    setEditingIndex(index);
+    setLocalError("");
+    setForm({
+      id: isStr ? Date.now() + index : (target?.id ?? Date.now() + index),
+      title: isStr ? target : (target?.title ?? target?.label ?? ""),
+      slug: isStr ? "" : (target?.slug ?? ""),
+      path: isStr ? "" : (target?.path ?? target?.link ?? ""),
+      description: isStr ? "" : (target?.description ?? ""),
+    });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLocalError("");
+    const trimmedTitle = form.title.trim();
+    if (!trimmedTitle) {
+      setLocalError("Activity title is required.");
+      return;
+    }
+
+    const generatedSlug =
+      form.slug.trim() ||
+      trimmedTitle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+    const nextItem = {
+      id: form.id ?? Date.now(),
+      title: trimmedTitle,
+      slug: generatedSlug,
+      path: form.path.trim(),
+      description: form.description.trim(),
+    };
+
+    const nextList =
+      editingIndex !== null
+        ? items.map((item, idx) => (idx === editingIndex ? nextItem : item))
+        : [...items, nextItem];
+
+    const serialized = JSON.stringify(nextList, null, 2);
+    onChange(serialized);
+    resetForm();
+    if (onSaveSection) {
+      await onSaveSection("department.activities", serialized);
+    }
+  }
+
+  async function handleDelete(index) {
+    const target = items[index];
+    const label =
+      (typeof target === "string" ? target : target?.title || target?.label) ||
+      `Activity #${index + 1}`;
+    if (!confirm(`Delete "${label}"?`)) return;
+
+    const nextList = items.filter((_, idx) => idx !== index);
+    if (editingIndex === index) {
+      resetForm();
+    } else if (editingIndex !== null && index < editingIndex) {
+      setEditingIndex(editingIndex - 1);
+    }
+
+    const serialized = JSON.stringify(nextList, null, 2);
+    onChange(serialized);
+    if (onSaveSection) {
+      await onSaveSection("department.activities", serialized);
+    }
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">department.activities</code>
+      </header>
+      <div className="structured-manager">
+        <p className="muted">
+          Manage the Department Activities list using structured text fields
+          instead of raw JSON.
+        </p>
+
+        {localError && (
+          <div className="alert error" role="alert">
+            {localError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="inline">
+          <h3>
+            {editingIndex !== null
+              ? `Edit Activity #${editingIndex + 1}`
+              : "Add Department Activity"}
+          </h3>
+
+          <div className="grid-2">
+            <div className="field">
+              <label htmlFor="dept-act-title">Activity Title *</label>
+              <input
+                id="dept-act-title"
+                type="text"
+                required
+                placeholder="e.g. Workshops & Seminars"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="dept-act-slug">Category Slug</label>
+              <input
+                id="dept-act-slug"
+                type="text"
+                placeholder="e.g. workshops-seminars"
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="dept-act-path">Route / Link (Optional)</label>
+              <input
+                id="dept-act-path"
+                type="text"
+                placeholder="e.g. /caads or leave blank for modal"
+                value={form.path}
+                onChange={(e) => setForm({ ...form, path: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="dept-act-desc">Description</label>
+            <textarea
+              id="dept-act-desc"
+              rows={2}
+              placeholder="Short summary for this department activity"
+              value={form.description}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
+            />
+          </div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              type="submit"
+              className="btn btn-sm"
+              disabled={savingKey === "department.activities"}>
+              {savingKey === "department.activities"
+                ? "Saving…"
+                : editingIndex !== null
+                  ? "Update Activity"
+                  : "Add Activity"}
+            </button>
+            {editingIndex !== null && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={resetForm}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+
+        {items.length > 0 && (
+          <table className="data" style={{ marginTop: 12 }}>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Slug / Link</th>
+                <th>Description</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, idx) => {
+                const isStr = typeof item === "string";
+                const title = isStr ? item : item.title || item.label || "—";
+                const slugOrPath = isStr
+                  ? "—"
+                  : [item.slug, item.path || item.link]
+                      .filter(Boolean)
+                      .join(" · ") || "—";
+                const desc = isStr ? "—" : item.description || "—";
+
+                return (
+                  <tr key={item?.id ?? idx}>
+                    <td>
+                      <strong>{title}</strong>
+                    </td>
+                    <td className="muted">{slugOrPath}</td>
+                    <td className="muted">{desc}</td>
+                    <td className="actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => startEdit(idx)}>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDelete(idx)}>
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Key Section: department.activityItems (Grouped Under Fixed Cards) ──── */
 
 function ActivityCategoryItemsSection({
@@ -2007,7 +2275,6 @@ function ToppersAndGallerySection({
   const [slideForm, setSlideForm] = useState({
     id: null,
     src: "",
-    caption: "",
   });
   const [editSlideIdx, setEditSlideIdx] = useState(null);
 
@@ -2056,7 +2323,6 @@ function ToppersAndGallerySection({
     const item = {
       id: slideForm.id ?? Date.now(),
       src: slideForm.src.trim(),
-      caption: slideForm.caption.trim(),
     };
     const next =
       editSlideIdx !== null
@@ -2064,7 +2330,7 @@ function ToppersAndGallerySection({
         : [...slides, item];
     const serialized = JSON.stringify(next, null, 2);
     onUpdateKey("service-learning.flipbook", serialized);
-    setSlideForm({ id: null, src: "", caption: "" });
+    setSlideForm({ id: null, src: "" });
     setEditSlideIdx(null);
     await onSaveSection("service-learning.flipbook", serialized);
   }
@@ -2086,7 +2352,8 @@ function ToppersAndGallerySection({
       </header>
       <p className="muted">
         Upload student photographs for Home Page Department Toppers and
-        full-spread photos for the Service Learning 3D Flipbook Carousel.
+        full-spread photos (images only, no titles) for the Service Learning 3D
+        Flipbook Carousel.
       </p>
 
       {/* A. Department Toppers */}
@@ -2237,7 +2504,7 @@ function ToppersAndGallerySection({
         </table>
       )}
 
-      {/* B. Service Learning 3D Flipbook Spreads */}
+      {/* B. Service Learning 3D Flipbook Spreads (Images Only — No Titles) */}
       <h3 style={{ marginTop: 28 }}>
         2. Service Learning 3D Flipbook Spreads ({slides.length})
       </h3>
@@ -2249,17 +2516,6 @@ function ToppersAndGallerySection({
             onChange={(url) => setSlideForm({ ...slideForm, src: url })}
             folder="adse/service-learning"
           />
-          <div className="field">
-            <label>Spread Caption</label>
-            <input
-              type="text"
-              placeholder="e.g. Rural Digital Literacy & AI Awareness"
-              value={slideForm.caption}
-              onChange={(e) =>
-                setSlideForm({ ...slideForm, caption: e.target.value })
-              }
-            />
-          </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button
@@ -2278,7 +2534,7 @@ function ToppersAndGallerySection({
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 setEditSlideIdx(null);
-                setSlideForm({ id: null, src: "", caption: "" });
+                setSlideForm({ id: null, src: "" });
               }}>
               Cancel
             </button>
@@ -2290,14 +2546,15 @@ function ToppersAndGallerySection({
         <table className="data" style={{ marginTop: 12 }}>
           <thead>
             <tr>
+              <th>Spread #</th>
               <th>Preview</th>
-              <th>Caption</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {slides.map((s, idx) => (
               <tr key={s.id ?? idx}>
+                <td>Spread #{idx + 1}</td>
                 <td>
                   <OptimizedImage
                     className="thumb"
@@ -2305,7 +2562,6 @@ function ToppersAndGallerySection({
                     alt=""
                   />
                 </td>
-                <td>{s.caption || "—"}</td>
                 <td className="actions">
                   <button
                     type="button"
@@ -2315,7 +2571,6 @@ function ToppersAndGallerySection({
                       setSlideForm({
                         id: s.id ?? Date.now() + idx,
                         src: s.src || s.image || "",
-                        caption: s.caption || "",
                       });
                     }}>
                     Edit
@@ -2336,185 +2591,6 @@ function ToppersAndGallerySection({
   );
 }
 
-const INITIAL_STATS_PRESET = [
-  { id: 1, label: "Total Students Placed", value: "170", note: "AY 2025–2026" },
-  {
-    id: 2,
-    label: "Highest Package",
-    value: "76 LPA",
-    note: "George Bobby · 8TCS AIML B",
-  },
-  {
-    id: 3,
-    label: "Median Package",
-    value: "5 LPA",
-    note: "Consistent Batch Median",
-  },
-  {
-    id: 4,
-    label: "Total Companies Visited",
-    value: "43",
-    note: "Global & Enterprise Recruiters",
-  },
-];
-
-const INITIAL_HIGHLIGHTS_PRESET = [
-  {
-    id: 1,
-    badge: "76 LPA · Highest Package",
-    name: "George Bobby",
-    className: "8TCS AIML B",
-    role: "Top Placement Achiever (AY 2025–2026)",
-  },
-];
-
-const INITIAL_RECRUITERS_PRESET = [
-  {
-    id: 1,
-    name: "Siemens Healthineers",
-    sector: "Healthcare AI & MedTech",
-    logo: "/assets/recruiters/siemens-healthineers.png",
-  },
-  {
-    id: 2,
-    name: "KPMG",
-    sector: "AI Consulting & Cybersecurity",
-    logo: "/assets/recruiters/kpmg.png",
-  },
-  {
-    id: 3,
-    name: "Deloitte",
-    sector: "Enterprise Data & Analytics",
-    logo: "/assets/recruiters/Deloitte-Logo.jpg",
-  },
-  {
-    id: 4,
-    name: "EY",
-    sector: "AI Strategy & Digital Transformation",
-    logo: "/assets/recruiters/ey_logo.png",
-  },
-  {
-    id: 5,
-    name: "Capgemini",
-    sector: "Cloud & Software Engineering",
-    logo: "/assets/recruiters/capgemini.png",
-  },
-  {
-    id: 6,
-    name: "LTIMindtree",
-    sector: "Enterprise AI & Platform Engineering",
-    logo: "/assets/recruiters/ltimindtree.png",
-  },
-  {
-    id: 7,
-    name: "Accenture",
-    sector: "Applied Intelligence & Cloud",
-    logo: "/assets/recruiters/accenture.png",
-  },
-  {
-    id: 8,
-    name: "Cognizant",
-    sector: "Data Engineering & AI Solutions",
-    logo: "/assets/recruiters/cognizant.png",
-  },
-  {
-    id: 9,
-    name: "IBM",
-    sector: "Hybrid Cloud & Watson AI",
-    logo: "/assets/recruiters/ibm.png",
-  },
-  {
-    id: 10,
-    name: "SAP",
-    sector: "Enterprise Software & Analytics",
-    logo: "/assets/recruiters/sap.png",
-  },
-  {
-    id: 11,
-    name: "Dell Technologies",
-    sector: "Infrastructure & AI Systems",
-    logo: "/assets/recruiters/dell.png",
-  },
-  {
-    id: 12,
-    name: "Mu Sigma",
-    sector: "Decision Sciences & Big Data",
-    logo: "/assets/recruiters/Mu-Sigma.png",
-  },
-  {
-    id: 13,
-    name: "Epsilon",
-    sector: "Data-Driven Marketing & Cloud",
-    logo: "/assets/recruiters/epsilon.png",
-  },
-  {
-    id: 14,
-    name: "Amagi Labs",
-    sector: "Cloud Broadcast & Media AI",
-    logo: "/assets/recruiters/amagi.png",
-  },
-  {
-    id: 15,
-    name: "Anko",
-    sector: "Retail Data Science & Analytics",
-    logo: "/assets/recruiters/anko.png",
-  },
-  {
-    id: 16,
-    name: "CISCO",
-    sector: "Networking & Security Engineering",
-    logo: "/assets/recruiters/cisco.png",
-  },
-  {
-    id: 17,
-    name: "Red Hat",
-    sector: "Open Source & Cloud Platforms",
-    logo: "/assets/recruiters/red-hat.png",
-  },
-  {
-    id: 18,
-    name: "MongoDB",
-    sector: "Modern Data Platforms",
-    logo: "/assets/recruiters/mongodb.png",
-  },
-  {
-    id: 19,
-    name: "Oracle",
-    sector: "Cloud Infrastructure & Database",
-    logo: "/assets/recruiters/oracle.png",
-  },
-  {
-    id: 20,
-    name: "Festo",
-    sector: "Industrial Automation & Robotics",
-    logo: "/assets/recruiters/festo.png",
-  },
-  {
-    id: 21,
-    name: "Samsung R&D",
-    sector: "PRISM & Innovation Campus",
-    logo: "/assets/recruiters/samsung.png",
-  },
-  {
-    id: 22,
-    name: "HCLTech",
-    sector: "Digital & Engineering Services",
-    logo: "/assets/recruiters/hcl.png",
-  },
-  {
-    id: 23,
-    name: "Tech Mahindra",
-    sector: "Next-Gen AI & Telecom",
-    logo: "/assets/recruiters/tech-mahindra.png",
-  },
-  {
-    id: 24,
-    name: "IISc (Research)",
-    sector: "Data Science Research Fellowships",
-    logo: "/assets/recruiters/iisc.png",
-  },
-];
-
 function PlacementsManagerSection({
   statsRaw,
   highlightsRaw,
@@ -2523,15 +2599,9 @@ function PlacementsManagerSection({
   onSaveSection,
   savingKey,
 }) {
-  const { items: savedStats } = parseJsonArraySafe(statsRaw || "[]");
-  const { items: savedHighlights } = parseJsonArraySafe(highlightsRaw || "[]");
-  const { items: savedRecruiters } = parseJsonArraySafe(recruitersRaw || "[]");
-
-  const statsList = savedStats.length > 0 ? savedStats : INITIAL_STATS_PRESET;
-  const highlightsList =
-    savedHighlights.length > 0 ? savedHighlights : INITIAL_HIGHLIGHTS_PRESET;
-  const recruitersList =
-    savedRecruiters.length > 0 ? savedRecruiters : INITIAL_RECRUITERS_PRESET;
+  const { items: statsList } = parseJsonArraySafe(statsRaw || "[]");
+  const { items: highlightsList } = parseJsonArraySafe(highlightsRaw || "[]");
+  const { items: recruitersList } = parseJsonArraySafe(recruitersRaw || "[]");
 
   const [statForm, setStatForm] = useState({
     id: null,
@@ -3051,7 +3121,8 @@ function ServiceLearningProjectsSection({
       </header>
       <div className="structured-manager">
         <p className="muted">
-          Add, edit, and remove Service Learning partners and community projects.
+          Add, edit, and remove Service Learning partners and community
+          projects.
         </p>
 
         {localError && (
@@ -3187,30 +3258,15 @@ function ServiceLearningProjectsSection({
   );
 }
 
-/* ─── Key Section: newsletter.entries & newsletter.featured ───────────────── */
+/* ─── Key Section: newsletter.pdfs (Single Section — PDF Editions Only) ───── */
 
-function NewsletterSectionEntriesManager({
-  entriesRaw,
-  cardsRaw,
-  onChangeEntries,
-  onSaveSection,
-  savingKey,
-}) {
-  const { data: entriesMap, invalidJson } = parseJsonObjectSafe(entriesRaw);
-  const { items: savedCards } = parseJsonArraySafe(cardsRaw);
-
-  const sectionOptions = savedCards.map((c, idx) => ({
-    slug: cardToSlug(c, idx),
-    title: c.title || `Section ${idx + 1}`,
-    category: c.category || "General",
-  }));
-
-  const [selectedSlug, setSelectedSlug] = useState(
-    sectionOptions[0]?.slug || "department-newsletter",
-  );
+function NewsletterPdfsSection({ value, onChange, onSaveSection, savingKey }) {
+  const { items, invalidJson } = parseJsonArraySafe(value);
   const [form, setForm] = useState({
-    ...EMPTY_NEWSLETTER_ENTRY,
-    sectionSlug: sectionOptions[0]?.slug || "department-newsletter",
+    id: null,
+    title: "",
+    issueDate: "",
+    pdfUrl: "",
   });
   const [editingIndex, setEditingIndex] = useState(null);
   const [localError, setLocalError] = useState("");
@@ -3218,44 +3274,26 @@ function NewsletterSectionEntriesManager({
   if (invalidJson) {
     return (
       <p className="alert error" role="alert">
-        The saved newsletter entries data is invalid JSON.
+        The saved newsletter PDFs data is invalid JSON.
       </p>
     );
   }
 
-  const activeList = Array.isArray(entriesMap[selectedSlug])
-    ? entriesMap[selectedSlug]
-    : [];
-
-  function resetForm(nextSlug = selectedSlug) {
+  function resetForm() {
     setEditingIndex(null);
     setLocalError("");
-    setForm({
-      ...EMPTY_NEWSLETTER_ENTRY,
-      sectionSlug: nextSlug,
-    });
+    setForm({ id: null, title: "", issueDate: "", pdfUrl: "" });
   }
 
   function startEdit(index) {
-    const target = activeList[index];
-    const isStr = typeof target === "string";
-    const pts = isStr
-      ? [target]
-      : Array.isArray(target?.points)
-        ? target.points
-        : target?.description
-          ? [target.description]
-          : [];
-
+    const target = items[index];
     setEditingIndex(index);
     setLocalError("");
     setForm({
-      id: isStr ? Date.now() + index : (target?.id ?? Date.now() + index),
-      sectionSlug: selectedSlug,
-      title: isStr ? "" : (target?.title ?? ""),
-      date: isStr ? "" : (target?.date ?? ""),
-      pointsText: pts.join("\n"),
-      link: isStr ? "" : (target?.link ?? target?.url ?? ""),
+      id: target?.id ?? Date.now() + index,
+      title: target?.title ?? "",
+      issueDate: target?.issueDate ?? target?.date ?? "",
+      pdfUrl: target?.pdfUrl ?? target?.downloadPdf ?? "",
     });
   }
 
@@ -3263,85 +3301,63 @@ function NewsletterSectionEntriesManager({
     e.preventDefault();
     setLocalError("");
 
-    const points = form.pointsText
-      .split(/\r?\n/)
-      .map((line) => line.replace(/^[•\-*]\s*/, "").trim())
-      .filter(Boolean);
-
-    if (!form.title.trim() && points.length === 0) {
-      setLocalError("Please enter a headline or at least one bullet point.");
+    if (!form.title.trim()) {
+      setLocalError("Newsletter title is required.");
+      return;
+    }
+    if (!form.pdfUrl.trim()) {
+      setLocalError("Please upload a PDF or paste its URL.");
       return;
     }
 
-    const targetSlug = form.sectionSlug || selectedSlug;
-    const targetList = Array.isArray(entriesMap[targetSlug])
-      ? entriesMap[targetSlug]
-      : [];
-
-    const nextEntry = {
+    const nextItem = {
       id: form.id ?? Date.now(),
       title: form.title.trim(),
-      date: form.date.trim(),
-      points,
-      link: form.link.trim(),
+      issueDate: form.issueDate.trim(),
+      pdfUrl: form.pdfUrl.trim(),
     };
 
-    const updatedSectionList =
-      editingIndex !== null && targetSlug === selectedSlug
-        ? targetList.map((item, idx) =>
-            idx === editingIndex ? nextEntry : item,
-          )
-        : [...targetList, nextEntry];
+    const nextList =
+      editingIndex !== null
+        ? items.map((item, idx) => (idx === editingIndex ? nextItem : item))
+        : [...items, nextItem];
 
-    const nextMap = {
-      ...entriesMap,
-      [targetSlug]: updatedSectionList,
-    };
-
-    const serialized = JSON.stringify(nextMap, null, 2);
-    onChangeEntries(serialized);
-    setSelectedSlug(targetSlug);
-    resetForm(targetSlug);
-
+    const serialized = JSON.stringify(nextList, null, 2);
+    onChange(serialized);
+    resetForm();
     if (onSaveSection) {
-      await onSaveSection("newsletter.entries", serialized);
+      await onSaveSection("newsletter.pdfs", serialized);
     }
   }
 
   async function handleDelete(index) {
-    const target = activeList[index];
-    const label =
-      (typeof target === "string" ? target : target?.title) ||
-      `Entry #${index + 1}`;
+    const target = items[index];
+    const label = target?.title?.trim() || `Newsletter #${index + 1}`;
     if (!confirm(`Delete "${label}"?`)) return;
 
-    const updatedSectionList = activeList.filter((_, idx) => idx !== index);
+    const nextList = items.filter((_, idx) => idx !== index);
     if (editingIndex === index) {
       resetForm();
     } else if (editingIndex !== null && index < editingIndex) {
       setEditingIndex(editingIndex - 1);
     }
 
-    const nextMap = {
-      ...entriesMap,
-      [selectedSlug]: updatedSectionList,
-    };
-
-    const serialized = JSON.stringify(nextMap, null, 2);
-    onChangeEntries(serialized);
+    const serialized = JSON.stringify(nextList, null, 2);
+    onChange(serialized);
     if (onSaveSection) {
-      await onSaveSection("newsletter.entries", serialized);
+      await onSaveSection("newsletter.pdfs", serialized);
     }
   }
 
   return (
     <div className="content-key" style={SECTION_BOX_STYLE}>
       <header>
-        <code className="keyname">newsletter.entries</code>
+        <code className="keyname">newsletter.pdfs</code>
       </header>
       <div className="structured-manager">
         <p className="muted">
-          Add bullet-point updates inside Newsletter sections.
+          Upload and publish PDF versions of the department newsletter. Only
+          this single PDF section is displayed on the public Newsletter page.
         </p>
 
         {localError && (
@@ -3353,160 +3369,737 @@ function NewsletterSectionEntriesManager({
         <form onSubmit={handleSubmit} className="inline">
           <h3>
             {editingIndex !== null
-              ? `Edit Entry #${editingIndex + 1}`
-              : "Add Bullet-Point Entry"}
+              ? `Edit Newsletter PDF #${editingIndex + 1}`
+              : "Add Newsletter PDF Edition"}
           </h3>
 
           <div className="grid-2">
             <div className="field">
-              <label htmlFor="nl-entry-section">Target Section *</label>
+              <label htmlFor="nl-pdf-title">Newsletter Title *</label>
               <input
-                id="nl-entry-section"
+                id="nl-pdf-title"
                 type="text"
                 required
-                value={form.sectionSlug}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setSelectedSlug(next);
-                  setForm((prev) => ({ ...prev, sectionSlug: next }));
-                }}
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="nl-entry-date">Date / Month &amp; Year</label>
-              <input
-                id="nl-entry-date"
-                type="text"
-                placeholder="e.g. November 2026"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="nl-entry-title">Headline / Sub-topic *</label>
-              <input
-                id="nl-entry-title"
-                type="text"
-                required
-                placeholder="e.g. National Hackathon Winners & Research Grants"
+                placeholder="e.g. ADSE Chronicle — Vol. 4, Issue 1"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="nl-entry-link">Optional Reference URL</label>
+              <label htmlFor="nl-pdf-date">Issue / Month &amp; Year</label>
               <input
-                id="nl-entry-link"
+                id="nl-pdf-date"
                 type="text"
-                placeholder="https://... (leave blank if none)"
-                value={form.link}
-                onChange={(e) => setForm({ ...form, link: e.target.value })}
+                placeholder="e.g. December 2026"
+                value={form.issueDate}
+                onChange={(e) =>
+                  setForm({ ...form, issueDate: e.target.value })
+                }
               />
             </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="nl-entry-points">
-              Bullet Points (enter one point per line) *
-            </label>
-            <textarea
-              id="nl-entry-points"
-              rows={4}
-              required
-              placeholder={
-                "First highlight point...\nSecond highlight point...\nThird highlight point..."
-              }
-              value={form.pointsText}
-              onChange={(e) => setForm({ ...form, pointsText: e.target.value })}
-            />
-          </div>
+          <CloudinaryPdfInput
+            label="Newsletter PDF File *"
+            value={form.pdfUrl}
+            onChange={(url) => setForm({ ...form, pdfUrl: url })}
+            folder="adse/newsletters"
+          />
 
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
               type="submit"
               className="btn"
-              disabled={savingKey === "newsletter.entries"}>
-              {savingKey === "newsletter.entries"
+              disabled={savingKey === "newsletter.pdfs"}>
+              {savingKey === "newsletter.pdfs"
                 ? "Publishing…"
                 : editingIndex !== null
-                  ? "Update & Publish Entry"
-                  : "Publish Entry"}
+                  ? "Update & Publish PDF"
+                  : "Publish Newsletter PDF"}
             </button>
             {editingIndex !== null && (
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => resetForm()}>
+                onClick={resetForm}>
                 Cancel Edit
               </button>
             )}
           </div>
         </form>
 
-        {activeList.length > 0 && (
+        <h3 style={{ marginTop: 22 }}>
+          Published Newsletter PDFs ({items.length})
+        </h3>
+        {items.length === 0 ? (
+          <p className="empty">No newsletter PDFs published yet.</p>
+        ) : (
           <table className="data" style={{ marginTop: 12 }}>
             <thead>
               <tr>
-                <th>Headline &amp; Date</th>
-                <th>Bullet Points</th>
+                <th>Title</th>
+                <th>Issue / Date</th>
+                <th>PDF Link</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {activeList.map((entry, idx) => {
-                const isStr = typeof entry === "string";
-                const title = isStr ? "Update" : entry.title || "Untitled";
-                const date = isStr ? "" : entry.date;
-                const pts = isStr
-                  ? [entry]
-                  : Array.isArray(entry.points)
-                    ? entry.points
-                    : entry.description
-                      ? [entry.description]
-                      : [];
-
-                return (
-                  <tr key={entry?.id ?? idx}>
-                    <td>
-                      <strong>{title}</strong>
-                      {date && (
-                        <>
-                          <br />
-                          <span className="muted">{date}</span>
-                        </>
-                      )}
-                    </td>
-                    <td>
-                      <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-                        {pts.map((p, pIdx) => (
-                          <li key={pIdx}>{p}</li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td className="actions">
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => startEdit(idx)}>
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        onClick={() => handleDelete(idx)}>
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+              {items.map((item, idx) => (
+                <tr key={item.id ?? idx}>
+                  <td>
+                    <strong>{item.title || `Edition #${idx + 1}`}</strong>
+                  </td>
+                  <td className="muted">
+                    {item.issueDate || item.date || "—"}
+                  </td>
+                  <td>
+                    {item.pdfUrl ? (
+                      <a
+                        href={resolvePreviewUrl(item.pdfUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Open PDF ↗
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => startEdit(idx)}>
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      onClick={() => handleDelete(idx)}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ─── Key Section: department.bestPractices (Structured Form Editor) ───────── */
+
+function BestPracticesSection({ value, onChange, onSaveSection, savingKey }) {
+  const { data: parsedObj, invalidJson } = parseJsonObjectSafe(value || "{}");
+  const overview =
+    typeof parsedObj.overview === "string" ? parsedObj.overview : "";
+  const practices = Array.isArray(parsedObj.practices)
+    ? parsedObj.practices
+    : [];
+  const certifications = Array.isArray(parsedObj.certifications)
+    ? parsedObj.certifications
+    : [];
+
+  const [overviewDraft, setOverviewDraft] = useState(overview);
+  const [practiceForm, setPracticeForm] = useState({
+    id: null,
+    title: "",
+    subtitle: "",
+    description: "",
+  });
+  const [editPracticeIdx, setEditPracticeIdx] = useState(null);
+
+  const [certForm, setCertForm] = useState({
+    id: null,
+    name: "",
+    provider: "",
+    semester: "",
+    description: "",
+  });
+  const [editCertIdx, setEditCertIdx] = useState(null);
+
+  useEffect(() => {
+    setOverviewDraft(overview);
+  }, [overview]);
+
+  if (invalidJson) {
+    return (
+      <p className="alert error" role="alert">
+        The saved Best Practices data is invalid JSON.
+      </p>
+    );
+  }
+
+  async function persistAll(nextOverview, nextPractices, nextCerts) {
+    const serialized = JSON.stringify(
+      {
+        overview: nextOverview,
+        practices: nextPractices,
+        certifications: nextCerts,
+      },
+      null,
+      2,
+    );
+    onChange(serialized);
+    if (onSaveSection) {
+      await onSaveSection("department.bestPractices", serialized);
+    }
+  }
+
+  async function handleSaveOverview(e) {
+    e.preventDefault();
+    await persistAll(overviewDraft.trim(), practices, certifications);
+  }
+
+  async function handleSavePractice(e) {
+    e.preventDefault();
+    if (!practiceForm.title.trim()) return;
+    const item = {
+      id: practiceForm.id ?? `bp-${Date.now()}`,
+      title: practiceForm.title.trim(),
+      subtitle: practiceForm.subtitle.trim(),
+      description: practiceForm.description.trim(),
+    };
+    const nextPractices =
+      editPracticeIdx !== null
+        ? practices.map((p, i) => (i === editPracticeIdx ? item : p))
+        : [...practices, item];
+    setPracticeForm({ id: null, title: "", subtitle: "", description: "" });
+    setEditPracticeIdx(null);
+    await persistAll(overviewDraft, nextPractices, certifications);
+  }
+
+  async function handleDeletePractice(idx) {
+    if (!confirm("Delete this best practice pillar?")) return;
+    const nextPractices = practices.filter((_, i) => i !== idx);
+    if (editPracticeIdx === idx) {
+      setEditPracticeIdx(null);
+      setPracticeForm({ id: null, title: "", subtitle: "", description: "" });
+    }
+    await persistAll(overviewDraft, nextPractices, certifications);
+  }
+
+  async function handleSaveCert(e) {
+    e.preventDefault();
+    if (!certForm.name.trim()) return;
+    const item = {
+      id: certForm.id ?? `cert-${Date.now()}`,
+      name: certForm.name.trim(),
+      provider: certForm.provider.trim(),
+      semester: certForm.semester.trim(),
+      description: certForm.description.trim(),
+    };
+    const nextCerts =
+      editCertIdx !== null
+        ? certifications.map((c, i) => (i === editCertIdx ? item : c))
+        : [...certifications, item];
+    setCertForm({
+      id: null,
+      name: "",
+      provider: "",
+      semester: "",
+      description: "",
+    });
+    setEditCertIdx(null);
+    await persistAll(overviewDraft, practices, nextCerts);
+  }
+
+  async function handleDeleteCert(idx) {
+    if (!confirm("Delete this certification pathway?")) return;
+    const nextCerts = certifications.filter((_, i) => i !== idx);
+    if (editCertIdx === idx) {
+      setEditCertIdx(null);
+      setCertForm({
+        id: null,
+        name: "",
+        provider: "",
+        semester: "",
+        description: "",
+      });
+    }
+    await persistAll(overviewDraft, practices, nextCerts);
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">department.bestPractices</code>
+      </header>
+      <p className="muted">
+        Manage the Department Best Practices overview, coding &amp; pedagogy
+        pillars, and Microsoft Azure / AWS certification pathways.
+      </p>
+
+      {/* 1. Overview */}
+      <form onSubmit={handleSaveOverview} className="inline">
+        <h3>1. Overview Summary</h3>
+        <div className="field">
+          <textarea
+            rows={2}
+            value={overviewDraft}
+            onChange={(e) => setOverviewDraft(e.target.value)}
+            placeholder="Overall department best practices summary..."
+          />
+        </div>
+        <button
+          type="submit"
+          className="btn btn-sm"
+          disabled={savingKey === "department.bestPractices"}>
+          {savingKey === "department.bestPractices"
+            ? "Saving…"
+            : "Save Overview"}
+        </button>
+      </form>
+
+      {/* 2. Best Practice Pillars */}
+      <form
+        onSubmit={handleSavePractice}
+        className="inline"
+        style={{ marginTop: 22 }}>
+        <h3>
+          {editPracticeIdx !== null
+            ? `Edit Best Practice #${editPracticeIdx + 1}`
+            : `2. Best Practice Pillars (${practices.length})`}
+        </h3>
+        <div className="grid-2">
+          <div className="field">
+            <label>Title *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Daily Coding Challenge"
+              value={practiceForm.title}
+              onChange={(e) =>
+                setPracticeForm({ ...practiceForm, title: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Subtitle / Tag</label>
+            <input
+              type="text"
+              placeholder="e.g. Mandatory Daily Technical & DSA Practice"
+              value={practiceForm.subtitle}
+              onChange={(e) =>
+                setPracticeForm({ ...practiceForm, subtitle: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label>Description</label>
+          <textarea
+            rows={2}
+            placeholder="Describe the practice and student outcomes..."
+            value={practiceForm.description}
+            onChange={(e) =>
+              setPracticeForm({ ...practiceForm, description: e.target.value })
+            }
+          />
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "department.bestPractices"}>
+            {editPracticeIdx !== null ? "Update Pillar" : "Add Pillar"}
+          </button>
+          {editPracticeIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditPracticeIdx(null);
+                setPracticeForm({
+                  id: null,
+                  title: "",
+                  subtitle: "",
+                  description: "",
+                });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {practices.length > 0 && (
+        <table className="data" style={{ marginTop: 12 }}>
+          <thead>
+            <tr>
+              <th>Pillar</th>
+              <th>Subtitle</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {practices.map((p, idx) => (
+              <tr key={p.id ?? idx}>
+                <td>
+                  <strong>{p.title}</strong>
+                </td>
+                <td className="muted">{p.subtitle || "—"}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      setEditPracticeIdx(idx);
+                      setPracticeForm({
+                        id: p.id ?? `bp-${Date.now() + idx}`,
+                        title: p.title || "",
+                        subtitle: p.subtitle || "",
+                        description: p.description || "",
+                      });
+                    }}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDeletePractice(idx)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {/* 3. Certifications */}
+      <form
+        onSubmit={handleSaveCert}
+        className="inline"
+        style={{ marginTop: 24 }}>
+        <h3>
+          {editCertIdx !== null
+            ? `Edit Certification #${editCertIdx + 1}`
+            : `3. Industry & Value-Added Certifications (${certifications.length})`}
+        </h3>
+        <div className="grid-2">
+          <div className="field">
+            <label>Certification Pathway Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. AI-901 Azure AI Fundamentals → AI-103..."
+              value={certForm.name}
+              onChange={(e) =>
+                setCertForm({ ...certForm, name: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Provider</label>
+            <input
+              type="text"
+              placeholder="e.g. Microsoft Azure / AWS"
+              value={certForm.provider}
+              onChange={(e) =>
+                setCertForm({ ...certForm, provider: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Track / Semester</label>
+            <input
+              type="text"
+              placeholder="e.g. Role-Based AI Pathway"
+              value={certForm.semester}
+              onChange={(e) =>
+                setCertForm({ ...certForm, semester: e.target.value })
+              }
+            />
+          </div>
+          <div className="field">
+            <label>Description</label>
+            <input
+              type="text"
+              placeholder="Short pathway summary"
+              value={certForm.description}
+              onChange={(e) =>
+                setCertForm({ ...certForm, description: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "department.bestPractices"}>
+            {editCertIdx !== null
+              ? "Update Certification"
+              : "Add Certification"}
+          </button>
+          {editCertIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditCertIdx(null);
+                setCertForm({
+                  id: null,
+                  name: "",
+                  provider: "",
+                  semester: "",
+                  description: "",
+                });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {certifications.length > 0 && (
+        <table className="data" style={{ marginTop: 12 }}>
+          <thead>
+            <tr>
+              <th>Pathway</th>
+              <th>Provider</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {certifications.map((c, idx) => (
+              <tr key={c.id ?? idx}>
+                <td>
+                  <strong>{c.name}</strong>
+                </td>
+                <td className="muted">{c.provider || "—"}</td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      setEditCertIdx(idx);
+                      setCertForm({
+                        id: c.id ?? `cert-${Date.now() + idx}`,
+                        name: c.name || "",
+                        provider: c.provider || "",
+                        semester: c.semester || "",
+                        description: c.description || "",
+                      });
+                    }}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDeleteCert(idx)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+/* ─── Key Section: department.testimonials (Structured Form Editor) ───────── */
+
+function TestimonialsSection({ value, onChange, onSaveSection, savingKey }) {
+  const { items, invalidJson } = parseJsonArraySafe(value || "[]");
+  const [form, setForm] = useState({
+    id: null,
+    name: "",
+    programme: "",
+    placement: "",
+    quote: "",
+  });
+  const [editIdx, setEditIdx] = useState(null);
+
+  if (invalidJson) {
+    return (
+      <p className="alert error" role="alert">
+        The saved Testimonials data is invalid JSON.
+      </p>
+    );
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!form.name.trim() || !form.quote.trim()) return;
+    const item = {
+      id: form.id ?? `alum-${Date.now()}`,
+      name: form.name.trim(),
+      programme: form.programme.trim(),
+      placement: form.placement.trim(),
+      quote: form.quote.trim(),
+    };
+    const next =
+      editIdx !== null
+        ? items.map((t, i) => (i === editIdx ? item : t))
+        : [...items, item];
+    const serialized = JSON.stringify(next, null, 2);
+    onChange(serialized);
+    setForm({ id: null, name: "", programme: "", placement: "", quote: "" });
+    setEditIdx(null);
+    if (onSaveSection) {
+      await onSaveSection("department.testimonials", serialized);
+    }
+  }
+
+  async function handleDelete(idx) {
+    if (!confirm("Delete this alumni testimonial?")) return;
+    const next = items.filter((_, i) => i !== idx);
+    if (editIdx === idx) {
+      setEditIdx(null);
+      setForm({ id: null, name: "", programme: "", placement: "", quote: "" });
+    }
+    const serialized = JSON.stringify(next, null, 2);
+    onChange(serialized);
+    if (onSaveSection) {
+      await onSaveSection("department.testimonials", serialized);
+    }
+  }
+
+  return (
+    <div className="content-key" style={SECTION_BOX_STYLE}>
+      <header>
+        <code className="keyname">department.testimonials</code>
+      </header>
+      <p className="muted">
+        Manage Alumni &amp; Student Testimonials displayed on the Home page (
+        {items.length}).
+      </p>
+
+      <form onSubmit={handleSubmit} className="inline">
+        <h3>
+          {editIdx !== null
+            ? `Edit Testimonial #${editIdx + 1}`
+            : "Add Alumni Testimonial"}
+        </h3>
+        <div className="grid-2">
+          <div className="field">
+            <label>Alumni / Student Name *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Anmol Singh"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label>Programme &amp; Batch</label>
+            <input
+              type="text"
+              placeholder="e.g. B.Tech AIML · Batch 2022–2026"
+              value={form.programme}
+              onChange={(e) => setForm({ ...form, programme: e.target.value })}
+            />
+          </div>
+          <div className="field">
+            <label>Role / Placement Company</label>
+            <input
+              type="text"
+              placeholder="e.g. AI Analyst, KPMG"
+              value={form.placement}
+              onChange={(e) => setForm({ ...form, placement: e.target.value })}
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label>Testimonial Quote *</label>
+          <textarea
+            rows={3}
+            required
+            placeholder="Write the alumni experience and feedback..."
+            value={form.quote}
+            onChange={(e) => setForm({ ...form, quote: e.target.value })}
+          />
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="submit"
+            className="btn btn-sm"
+            disabled={savingKey === "department.testimonials"}>
+            {savingKey === "department.testimonials"
+              ? "Saving…"
+              : editIdx !== null
+                ? "Update Testimonial"
+                : "Add Testimonial"}
+          </button>
+          {editIdx !== null && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditIdx(null);
+                setForm({
+                  id: null,
+                  name: "",
+                  programme: "",
+                  placement: "",
+                  quote: "",
+                });
+              }}>
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+
+      {items.length > 0 && (
+        <table className="data" style={{ marginTop: 12 }}>
+          <thead>
+            <tr>
+              <th>Alumni</th>
+              <th>Placement</th>
+              <th>Quote</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((t, idx) => (
+              <tr key={t.id ?? idx}>
+                <td>
+                  <strong>{t.name}</strong>
+                  <br />
+                  <span className="muted">{t.programme || "—"}</span>
+                </td>
+                <td className="muted">{t.placement || "—"}</td>
+                <td className="muted">
+                  {t.quote?.length > 90
+                    ? `${t.quote.slice(0, 90)}…`
+                    : t.quote || "—"}
+                </td>
+                <td className="actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      setEditIdx(idx);
+                      setForm({
+                        id: t.id ?? `alum-${Date.now() + idx}`,
+                        name: t.name || "",
+                        programme: t.programme || "",
+                        placement: t.placement || "",
+                        quote: t.quote || "",
+                      });
+                    }}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleDelete(idx)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
@@ -3525,6 +4118,7 @@ function ContentEditor({ userRole }) {
   const [loadError, setLoadError] = useState("");
 
   const DEDICATED_KEYS = new Set([
+    "department.activities",
     "department.activityItems",
     "caads.coordinator",
     "caads.bearers",
@@ -3534,7 +4128,10 @@ function ContentEditor({ userRole }) {
     "department.toppers",
     "service-learning.flipbook",
     "service-learning.projects",
+    "newsletter.pdfs",
     "newsletter.entries",
+    "newsletter.cards",
+    "newsletter.featured",
   ]);
 
   const loadContent = useCallback(async () => {
@@ -3693,7 +4290,17 @@ function ContentEditor({ userRole }) {
         onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
       />
 
-      {/* 2. Department Activities & CAADS Events */}
+      {/* 2. Department Activities (Structured Text Fields) */}
+      <DepartmentActivitiesSection
+        value={drafts["department.activities"] ?? "[]"}
+        savingKey={savingKey}
+        onSaveSection={persistKeyValue}
+        onChange={(val) =>
+          setDrafts((prev) => ({ ...prev, "department.activities": val }))
+        }
+      />
+
+      {/* 3. Department Activity Category Items & CAADS Events */}
       <div className="content-key" style={SECTION_BOX_STYLE}>
         <header>
           <code className="keyname">department.activityItems</code>
@@ -3708,7 +4315,7 @@ function ContentEditor({ userRole }) {
         />
       </div>
 
-      {/* 3. CAADS Faculty Coordinator & Office Bearers */}
+      {/* 4. CAADS Faculty Coordinator & Office Bearers */}
       <CaadsBearersSection
         coordinatorRaw={drafts["caads.coordinator"] ?? "{}"}
         bearersRaw={drafts["caads.bearers"] ?? "[]"}
@@ -3717,7 +4324,7 @@ function ContentEditor({ userRole }) {
         onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
       />
 
-      {/* 4. Placements Statistics, Highlights & Recruiting Companies */}
+      {/* 5. Placements Statistics, Highlights & Recruiting Companies */}
       <PlacementsManagerSection
         statsRaw={drafts["placements.stats"] ?? "[]"}
         highlightsRaw={drafts["placements.highlights"] ?? "[]"}
@@ -3727,7 +4334,7 @@ function ContentEditor({ userRole }) {
         onUpdateKey={(k, val) => setDrafts((prev) => ({ ...prev, [k]: val }))}
       />
 
-      {/* 5. Service Learning Projects */}
+      {/* 6. Service Learning Projects */}
       <ServiceLearningProjectsSection
         value={drafts["service-learning.projects"] ?? "[]"}
         savingKey={savingKey}
@@ -3737,18 +4344,17 @@ function ContentEditor({ userRole }) {
         }
       />
 
-      {/* 6. Newsletter Entries */}
-      <NewsletterSectionEntriesManager
-        entriesRaw={drafts["newsletter.entries"] ?? "{}"}
-        cardsRaw={drafts["newsletter.cards"] ?? "[]"}
+      {/* 7. Newsletter PDF Editions (Single Section — PDF Only) */}
+      <NewsletterPdfsSection
+        value={drafts["newsletter.pdfs"] ?? "[]"}
         savingKey={savingKey}
         onSaveSection={persistKeyValue}
-        onChangeEntries={(val) =>
-          setDrafts((prev) => ({ ...prev, "newsletter.entries": val }))
+        onChange={(val) =>
+          setDrafts((prev) => ({ ...prev, "newsletter.pdfs": val }))
         }
       />
 
-      {/* 7. Remaining Content Keys (Raw JSON Editors — SUPER_ADMIN) */}
+      {/* 8. Remaining Content Keys (Raw JSON Editors — SUPER_ADMIN) */}
       {userRole === "SUPER_ADMIN" &&
         genericKeys.map((key) => {
           const isDirty =
@@ -3797,7 +4403,25 @@ function ContentEditor({ userRole }) {
           );
         })}
 
-      {/* 8. Add New Content Key */}
+      <BestPracticesSection
+        value={drafts["department.bestPractices"] ?? "{}"}
+        savingKey={savingKey}
+        onSaveSection={persistKeyValue}
+        onChange={(val) =>
+          setDrafts((prev) => ({ ...prev, "department.bestPractices": val }))
+        }
+      />
+
+      <TestimonialsSection
+        value={drafts["department.testimonials"] ?? "[]"}
+        savingKey={savingKey}
+        onSaveSection={persistKeyValue}
+        onChange={(val) =>
+          setDrafts((prev) => ({ ...prev, "department.testimonials": val }))
+        }
+      />
+
+      {/* 9. Add New Content Key */}
       <form onSubmit={addKey} className="content-key" style={SECTION_BOX_STYLE}>
         <header style={{ marginBottom: 10 }}>
           <strong>Add New Content Key</strong>
@@ -3908,8 +4532,8 @@ export default function Dashboard() {
         </h1>
         <p className="page-sub">
           {user.role === "SUPER_ADMIN"
-            ? "Full administrative control over department events, directory, users, toppers, flipbook, and site content."
-            : "Manage department faculty directory, toppers, flipbook, newsletter, service-learning, and department activities."}
+            ? "Full administrative control over department events, directory, users, toppers, flipbook, newsletter PDFs, and site content."
+            : "Manage department faculty directory, toppers, flipbook, newsletter PDFs, service-learning, and department activities."}
         </p>
         {flashMsg && (
           <div className={`alert ${flashMsg.ok ? "ok" : "error"}`}>
@@ -3933,7 +4557,7 @@ export default function Dashboard() {
           <DepartmentEventsKeySection onErr={onErr} flashFn={flashFn} />
         )}
 
-        {/* 5. Toppers, Service Learning Flipbook, Activities, CAADS, Placements & Site Content */}
+        {/* 5. Toppers, Service Learning Flipbook, Activities, CAADS, Placements & Newsletter PDFs */}
         {isAdmin && <ContentEditor userRole={user.role} />}
       </main>
     </div>

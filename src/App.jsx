@@ -6,6 +6,7 @@ import { apiRequest, getStoredUser, isLoggedIn, logout } from "./lib/api.js";
 import Home from "./pages/Home";
 import ActivityCategoryDetail from "./pages/ActivityCategoryDetail";
 import ScholarlyDetail from "./pages/ScholarlyDetail";
+import BestPractices from "./pages/BestPractices.jsx";
 
 const AboutUs = lazy(() => import("./pages/AboutUs"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
@@ -199,7 +200,7 @@ function App() {
               path="/best-practices"
               element={
                 <PageTransition>
-                  <ScholarlyDetail fixedSlug="pedagogy" />
+                  <BestPractices />
                 </PageTransition>
               }
             />
@@ -300,7 +301,7 @@ function App() {
               }
             />
             <Route
-              path="/event:id"
+              path="/event/:id"
               element={
                 <PageTransition>
                   <EventDetail />
