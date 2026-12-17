@@ -9,153 +9,6 @@ import "./Placements.css";
 
 const HERO_EASE = [0.22, 1, 0.36, 1];
 
-const DEFAULT_PLACEMENT_STATS = [
-  { label: "Total Students Placed", value: "170", note: "AY 2025–2026" },
-  {
-    label: "Highest Package",
-    value: "76 LPA",
-    note: "George Bobby · 8TCS AIML B",
-  },
-  { label: "Median Package", value: "5 LPA", note: "Consistent Batch Median" },
-  {
-    label: "Total Companies Visited",
-    value: "43",
-    note: "Global & Enterprise Recruiters",
-  },
-];
-
-const DEFAULT_PLACEMENT_HIGHLIGHTS = [
-  {
-    badge: "76 LPA · Highest Package",
-    name: "George Bobby",
-    className: "8TCS AIML B",
-    role: "Top Placement Achiever (AY 2025–2026)",
-  },
-];
-
-const DEFAULT_RECRUITER_DIRECTORY = [
-  {
-    name: "Siemens Healthineers",
-    sector: "Healthcare AI & MedTech",
-    logo: "/assets/recruiters/siemens-healthineers.png",
-  },
-  {
-    name: "KPMG",
-    sector: "AI Consulting & Cybersecurity",
-    logo: "/assets/recruiters/kpmg.png",
-  },
-  {
-    name: "Deloitte",
-    sector: "Enterprise Data & Analytics",
-    logo: "/assets/recruiters/Deloitte-Logo.jpg",
-  },
-  {
-    name: "EY",
-    sector: "AI Strategy & Digital Transformation",
-    logo: "/assets/recruiters/ey_logo.png",
-  },
-  {
-    name: "Capgemini",
-    sector: "Cloud & Software Engineering",
-    logo: "/assets/recruiters/capgemini.png",
-  },
-  {
-    name: "LTIMindtree",
-    sector: "Enterprise AI & Platform Engineering",
-    logo: "/assets/recruiters/ltimindtree.png",
-  },
-  {
-    name: "Accenture",
-    sector: "Applied Intelligence & Cloud",
-    logo: "/assets/recruiters/accenture.png",
-  },
-  {
-    name: "Cognizant",
-    sector: "Data Engineering & AI Solutions",
-    logo: "/assets/recruiters/cognizant.png",
-  },
-  {
-    name: "IBM",
-    sector: "Hybrid Cloud & Watson AI",
-    logo: "/assets/recruiters/ibm.png",
-  },
-  {
-    name: "SAP",
-    sector: "Enterprise Software & Analytics",
-    logo: "/assets/recruiters/sap.png",
-  },
-  {
-    name: "Dell Technologies",
-    sector: "Infrastructure & AI Systems",
-    logo: "/assets/recruiters/dell.png",
-  },
-  {
-    name: "Mu Sigma",
-    sector: "Decision Sciences & Big Data",
-    logo: "/assets/recruiters/Mu-Sigma.png",
-  },
-  {
-    name: "Epsilon",
-    sector: "Data-Driven Marketing & Cloud",
-    logo: "/assets/recruiters/epsilon.png",
-  },
-  {
-    name: "Amagi Labs",
-    sector: "Cloud Broadcast & Media AI",
-    logo: "/assets/recruiters/amagi.png",
-  },
-  {
-    name: "Anko",
-    sector: "Retail Data Science & Analytics",
-    logo: "/assets/recruiters/anko.png",
-  },
-  {
-    name: "CISCO",
-    sector: "Networking & Security Engineering",
-    logo: "/assets/recruiters/cisco.png",
-  },
-  {
-    name: "Red Hat",
-    sector: "Open Source & Cloud Platforms",
-    logo: "/assets/recruiters/red-hat.png",
-  },
-  {
-    name: "MongoDB",
-    sector: "Modern Data Platforms",
-    logo: "/assets/recruiters/mongodb.png",
-  },
-  {
-    name: "Oracle",
-    sector: "Cloud Infrastructure & Database",
-    logo: "/assets/recruiters/oracle.png",
-  },
-  {
-    name: "Festo",
-    sector: "Industrial Automation & Robotics",
-    logo: "/assets/recruiters/festo.png",
-  },
-  {
-    name: "Samsung R&D",
-    sector: "PRISM & Innovation Campus",
-    logo: "/assets/recruiters/samsung.png",
-  },
-  {
-    name: "HCLTech",
-    sector: "Digital & Engineering Services",
-    logo: "/assets/recruiters/hcl.png",
-  },
-  {
-    name: "Tech Mahindra",
-    sector: "Next-Gen AI & Telecom",
-    logo: "/assets/recruiters/tech-mahindra.png",
-  },
-  {
-    name: "IISc (Research)",
-    sector: "Data Science Research Fellowships",
-    logo: "/assets/recruiters/iisc.png",
-  },
-];
-
 const DEFAULT_SUPPORT_PILLARS = [
   {
     title: "Dedicated Placement & Career Mentorship",
@@ -345,10 +198,11 @@ function parseNumericMetric(rawValue, fallbackNum, fallbackSuffix) {
 }
 
 export default function Placements() {
-  const [stats, setStats] = useState(DEFAULT_PLACEMENT_STATS);
-  const [highlights, setHighlights] = useState(DEFAULT_PLACEMENT_HIGHLIGHTS);
-  const [recruiters, setRecruiters] = useState(DEFAULT_RECRUITER_DIRECTORY);
+  const [stats, setStats] = useState([]);
+  const [highlights, setHighlights] = useState([]);
+  const [recruiters, setRecruiters] = useState([]);
   const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const metricsRef = useRef(null);
   const metricsInView = useInView(metricsRef, { once: true, amount: 0.25 });
@@ -361,31 +215,32 @@ export default function Placements() {
         if (!active) return;
         const c = payload?.content ?? {};
 
-        if (
-          Array.isArray(c["placements.stats"]) &&
-          c["placements.stats"].length > 0
-        ) {
-          setStats(c["placements.stats"]);
-        }
-
-        if (
-          Array.isArray(c["placements.highlights"]) &&
-          c["placements.highlights"].length > 0
-        ) {
-          setHighlights(c["placements.highlights"]);
-        }
-
-        if (
-          Array.isArray(c["placements.recruiters"]) &&
-          c["placements.recruiters"].length > 0
-        ) {
-          setRecruiters(c["placements.recruiters"]);
-        }
-
-        const saved = c["department.placements"];
-        if (Array.isArray(saved)) setRecords(saved);
+        setStats(
+          Array.isArray(c["placements.stats"]) ? c["placements.stats"] : [],
+        );
+        setHighlights(
+          Array.isArray(c["placements.highlights"])
+            ? c["placements.highlights"]
+            : [],
+        );
+        setRecruiters(
+          Array.isArray(c["placements.recruiters"])
+            ? c["placements.recruiters"]
+            : [],
+        );
+        setRecords(
+          Array.isArray(c["department.placements"])
+            ? c["department.placements"]
+            : [],
+        );
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.error("Failed to load placements data:", err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     return () => {
       active = false;
     };
@@ -398,10 +253,14 @@ export default function Placements() {
     /compan/i.test(s.label || ""),
   )?.value;
 
-  const highestParsed = parseNumericMetric(highestRaw, 76, " LPA");
-  const medianParsed = parseNumericMetric(medianRaw, 5, " LPA");
-  const placedParsed = parseNumericMetric(placedRaw, 170, "+");
-  const companiesParsed = parseNumericMetric(totalCompaniesStat, 43, "");
+  const highestParsed = parseNumericMetric(highestRaw, 0, " LPA");
+  const medianParsed = parseNumericMetric(medianRaw, 0, " LPA");
+  const placedParsed = parseNumericMetric(placedRaw, 0, "+");
+  const companiesParsed = parseNumericMetric(
+    totalCompaniesStat,
+    recruiters.length,
+    "",
+  );
 
   const heroMetrics = [
     {
@@ -533,41 +392,45 @@ export default function Placements() {
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.12, ease: HERO_EASE }}>
-              <RecruiterSphere recruiters={recruiters} />
+              {recruiters.length > 0 && (
+                <RecruiterSphere recruiters={recruiters} />
+              )}
             </motion.div>
           </div>
 
           {/* Bottom Infinite Dual-Row Recruiter Logo Carousel */}
-          <div
-            className="pl-marquee-zone"
-            aria-label="Recruiting Partners Showcase">
-            <div className="pl-marquee-row">
-              <div className="pl-marquee-track">
-                {[...topMarqueeItems, ...topMarqueeItems].map((rec, idx) => (
-                  <MarqueeChip
-                    key={`top-${rec.name}-${idx}`}
-                    recruiter={rec}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="pl-marquee-row">
-              <div className="pl-marquee-track pl-marquee-track--reverse">
-                {[...bottomMarqueeItems, ...bottomMarqueeItems].map(
-                  (rec, idx) => (
+          {recruiters.length > 0 && (
+            <div
+              className="pl-marquee-zone"
+              aria-label="Recruiting Partners Showcase">
+              <div className="pl-marquee-row">
+                <div className="pl-marquee-track">
+                  {[...topMarqueeItems, ...topMarqueeItems].map((rec, idx) => (
                     <MarqueeChip
-                      key={`bot-${rec.name}-${idx}`}
+                      key={`top-${rec.name}-${idx}`}
                       recruiter={rec}
                     />
-                  ),
-                )}
+                  ))}
+                </div>
+              </div>
+
+              <div className="pl-marquee-row">
+                <div className="pl-marquee-track pl-marquee-track--reverse">
+                  {[...bottomMarqueeItems, ...bottomMarqueeItems].map(
+                    (rec, idx) => (
+                      <MarqueeChip
+                        key={`bot-${rec.name}-${idx}`}
+                        recruiter={rec}
+                      />
+                    ),
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </section>
 
-        {/* Below-the-Fold Existing Sections (Preserved Intact) */}
+        {/* Below-the-Fold Sections */}
         <section
           style={{
             maxWidth: "1180px",
@@ -591,53 +454,62 @@ export default function Placements() {
               </p>
             </ScrollReveal>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                gap: "20px",
-              }}>
-              {stats.map((stat, idx) => (
-                <article
-                  key={stat.id ?? `${stat.label}-${idx}`}
-                  style={{
-                    background: "#ffffff",
-                    padding: "26px 24px",
-                    borderRadius: "16px",
-                    border: "1px solid rgba(15, 23, 42, 0.08)",
-                    borderTop: "4px solid #071936",
-                    boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-                  }}>
-                  <div
+            {loading ? (
+              <p style={{ color: "#64748b" }}>Loading placement statistics…</p>
+            ) : stats.length === 0 ? (
+              <p style={{ color: "#64748b" }}>
+                No placement statistics published yet. Add entries via the Admin
+                Dashboard.
+              </p>
+            ) : (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                  gap: "20px",
+                }}>
+                {stats.map((stat, idx) => (
+                  <article
+                    key={stat.id ?? `${stat.label}-${idx}`}
                     style={{
-                      fontSize: "2.15rem",
-                      fontWeight: 800,
-                      color: "#071936",
-                      lineHeight: 1.15,
-                      marginBottom: "8px",
+                      background: "#ffffff",
+                      padding: "26px 24px",
+                      borderRadius: "16px",
+                      border: "1px solid rgba(15, 23, 42, 0.08)",
+                      borderTop: "4px solid #071936",
+                      boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
                     }}>
-                    {stat.value}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.98rem",
-                      fontWeight: 700,
-                      color: "#0f172a",
-                      marginBottom: "4px",
-                    }}>
-                    {stat.label}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.84rem",
-                      color: "#0077cc",
-                      fontWeight: 600,
-                    }}>
-                    {stat.note}
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div
+                      style={{
+                        fontSize: "2.15rem",
+                        fontWeight: 800,
+                        color: "#071936",
+                        lineHeight: 1.15,
+                        marginBottom: "8px",
+                      }}>
+                      {stat.value}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.98rem",
+                        fontWeight: 700,
+                        color: "#0f172a",
+                        marginBottom: "4px",
+                      }}>
+                      {stat.label}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: "0.84rem",
+                        color: "#0077cc",
+                        fontWeight: 600,
+                      }}>
+                      {stat.note}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Placement Highlights & Achievers */}
@@ -793,8 +665,9 @@ export default function Placements() {
                     margin: 0,
                     fontSize: "0.94rem",
                   }}>
-                  Part of the {totalCompaniesStat || "43"} companies visiting
-                  the department for full-time and internship recruitment.
+                  Part of the {totalCompaniesStat || recruiters.length}{" "}
+                  companies visiting the department for full-time and internship
+                  recruitment.
                 </p>
               </div>
               <span
@@ -806,11 +679,21 @@ export default function Placements() {
                   padding: "6px 14px",
                   borderRadius: "999px",
                 }}>
-                {totalCompaniesStat || "43"} Total Companies Visited
+                {totalCompaniesStat || recruiters.length} Total Companies
+                Visited
               </span>
             </div>
 
-            <RecursiveRecruiterRows items={recruiters} />
+            {loading ? (
+              <p style={{ color: "#64748b" }}>Loading recruiting partners…</p>
+            ) : recruiters.length === 0 ? (
+              <p style={{ color: "#64748b" }}>
+                No recruiting partners published yet. Add entries via the Admin
+                Dashboard.
+              </p>
+            ) : (
+              <RecursiveRecruiterRows items={recruiters} />
+            )}
           </div>
 
           {records.length > 0 && (
